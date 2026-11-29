@@ -433,10 +433,10 @@ Path: `01 - Burmese-CST/Anya/6. Byākaraṇa gantha-saṅgaho/`
 | e0805n.nrf.xml | 6. Padarūpasiddhi.pdf | 36 |  |
 | e0806n.nrf.xml | 7. Moggallānapañcikā.pdf | 4 |  |
 | e0807n.nrf.xml | 8. Payogasiddhipāṭha.pdf | 17 |  |
-| e0808n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 249 | Shared PDF with e0809n, e0811n |
+| e0808n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 59 | Shared PDF with e0809n, e0811n; XML markers are print − 52 (title page PDF 249) |
 | e0809n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 9 | Shared PDF with e0808n, e0811n |
 | e0810n.nrf.xml | 11. Abhidhānappadīpikāṭīkā.pdf | 21 |  |
-| e0811n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 213 | Shared PDF with e0808n, e0809n; no PDF button appears (#842) |
+| e0811n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 59 | Shared PDF with e0808n, e0809n; XML markers are print − 52 (title page PDF 213); no PDF button appears (#842) |
 | e0813n.nrf.xml | 14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf | 1 | Placeholder: Part 1 text opens the Part 2 PDF (#841) |
 
 ### 7. Nīti-gantha-saṅgaho
