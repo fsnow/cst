@@ -315,5 +315,20 @@ namespace CST.Avalonia.Tests.Models
             Assert.Empty(lacking);
             Assert.True(checkedSources > 0);
         }
+
+        [Theory]
+        // Read by eye (2026-11-28): in the Vuttodaya / Abhidhānappadīpikā / Subodhālaṅkāra scan, the XML's markers for
+        // these two books are 52 below the print pages, at the same breaks; the markers are kept. (fsnow, 2026-11-28)
+        [InlineData("e0808n.nrf.xml", 192, 250)]
+        [InlineData("e0808n.nrf.xml", 193, 251)]
+        [InlineData("e0808n.nrf.xml", 201, 259)]
+        [InlineData("e0811n.nrf.xml", 156, 214)]
+        [InlineData("e0811n.nrf.xml", 157, 215)]
+        [InlineData("e0811n.nrf.xml", 189, 247)]
+        public void MarkersBelowThePrintPages_OpenTheirPage(string book, int marker, int pdf)
+        {
+            var s = Sources.Inst.GetSource(book, Sources.SourceType.BurmeseAnya)!;
+            Assert.Equal(pdf, s.ForVersion("k9xBQOYvUMDjuKy8egBBCIgF2Yc=").PdfPageFor(marker));
+        }
     }
 }

@@ -679,10 +679,17 @@ public class Sources
 		addSource("e0805n.nrf.xml", SourceType.BurmeseAnya, 36, $"{BurmeseAnyaByakarana}/6. Padarūpasiddhi.pdf");
 		addSource("e0806n.nrf.xml", SourceType.BurmeseAnya, 4, $"{BurmeseAnyaByakarana}/7. Moggallānapañcikā.pdf");
 		addSource("e0807n.nrf.xml", SourceType.BurmeseAnya, 17, $"{BurmeseAnyaByakarana}/8. Payogasiddhipāṭha.pdf");
-		addSource("e0808n.nrf.xml", SourceType.BurmeseAnya, 249, $"{BurmeseAnyaByakarana}/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf");
+		// e0808n and e0811n: the XML's page markers are 52 below this scan's print pages, at the same breaks (read by eye,
+		// 2026-11-28: marker 192 is print 244 at PDF 250, 201 is 253 at PDF 259; e0811n 156 is 208 at PDF 214, 189 is 241 at
+		// PDF 247). They are kept: [fsnow, 2026-11-28] "there may be an edition that was the actual source that matches the
+		// <pb> numbers". So both start at 59, the scan's print start 7 plus 52, for this scan's hash; a scan of that
+		// edition would get its own addVersion.
+		addSource("e0808n.nrf.xml", SourceType.BurmeseAnya, 59, $"{BurmeseAnyaByakarana}/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf");
+		addSourceVersions("e0808n.nrf.xml", SourceType.BurmeseAnya, "k9xBQOYvUMDjuKy8egBBCIgF2Yc=");
 		addSource("e0809n.nrf.xml", SourceType.BurmeseAnya, 9, $"{BurmeseAnyaByakarana}/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf");
 		addSource("e0810n.nrf.xml", SourceType.BurmeseAnya, 21, $"{BurmeseAnyaByakarana}/11. Abhidhānappadīpikāṭīkā.pdf");
-		addSource("e0811n.nrf.xml", SourceType.BurmeseAnya, 213, $"{BurmeseAnyaByakarana}/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf");
+		addSource("e0811n.nrf.xml", SourceType.BurmeseAnya, 59, $"{BurmeseAnyaByakarana}/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf");
+		addSourceVersions("e0811n.nrf.xml", SourceType.BurmeseAnya, "k9xBQOYvUMDjuKy8egBBCIgF2Yc=");
 		addSource("e0813n.nrf.xml", SourceType.BurmeseAnya, 33, $"{BurmeseAnyaByakarana}/14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf", new[] { 69 }, extraPagesAfter: new[] { 116, 116 });
 
 		// Nīti. e1002 (Nītimañjarī), e1005 (Lokanīti), e1006 (Suttantanīti) have no PDF.
