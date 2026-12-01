@@ -42,6 +42,13 @@ namespace CST.Avalonia.Tests.Models
         [InlineData("vin05t.nrf.xml", 213, 218)]
         [InlineData("vin09t.nrf.xml", 418, 436)]   // after placeholders for 416-417, which the scan lacks
         [InlineData("vin09t.nrf.xml", 451, 469)]
+        // Read by eye (2026-11-30): the scan lacks the leaves 214-215 and 374-375; 419 is the last text page.
+        [InlineData("s0517m.mul.xml", 213, 222)]
+        [InlineData("s0517m.mul.xml", 214, 223)]   // placeholder
+        [InlineData("s0517m.mul.xml", 216, 225)]
+        [InlineData("s0517m.mul.xml", 373, 382)]
+        [InlineData("s0517m.mul.xml", 376, 385)]
+        [InlineData("s0517m.mul.xml", 419, 428)]
         public void Repaired1957Pdf_OpensThePrintPage(string book, int print, int pdf) =>
             Assert.Equal(pdf, Repaired(book, Sources.SourceType.Burmese1957).PdfPageFor(print));
 
@@ -69,6 +76,15 @@ namespace CST.Avalonia.Tests.Models
         [InlineData("e0401n.nrf.xml", 324, 331)]  // the last text page
         [InlineData("e0602n.nrf.xml", 176, 179)]
         [InlineData("e0702n.nrf.xml", 162, 177)]
+        [InlineData("e0702n.nrf.xml", 185, 200)]  // the scan's last text page, which breaks off mid-sentence
+        [InlineData("e0702n.nrf.xml", 187, 202)]  // placeholder: the scan lacks 186-187
+        [InlineData("e0806n.nrf.xml", 211, 214)]
+        [InlineData("e0806n.nrf.xml", 212, 215)]  // after the dropped second shot of 211
+        [InlineData("e0806n.nrf.xml", 286, 289)]  // the last page, with the closing verses
+        [InlineData("e1003n.nrf.xml", 133, 135)]
+        [InlineData("e1003n.nrf.xml", 134, 136)]  // placeholder: the scan lacks 134
+        [InlineData("e1003n.nrf.xml", 135, 137)]
+        [InlineData("e1003n.nrf.xml", 147, 149)]  // the last text page, with the colophon
         [InlineData("e0703n.nrf.xml", 216, 222)]
         [InlineData("e0703n.nrf.xml", 254, 260)]
         [InlineData("e0804n.nrf.xml", 269, 276)]
@@ -107,7 +123,7 @@ namespace CST.Avalonia.Tests.Models
                 Assert.Empty(s.Latest.PageOverrides);
                 Assert.Empty(s.Latest.ExtraPagesAfter);
             }
-            Assert.Equal(65, repaired);
+            Assert.Equal(68, repaired);
         }
 
         [Fact]
@@ -150,6 +166,24 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(208, s.Latest.PdfPageFor(203));
             Assert.Equal(210, s.Latest.PdfPageFor(205));
         }
+
+        [Theory]
+        // Read by eye in the original scans (2026-11-30), from the end-page check: each book's last page and
+        // the pages either side of the break the mapping now accounts for.
+        [InlineData("s0517m.mul.xml", Sources.SourceType.Burmese1957, "8WX+EoGnli4XMxdGe2lk1H4URd8=", 213, 222)]
+        [InlineData("s0517m.mul.xml", Sources.SourceType.Burmese1957, "8WX+EoGnli4XMxdGe2lk1H4URd8=", 216, 223)]
+        [InlineData("s0517m.mul.xml", Sources.SourceType.Burmese1957, "8WX+EoGnli4XMxdGe2lk1H4URd8=", 373, 380)]
+        [InlineData("s0517m.mul.xml", Sources.SourceType.Burmese1957, "8WX+EoGnli4XMxdGe2lk1H4URd8=", 376, 381)]
+        [InlineData("s0517m.mul.xml", Sources.SourceType.Burmese1957, "8WX+EoGnli4XMxdGe2lk1H4URd8=", 419, 424)]
+        [InlineData("e0806n.nrf.xml", Sources.SourceType.BurmeseAnya, "iayaVpuAY67Ss5khklv4I8LH1T8=", 211, 214)]
+        [InlineData("e0806n.nrf.xml", Sources.SourceType.BurmeseAnya, "iayaVpuAY67Ss5khklv4I8LH1T8=", 212, 216)]
+        [InlineData("e0806n.nrf.xml", Sources.SourceType.BurmeseAnya, "iayaVpuAY67Ss5khklv4I8LH1T8=", 286, 290)]
+        [InlineData("e1003n.nrf.xml", Sources.SourceType.BurmeseAnya, "7IseusqIc8xkm/IYREu4UNhUIU0=", 133, 135)]
+        [InlineData("e1003n.nrf.xml", Sources.SourceType.BurmeseAnya, "7IseusqIc8xkm/IYREu4UNhUIU0=", 135, 136)]
+        [InlineData("e1003n.nrf.xml", Sources.SourceType.BurmeseAnya, "7IseusqIc8xkm/IYREu4UNhUIU0=", 147, 148)]
+        [InlineData("e0702n.nrf.xml", Sources.SourceType.BurmeseAnya, "m+5v4AG4s4WbEQEpPQ/ggwDpaT8=", 185, 202)]
+        public void OriginalScan_OpensThePrintPage(string book, Sources.SourceType type, string hash, int print, int pdf) =>
+            Assert.Equal(pdf, Sources.Inst.GetSource(book, type)!.ForVersion(hash).PdfPageFor(print));
 
         [Fact]
         public void E1008n_TheRepairedFileReplacesTheOldScan()
