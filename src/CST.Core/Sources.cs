@@ -380,7 +380,7 @@ public class Sources
 		addSource("s0514m.mul.xml", SourceType.Burmese1957, 5, $"{Burmese1957Sutta}/{KN_Jataka2_1957}");
 		addSource("s0515m.mul.xml", SourceType.Burmese1957, 5, $"{Burmese1957Sutta}/{KN_Mahaniddesa_1957}", extraPagesAfter: new[] { 215, 215 });
 		addSource("s0516m.mul.xml", SourceType.Burmese1957, 6, $"{Burmese1957Sutta}/{KN_Culaniddesa_1957}");
-		addSource("s0517m.mul.xml", SourceType.Burmese1957, 10, $"{Burmese1957Sutta}/{KN_Patisambhidamagga_1957}");
+		addSource("s0517m.mul.xml", SourceType.Burmese1957, 10, $"{Burmese1957Sutta}/{KN_Patisambhidamagga_1957}", new[] { 214, 215, 374, 375 });
 		addSource("s0519m.mul.xml", SourceType.Burmese1957, 7, $"{Burmese1957Sutta}/{KN_NettiPetakopadesa_1957}", new[] { 156, 157 });
 		addSource("s0518m.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Sutta}/{KN_Milindapanha_1957}");
 		addSource("s0520m.nrf.xml", SourceType.Burmese1957, 5, $"{Burmese1957Sutta}/{KN_NettiPetakopadesa_1957}");
@@ -667,7 +667,7 @@ public class Sources
 		addSource("e0602n.nrf.xml", SourceType.BurmeseAnya, 4, $"{BurmeseAnyaBuddhaVandana}/2. Mahāpaṇāmapāṭha.pdf", new[] { 53, 115, 177 });
 
 		// Vaṃsa. e0701 (Cūḷagandhavaṃsa) has no PDF. e0703 (Mahāvaṃsa) is multi-vol → Vol 1.
-		addSource("e0702n.nrf.xml", SourceType.BurmeseAnya, 16, $"{BurmeseAnyaVamsa}/3. Sāsanavaṃsappadīpikā.pdf", extraPagesAfter: new[] { 161, 161 });
+		addSource("e0702n.nrf.xml", SourceType.BurmeseAnya, 16, $"{BurmeseAnyaVamsa}/3. Sāsanavaṃsappadīpikā.pdf", new[] { 186, 187 }, extraPagesAfter: new[] { 161, 161 });
 		addSource("e0703n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaVamsa}/2. Mahāvaṃsa (Vol-1).pdf", new[] { 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 253 });
 
 		// Byākaraṇa (grammar). e0808/e0809/e0811 share one combined PDF (offsets to distinguish → deferred).
@@ -677,7 +677,7 @@ public class Sources
 		addSource("e0803n.nrf.xml", SourceType.BurmeseAnya, 5, $"{BurmeseAnyaByakarana}/3. Saddanītippakaraṇaṃ (padamālā).pdf");
 		addSource("e0804n.nrf.xml", SourceType.BurmeseAnya, 8, $"{BurmeseAnyaByakarana}/4. Saddanītippakaraṇaṃ (dhātumālā).pdf", new[] { 374 }, extraPagesAfter: new[] { 269, 269, 352 });
 		addSource("e0805n.nrf.xml", SourceType.BurmeseAnya, 36, $"{BurmeseAnyaByakarana}/6. Padarūpasiddhi.pdf");
-		addSource("e0806n.nrf.xml", SourceType.BurmeseAnya, 4, $"{BurmeseAnyaByakarana}/7. Moggallānapañcikā.pdf");
+		addSource("e0806n.nrf.xml", SourceType.BurmeseAnya, 4, $"{BurmeseAnyaByakarana}/7. Moggallānapañcikā.pdf", extraPagesAfter: new[] { 211 });
 		addSource("e0807n.nrf.xml", SourceType.BurmeseAnya, 17, $"{BurmeseAnyaByakarana}/8. Payogasiddhipāṭha.pdf");
 		// e0808n and e0811n: the XML's page markers are 52 below this scan's print pages, at the same breaks (read by eye,
 		// 2026-11-28: marker 192 is print 244 at PDF 250, 201 is 253 at PDF 259; e0811n 156 is 208 at PDF 214, 189 is 241 at
@@ -694,7 +694,7 @@ public class Sources
 
 		// Nīti. e1002 (Nītimañjarī), e1005 (Lokanīti), e1006 (Suttantanīti) have no PDF.
 		addSource("e1001n.nrf.xml", SourceType.BurmeseAnya, 31, $"{BurmeseAnyaNiti}/6. Kavidappaṇanīti.pdf");
-		addSource("e1003n.nrf.xml", SourceType.BurmeseAnya, 3, $"{BurmeseAnyaNiti}/5. Dhammanīti.pdf");
+		addSource("e1003n.nrf.xml", SourceType.BurmeseAnya, 3, $"{BurmeseAnyaNiti}/5. Dhammanīti.pdf", new[] { 134 });
 		addSource("e1004n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaNiti}/4. Mahārahanīti.pdf");
 		addSource("e1007n.nrf.xml", SourceType.BurmeseAnya, 9, $"{BurmeseAnyaNiti}/3. Sūrassatinīti.pdf", new[] { 20, 21, 25, 26 }, extraPagesAfter: new[] { 11, 11, 11, 103, 103 });
 		addSource("e1008n.nrf.xml", SourceType.BurmeseAnya, 5, $"{BurmeseAnyaNiti}/10. Cāṇakyanīti.pdf", extraPagesAfter: new[] { 19, 19, 25, 25, 29, 29, 43, 43, 47, 47 });
@@ -756,6 +756,9 @@ public class Sources
 		// 1957 edition/2 - Mula - Sutta/Netti-Peṭakopadesapāḷi.pdf
 		addSourceVersions("s0520m.nrf.xml", SourceType.Burmese1957, "KDPvQcdMDOfQIYUTt1icAwdNXlY=");
 		addVersion("s0520m.nrf.xml", SourceType.Burmese1957, new[] { "VCV4d/o6SeKVc2sGfL85OddUWcY=" }, 7, missingPages: null, extraPagesAfter: null, pageOverrides: null);
+		// 1957 edition/2 - Mula - Sutta/Paṭisambhidāmaggapāḷi.pdf: placeholders for 214-215 and 374-375, two leaves the scan lacks.
+		addSourceVersions("s0517m.mul.xml", SourceType.Burmese1957, "8WX+EoGnli4XMxdGe2lk1H4URd8=");
+		addVersion("s0517m.mul.xml", SourceType.Burmese1957, new[] { "NAr8S74yMYa2syJ43Hs5h0f/YDw=" }, 10, missingPages: null, extraPagesAfter: null, pageOverrides: null);
 		// 1957 edition/2 - Mula - Sutta/Sagāthāvagga-Nidānavaggasaṃyuttapāḷi.pdf
 		addSourceVersions("s0301m.mul.xml", SourceType.Burmese1957, "eG7qLjxIdO+MgT7alwe1QfSovek=");
 		addVersion("s0301m.mul.xml", SourceType.Burmese1957, new[] { "cDTg3BkOMaoVSusWg+pcIYaGjKk=" }, 38, missingPages: null, extraPagesAfter: null, pageOverrides: null);
@@ -900,15 +903,19 @@ public class Sources
 		// Anya/5. Vaṃsa-gantha-saṅgaho/2. Mahāvaṃsa (Vol-1).pdf
 		addSourceVersions("e0703n.nrf.xml", SourceType.BurmeseAnya, "OB2u2HVIFLEvYPr3bJ/eZSjFZqU=");
 		addVersion("e0703n.nrf.xml", SourceType.BurmeseAnya, new[] { "uBf/vd4TenEO5I00YLCQfZMwxDo=" }, 7, missingPages: null, extraPagesAfter: null, pageOverrides: null);
-		// Anya/5. Vaṃsa-gantha-saṅgaho/3. Sāsanavaṃsappadīpikā.pdf
+		// Anya/5. Vaṃsa-gantha-saṅgaho/3. Sāsanavaṃsappadīpikā.pdf: placeholders for 186-187, which the scan lacks; its text breaks
+		// off mid-sentence at the foot of 185, before the press notice.
 		addSourceVersions("e0702n.nrf.xml", SourceType.BurmeseAnya, "m+5v4AG4s4WbEQEpPQ/ggwDpaT8=");
-		addVersion("e0702n.nrf.xml", SourceType.BurmeseAnya, new[] { "J5OdLtWEosbV64Yc2eVwbzQwiLs=" }, 16, missingPages: null, extraPagesAfter: null, pageOverrides: null);
+		addVersion("e0702n.nrf.xml", SourceType.BurmeseAnya, new[] { "jhjEF3U+5MZM12s8GX7BWa31sg0=" }, 16, missingPages: null, extraPagesAfter: null, pageOverrides: null);
 		// Anya/6. Byākaraṇa gantha-saṅgaho/14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf
 		addSourceVersions("e0813n.nrf.xml", SourceType.BurmeseAnya, "2SPnZE1BbY8ZleBOrVCALD/1Yhg=");
 		addVersion("e0813n.nrf.xml", SourceType.BurmeseAnya, new[] { "rxRN4wHckH93esplANU/OzBwSRc=" }, 33, missingPages: null, extraPagesAfter: null, pageOverrides: null);
 		// Anya/6. Byākaraṇa gantha-saṅgaho/4. Saddanītippakaraṇaṃ (dhātumālā).pdf
 		addSourceVersions("e0804n.nrf.xml", SourceType.BurmeseAnya, "zI/GF7EHnBfbh6SfcvqvJptCPX8=");
 		addVersion("e0804n.nrf.xml", SourceType.BurmeseAnya, new[] { "bXLU2EihugNPUJUiGrCsLY6Ggbs=" }, 8, missingPages: null, extraPagesAfter: null, pageOverrides: null);
+		// Anya/6. Byākaraṇa gantha-saṅgaho/7. Moggallānapañcikā.pdf: drops PDF 215, a second scan of print 211.
+		addSourceVersions("e0806n.nrf.xml", SourceType.BurmeseAnya, "iayaVpuAY67Ss5khklv4I8LH1T8=");
+		addVersion("e0806n.nrf.xml", SourceType.BurmeseAnya, new[] { "5HiS/3nQmpYUs/i2wawFgX6/D/A=" }, 4, missingPages: null, extraPagesAfter: null, pageOverrides: null);
 		// Anya/7. Nīti-gantha-saṅgaho/10. Cāṇakyanīti.pdf: the repaired file is built from a better scan (about 229 dpi,
 		// against 140), with a placeholder for print 58, which that scan lacks. It replaces the old scan at this path.
 		addSourceVersions("e1008n.nrf.xml", SourceType.BurmeseAnya, "3aalkvanTXDnTKpCnfW8T+AZffo=");
@@ -916,6 +923,9 @@ public class Sources
 		// Anya/7. Nīti-gantha-saṅgaho/3. Sūrassatinīti.pdf
 		addSourceVersions("e1007n.nrf.xml", SourceType.BurmeseAnya, "LyVwC68Wq3AeHnx2dIliFNh8NUc=");
 		addVersion("e1007n.nrf.xml", SourceType.BurmeseAnya, new[] { "1jgw5eeJxPGZlzLrY/lo5UjK0xo=" }, 9, missingPages: null, extraPagesAfter: null, pageOverrides: null);
+		// Anya/7. Nīti-gantha-saṅgaho/5. Dhammanīti.pdf: a placeholder for print 134, which the scan lacks.
+		addSourceVersions("e1003n.nrf.xml", SourceType.BurmeseAnya, "7IseusqIc8xkm/IYREu4UNhUIU0=");
+		addVersion("e1003n.nrf.xml", SourceType.BurmeseAnya, new[] { "Fk0z7TYxKCpmSLmQROuVEF4t/Rc=" }, 3, missingPages: null, extraPagesAfter: null, pageOverrides: null);
 	}
 
 	private void addSource(string filename, SourceType sourceType, int pageStart, string path,
