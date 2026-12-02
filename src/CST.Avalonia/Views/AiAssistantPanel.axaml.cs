@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -19,7 +20,8 @@ namespace CST.Avalonia.Views;
 /// <para>
 /// Everything it shows is bound. What it does is a command on <c>AiAssistantViewModel</c>, except what is below:
 /// a drag, which has no command form, and the session list's row actions and Compact, which call the view
-/// model's methods directly because each also has view work to do (closing a flyout, focusing a box). There is no WebView here and there must never be one — see
+/// model's methods directly because each also has view work to do (closing a flyout, focusing a box). The
+/// question box's Enter/Shift+Enter keys and its height cap are here too (#1063). There is no WebView here and there must never be one — see
 /// the panel's XAML header and AI_SURFACE_B.md §8.
 /// </para>
 /// </summary>
@@ -40,6 +42,11 @@ public partial class AiAssistantPanel : UserControl
         // below, during the dock's layout pass, which presents as the app failing to start at all.
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+
+        // Tunnel, so the decision is made before the TextBox's own Enter handling types a line break. (#1063)
+        QuestionBox.AddHandler(KeyDownEvent, OnQuestionKeyDown, RoutingStrategies.Tunnel);
+        SizeChanged += (_, _) => UpdateQuestionBoxCap();
+        Transcript.SizeChanged += (_, _) => UpdateQuestionBoxCap();
 
         // Mirror the flyout's own state into the view model. Needed in both directions: the view model has
         // to KNOW it is open for its later close to register as a change, and a reader who dismisses the
@@ -132,6 +139,54 @@ public partial class AiAssistantPanel : UserControl
     {
         if (DataContext is AiAssistantViewModel vm)
             vm.ResizeReasoning(e.Vector.Y);
+    }
+
+    // ---- The question box (#1063): its keys and how tall it may grow. ----
+
+    /// <summary>
+    /// The question box's keys (#1063). Enter sends; Shift+Enter falls through to the TextBox, which inserts a
+    /// line break because AcceptsReturn is on. Enter with any other modifier does nothing, as before: the old
+    /// KeyBinding matched plain Enter only. Plain Enter is always consumed, even when nothing is sent, so it never
+    /// types a line break. It sends only when the Ask button would (<c>CanAskQuestion</c>), so a box holding only
+    /// whitespace or line breaks sends nothing.
+    /// </summary>
+    private void OnQuestionKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        if (e.KeyModifiers == KeyModifiers.Shift) return;
+
+        e.Handled = true;
+        if (e.KeyModifiers != KeyModifiers.None) return;
+
+        if (DataContext is AiAssistantViewModel { CanAskQuestion: true } vm)
+        {
+            System.Windows.Input.ICommand ask = vm.AskQuestionCommand;
+            if (ask.CanExecute(null)) ask.Execute(null);
+        }
+    }
+
+    /// <summary>
+    /// The question box grows with its text up to this share of the height it and the transcript share, then
+    /// scrolls. A share of that, not of the whole panel: the composer's other controls and the session row take
+    /// a fixed 150-200 px, and a share of the whole panel left a short docked panel with a line or two of
+    /// transcript while a long draft sat in the box. [fsnow, 2026-12-02, choosing "Share of the space left"]
+    /// </summary>
+    public const double QuestionBoxHeightShare = 0.4;
+
+    /// <summary>The cap never drops below the old fixed one, so a short panel keeps a usable box.</summary>
+    public const double QuestionBoxMinCap = 90;
+
+    /// <summary>
+    /// Sets the question box's cap from the transcript's height plus the box's own. That sum does not change as
+    /// the box grows (the transcript gives up exactly what the box takes), so growing cannot feed back into the
+    /// cap. It changes when the panel is resized or the other composer controls rewrap, and both resize the
+    /// transcript, which is why its SizeChanged is watched as well as the panel's.
+    /// </summary>
+    private void UpdateQuestionBoxCap()
+    {
+        var shared = Transcript.Bounds.Height + QuestionBox.Bounds.Height;
+        var cap = Math.Max(QuestionBoxMinCap, shared * QuestionBoxHeightShare);
+        if (Math.Abs(QuestionBox.MaxHeight - cap) > 0.5) QuestionBox.MaxHeight = cap;
     }
 
     // ---- Compact (#998). CompactAsync is called directly, not CompactCommand, for the reason Forget gives;
