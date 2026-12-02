@@ -3760,6 +3760,15 @@ public partial class BookDisplayView : UserControl
                                     hit.style.color = 'white';
                                 }
                             });
+                            // #1165: the context words of a multi-word search (green, span.context) are not
+                            // hits, so the loop above never reaches them; the toggle must clear them too.
+                            // Off: the same transparent/inherit override as the hits. On: drop the inline
+                            // style so the stylesheet's green applies again, including its dark-mode shade.
+                            var visible = this.highlightsVisible;
+                            document.querySelectorAll('span.context').forEach(function(ctx) {
+                                ctx.style.backgroundColor = visible ? '' : 'transparent';
+                                ctx.style.color = visible ? '' : 'inherit';
+                            });
                         },
 
                         // #224: toggle search-term highlighting on/off (per book). The flag persists on the
