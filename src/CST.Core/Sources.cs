@@ -598,6 +598,9 @@ public class Sources
 		// Not yet handled:
 		//  - vin07t, vin08t, vin11t and abh08t restart their numbering in a second volume, so their
 		//    volume-2 PDFs (named above) wait for #546. vin07t's and vin11t's volume-2 gaps wait with them.
+		//  - abh06t's and abh07t's scans have two printed pages per PDF page (print 1 is the right half of
+		//    PDF 7 and of PDF 11), which PdfPageFor cannot map yet (#1167), so they stay at 1 like
+		//    vin08t and vin12t (print 1 the right half of PDF 4 and of PDF 12).
 		//  - abh06t holds four texts, each numbered from 1 (pages 1-186, 1-160, 1-100, 1-34); abh09t
 		//    holds the Abhidhammamātikā (1-95) and then the Mohavicchedanī (1-488). Only the first
 		//    text of each can be reached until a source can tell those runs apart.
