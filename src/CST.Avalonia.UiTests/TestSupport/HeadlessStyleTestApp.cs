@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Themes.Fluent;
 using CST.Avalonia.UiTests.TestSupport;
+using ReactiveUI.Builder;
 
 // [AvaloniaFact] needs ONE application per test assembly, declared at assembly level. Every test in this
 // project runs in the same process, so this attribute is the whole project's Avalonia application - see
@@ -59,6 +60,16 @@ public class HeadlessStyleTestApp : Application
         Styles.Add(LoadStyle("avares://Dock.Avalonia.Themes.Fluent/DockFluentTheme.axaml"));
         Styles.Add(LoadStyle("avares://CST.Avalonia/Styles/DockStyles.axaml"));
         Styles.Add(LoadStyle("avares://CST.Avalonia/Styles/DropdownStyles.axaml"));
+
+        // ReactiveUI with the app's UI-thread scheduler, as App.Initialize does. A test that EXECUTES a
+        // ReactiveCommand bound to a control needs it (#1063: Enter in the Assistant's question box runs
+        // AskQuestionCommand). Without it ReactiveUI falls back to a background scheduler, the command's
+        // CanExecuteChanged reaches a bound Button off the UI thread, and the Button's own property read throws
+        // "Call from invalid thread" on a thread nothing catches, which kills the test host. Done here, once per
+        // process, rather than in a test, so no test's meaning depends on which test happened to run first.
+        RxAppBuilder.CreateReactiveUIBuilder()
+            .WithMainThreadScheduler(new AvaloniaUIThreadScheduler())
+            .Build();
     }
 
     // StyleInclude resolves Source against a base URI. Every source here is absolute, so the base is

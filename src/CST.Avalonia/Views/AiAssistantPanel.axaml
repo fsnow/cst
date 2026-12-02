@@ -120,19 +120,23 @@
                            Foreground="{DynamicResource SystemFillColorCautionBrush}"/>
 
                 <!-- Enter sends the question, which is what makes the box a question box rather than a
-                     modifier on whichever preset gets pressed next. -->
-                <TextBox Text="{Binding Question}"
+                     modifier on whichever preset gets pressed next. Shift+Enter inserts a line break (#1063).
+                     [fsnow] "I think we should have a multi-line input and support shift+enter", and "also
+                     make the box multi-line and expandable": it grows with what is typed, up to a share of
+                     the height the transcript and the box share (UpdateQuestionBoxCap), then scrolls. The keys are handled in
+                     OnQuestionKeyDown rather than by a KeyBinding: a KeyBinding only consumes Enter when its
+                     command can execute, and with AcceptsReturn on, an unconsumed Enter would type a line
+                     break instead of sending. -->
+                <TextBox x:Name="QuestionBox"
+                         Text="{Binding Question}"
                          Watermark="Ask about the passage, or pick a preset below"
-                         AcceptsReturn="False"
+                         AcceptsReturn="True"
                          MaxHeight="90"
                          TextWrapping="Wrap"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                          IsEnabled="{Binding CanAsk}"
                          AutomationProperties.AutomationId="assistant.question"
-                         AutomationProperties.Name="Question">
-                    <TextBox.KeyBindings>
-                        <KeyBinding Gesture="Enter" Command="{Binding AskQuestionCommand}"/>
-                    </TextBox.KeyBindings>
-                </TextBox>
+                         AutomationProperties.Name="Question"/>
 
                 <!-- Both chips on one line, wrapping rather than clipping: the assistant docks narrow. -->
                 <WrapPanel Orientation="Horizontal">
@@ -671,7 +675,7 @@
              Same root as the About box's clipped last credit, where it cost vertical extent instead:
              AvaloniaUI/Avalonia#17158, fixed in Avalonia 12.1. ScrollViewerInsetTests holds the line until
              #49 upgrades us. -->
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="Transcript" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="14" Margin="8,8,16,8">
 
                 <TextBlock Text="Ask about the passage you are reading. Select some text first and the answer will be about the selection."
