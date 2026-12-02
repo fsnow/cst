@@ -89,8 +89,14 @@ Two categories were excluded deliberately:
 - **A scan can put two printed pages on one PDF page.** [fsnow, 2026-11-17: "vin08t.nrf.xml PDF has 2
   pages wide scan. we haven't handled that case yet and won't for this release"] `PdfPageFor` assumes one
   printed page per PDF page, so `vin08t` (`Vinayalankara Tika Part - 1.pdf`) and `vin12t` (`Pacityadiyojanapali-1-2.pdf`, the
-  same kind of scan, fsnow 2026-11-17) stay at the placeholder start page 1.
-  Supporting it needs a pages-per-PDF-page factor on `Source`, which nothing has yet.
+  same kind of scan, fsnow 2026-11-17) stay at the placeholder start page 1. `vin08t`'s print page 1 is the
+  right half of PDF page 4 [fsnow, 2026-12-01: "vin08t, right side of PDF page 4"], and `vin12t`'s the right half of
+  PDF page 12 [fsnow, 2026-12-01: "vin12t.nrf.xml, right side of page 12"]. So does `abh06t`
+  (`Tik_Abh_Abhidhammavatara_1957`): [fsnow, 2026-12-01: "Start page is 7, but these PDF pages are
+  2-print-page scans."] Print page 1 is the right half of PDF page 7 [fsnow, 2026-12-01: "right side"]. And `abh07t` (`Tik_Abh_AbhidhammatthaSangaha_1957`):
+  [fsnow, 2026-12-01: "Similarly abh07t.nrf.xml. It's print page 1 starts on the right side of PDF page 11."]
+  Because print 1 is the right half in all four, a pages-per-PDF-page factor also needs to know which half a run starts on.
+  Supporting it needs a pages-per-PDF-page factor on `Source`, which nothing has yet (#1167).
 - **A missing page can be replaced by a placeholder.** [observed, tester's start-page sheet, 2026-11-18]
   The 1957 Vinayavinicchaya Tika Part 2 (`vin11t` vol. 2) lacks print pages 500–501, and two placeholder
   pages fill the gap. The page count stays aligned, so unlike the Netti case these need no `MissingPages`
