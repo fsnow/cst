@@ -14,8 +14,18 @@ namespace CST.Avalonia.Services.Ai;
 /// <summary>Why the reader could not say — unambiguously — what the user is looking at.</summary>
 public enum ReaderStateProblem
 {
-    /// <summary>No reader window, or no book document in it.</summary>
+    /// <summary>No book is open in any tab of any window.</summary>
     NoBookOpen,
+
+    /// <summary>
+    /// Books are open, but none is the front tab of a book window — its source PDF or the Welcome tab is in front,
+    /// or the book sits in a second split. (#1137)
+    ///
+    /// <para>Separate from <see cref="NoBookOpen"/> because the Assistant answers a question with no book open
+    /// without a passage, and doing that here would tell the model, and the reader, that no book is open while one
+    /// is.</para>
+    /// </summary>
+    NoBookInFront,
 
     /// <summary>
     /// A book is open but its position is unknown. The reading position is derived from scroll and reports
@@ -244,7 +254,10 @@ public sealed class ReaderStateService : IReaderStateService
 
         var candidates = factory.ActiveBookDocuments.ToList();
         if (candidates.Count == 0)
-            return (ReaderStateResult.Fail(ReaderStateProblem.NoBookOpen), null);
+        {
+            return (ReaderStateResult.Fail(
+                factory.AnyBookOpen ? ReaderStateProblem.NoBookInFront : ReaderStateProblem.NoBookOpen), null);
+        }
 
         // Several active book windows - a docked book and a floated one. Whether that is ambiguous depends
         // entirely on who is asking (#938).

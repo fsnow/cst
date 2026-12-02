@@ -147,6 +147,7 @@ public class AiAssistantViewModelTests
 
     [Theory]
     [InlineData(ReaderStateProblem.NoBookOpen)]
+    [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
@@ -175,6 +176,110 @@ public class AiAssistantViewModelTests
 
         Assert.Contains("Open a book", vm.Status);
         Assert.Null(orchestrator.LastRequest);
+    }
+
+    // ---- No book open (#1137) ---------------------------------------------------------------------
+
+    private static AiTurnContext NoBookContext() =>
+        new(AiTask.Ask, "English", Citation: null, Book: null, Array.Empty<string>(), PassageTrimmed: false);
+
+    [Fact]
+    public async Task Ask_with_no_book_open_is_sent_without_one()
+    {
+        var orchestrator = new StubOrchestrator();
+        orchestrator.Events.Add(AiTurnEvent.ForStarted(NoBookContext()));
+        orchestrator.Events.Add(AiTurnEvent.ForCompleted(new PaliMarkerReport(0, 0)));
+        var reader = new StubReaderState { Result = ReaderStateResult.Fail(ReaderStateProblem.NoBookOpen) };
+        var vm = new AiAssistantViewModel(orchestrator, reader, null, null) { Question = "  what is a jhāna?  " };
+
+        await vm.AskAsync(AiTask.Ask);
+
+        var request = Assert.IsType<AiTurnRequest>(orchestrator.LastRequest);
+        Assert.Equal(AiTask.Ask, request.Task);
+        Assert.Null(request.BookId);
+        Assert.Null(request.Reference);
+        Assert.Equal("what is a jhāna?", request.UserQuestion);
+        Assert.Equal("", vm.Status);
+        Assert.Equal("", vm.Question);
+
+        var turn = vm.LastTurn!;
+        Assert.True(turn.NoBook);
+        Assert.Equal(AiTurnViewModel.NoBookCitation, turn.Citation);
+        Assert.Equal(AiTurnViewModel.NoBookCitationDetail, turn.CitationDetail);
+        // Replayed to the model on later turns, so a grounded follow-up knows this answer had no passage.
+        Assert.Contains(AiTurnViewModel.NoBookCitation, AiAssistantViewModel.DescribeAsked(turn));
+    }
+
+    [Theory]
+    [InlineData(ReaderStateProblem.NoBookInFront)]
+    [InlineData(ReaderStateProblem.PositionUnknown)]
+    [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
+    [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
+    public async Task Ask_still_refuses_when_a_book_is_open_but_its_passage_cannot_be_named(ReaderStateProblem problem)
+    {
+        // A book IS open: answering without its passage would ignore the one the reader is looking at.
+        var orchestrator = new StubOrchestrator();
+        var reader = new StubReaderState { Result = ReaderStateResult.Fail(problem) };
+        var vm = new AiAssistantViewModel(orchestrator, reader, null, null) { Question = "why?" };
+
+        await vm.AskAsync(AiTask.Ask);
+
+        Assert.Equal(AiAssistantViewModel.Describe(problem), vm.Status);
+        Assert.Null(orchestrator.LastRequest);
+        Assert.Equal("why?", vm.Question);
+    }
+
+    [Fact]
+    public async Task Ask_with_no_book_and_nothing_to_ask_sends_nothing()
+    {
+        var orchestrator = new StubOrchestrator();
+        var reader = new StubReaderState { Result = ReaderStateResult.Fail(ReaderStateProblem.NoBookOpen) };
+        var vm = new AiAssistantViewModel(orchestrator, reader, null, null);
+
+        await vm.AskAsync(AiTask.Ask, questionOverride: "  ");
+
+        Assert.Null(orchestrator.LastRequest);
+        Assert.Empty(vm.Turns);
+    }
+
+    [Fact]
+    public void The_four_presets_grey_out_while_no_book_is_open_and_say_why()
+    {
+        var vm = new AiAssistantViewModel(new StubOrchestrator(), new StubReaderState(), null, null)
+        {
+            Question = "why?",
+        };
+        Assert.True(vm.CanAskPreset);
+        Assert.Null(vm.PresetUnavailableTip);
+
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        vm.HasOpenBook = false;
+
+        Assert.False(vm.CanAskPreset);
+        Assert.Equal("Open a book first.", vm.PresetUnavailableTip);
+        Assert.True(vm.CanAskQuestion);   // Ask is not among them
+        Assert.Contains(nameof(AiAssistantViewModel.CanAskPreset), changed);
+        Assert.Contains(nameof(AiAssistantViewModel.PresetUnavailableTip), changed);
+
+        vm.HasOpenBook = true;
+        Assert.True(vm.CanAskPreset);
+        Assert.Null(vm.PresetUnavailableTip);
+    }
+
+    [Fact]
+    public void A_no_book_turn_reopens_saying_so()
+    {
+        var turn = new AiTurnViewModel(AiTask.Ask, "what is a jhāna?");
+        turn.MarkNoBook();
+
+        var record = turn.ToRecord();
+        Assert.True(record.NoBook);
+
+        var restored = AiTurnViewModel.FromRecord(record);
+        Assert.True(restored.NoBook);
+        Assert.Equal(AiTurnViewModel.NoBookCitation, restored.Citation);
+        Assert.Equal(AiTurnViewModel.NoBookCitationDetail, restored.CitationDetail);
     }
 
     // ---- The request it builds --------------------------------------------------------------------

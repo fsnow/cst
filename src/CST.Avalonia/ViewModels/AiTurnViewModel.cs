@@ -195,6 +195,26 @@ public sealed class AiTurnViewModel : ReactiveObject
     /// </summary>
     internal CitationRef? StructuredCitation { get; set; }
 
+    /// <summary>
+    /// Asked with no book open, so the model was sent no passage (#1137). The chrome says so in place of a
+    /// citation, and the line replayed to the model on later turns carries it.
+    /// </summary>
+    internal bool NoBook { get; set; }
+
+    /// <summary>What the citation line shows for a turn asked with no book open.</summary>
+    internal const string NoBookCitation = "No book open";
+
+    /// <summary>Its tooltip. Not empty: an empty tip still opens an empty bubble on hover.</summary>
+    internal const string NoBookCitationDetail = "No passage was sent with this question.";
+
+    /// <summary>Mark this turn as asked with no book open, and draw its citation line to say so. (#1137)</summary>
+    internal void MarkNoBook()
+    {
+        NoBook = true;
+        Citation = NoBookCitation;
+        CitationDetail = NoBookCitationDetail;
+    }
+
     private string _citationDetail = "";
     public string CitationDetail
     {
@@ -484,6 +504,7 @@ public sealed class AiTurnViewModel : ReactiveObject
         Subject = NullIfEmpty(Subject),
         Notices = Notices.ToList(),
         IsPartialPassage = IsPartialPassage,
+        NoBook = NoBook,
         InputTokens = UsageReport?.InputTokens,
         OutputTokens = UsageReport?.OutputTokens,
         ElapsedMs = ElapsedTime is { } elapsed ? (long)elapsed.TotalMilliseconds : null,
@@ -527,6 +548,7 @@ public sealed class AiTurnViewModel : ReactiveObject
             StructuredCitation = ToLive(record.Citation),
             Subject = record.Subject ?? "",
             IsPartialPassage = record.IsPartialPassage,
+            NoBook = record.NoBook,
             ProviderId = record.ProviderId,
             ModelId = record.ModelId,
             ReadingPosition = record.ReadingPosition,
@@ -541,8 +563,15 @@ public sealed class AiTurnViewModel : ReactiveObject
 
         // The chrome, rebuilt from the citation rather than read back as text — the same rule as on a live
         // turn, and the reason the structured citation is what gets stored.
-        turn.Citation = AiAssistantViewModel.Describe(turn.StructuredCitation!);
-        turn.CitationDetail = AiAssistantViewModel.DescribeCitationDetail(turn.StructuredCitation!);
+        if (turn.NoBook)
+        {
+            turn.MarkNoBook();
+        }
+        else
+        {
+            turn.Citation = AiAssistantViewModel.Describe(turn.StructuredCitation);
+            turn.CitationDetail = AiAssistantViewModel.DescribeCitationDetail(turn.StructuredCitation);
+        }
 
         if (record.Answer is { Length: > 0 } answer) turn.AppendAnswer(answer);
 

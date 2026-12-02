@@ -61,6 +61,20 @@ public static class PromptTemplateNames
     /// </summary>
     public const string Compact = "compact";
 
+    /// <summary>
+    /// The system prompt and the Ask instruction for a question asked with no book open. (#1137)
+    ///
+    /// <para>[fsnow, 2026-11-19] <i>"I want an "Ask" button to be available even if no book is open. For that we
+    /// need a new prompt template, etc."</i></para>
+    ///
+    /// <para><b>A system prompt of its own, not a no-book sentence in {{scope}}.</b> [suggestion] The shared one
+    /// tells the model, unconditionally, that it is reading an excerpt and must answer from the passage it was
+    /// given. With no passage those sentences are false, and the placeholder language has no conditional to remove
+    /// them — the same reason the selection variants are separate documents.</para>
+    /// </summary>
+    public const string SystemNoBook = "system-no-book";
+    public const string AskNoBook = "ask-no-book";
+
     public static IReadOnlyList<string> All { get; } =
         new[]
         {
@@ -68,6 +82,7 @@ public static class PromptTemplateNames
             Explain, Translate, Grammar, WordByWord, Ask,
             ExplainSelection, TranslateSelection, GrammarSelection, WordByWordSelection, AskSelection,
             Compact,
+            SystemNoBook, AskNoBook,
         };
 
     /// <summary>
@@ -151,11 +166,25 @@ public static class PromptPlaceholders
         Conversation, Instructions, OutputLanguage, PaliOpen, PaliClose,
     };
 
+    /// <summary>
+    /// The placeholders the no-book templates may use. (#1137)
+    ///
+    /// <para>A set of its own for the reason <see cref="KnownForCompaction"/> is one: a no-book turn has no passage,
+    /// citation, selection or word analysis, so an edit that used one of them would validate and then render as
+    /// nothing.</para>
+    /// </summary>
+    public static IReadOnlySet<string> KnownForNoBook { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        OutputLanguage, PaliOpen, PaliClose, UserQuestion,
+    };
+
     /// <summary>The placeholders a given template may use.</summary>
-    public static IReadOnlySet<string> AllowedFor(string templateName) =>
-        string.Equals(templateName, PromptTemplateNames.Compact, StringComparison.Ordinal)
-            ? KnownForCompaction
-            : Known;
+    public static IReadOnlySet<string> AllowedFor(string templateName) => templateName switch
+    {
+        PromptTemplateNames.Compact => KnownForCompaction,
+        PromptTemplateNames.SystemNoBook or PromptTemplateNames.AskNoBook => KnownForNoBook,
+        _ => Known,
+    };
 
     /// <summary>
     /// What a template cannot do without. Two kinds, both load-bearing.
@@ -201,6 +230,11 @@ public static class PromptPlaceholders
             // required for the reason {{userQuestion}} is — an edit that drops them validates cleanly and then
             // ignores what the reader typed into the Compact box, with nothing to say so. (#998)
             [PromptTemplateNames.Compact] = new[] { Conversation, Instructions, PaliOpen, PaliClose },
+
+            // The system prompt's requirements, less the scope there is none of; and the reader's question, which
+            // is the whole of a no-book turn. (#1137)
+            [PromptTemplateNames.SystemNoBook] = new[] { OutputLanguage, PaliOpen, PaliClose },
+            [PromptTemplateNames.AskNoBook] = new[] { UserQuestion },
         };
 }
 

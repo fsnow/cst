@@ -46,6 +46,8 @@ public class PromptTemplateStoreTests : IDisposable
     [InlineData(PromptTemplateNames.Ask)]
     [InlineData(PromptTemplateNames.AskSelection)]
     [InlineData(PromptTemplateNames.Compact)]
+    [InlineData(PromptTemplateNames.SystemNoBook)]
+    [InlineData(PromptTemplateNames.AskNoBook)]
     public void Every_shipped_template_passes_the_validation_it_imposes_on_the_user(string name)
     {
         // If a built-in cannot meet the bar we hold user edits to, either the template or the bar is wrong.
@@ -84,6 +86,30 @@ public class PromptTemplateStoreTests : IDisposable
 
         Assert.Empty(PromptTemplateStore.Validate(PromptTemplateNames.Compact,
             "Summarise in {{outputLanguage}}. {{paliOpen}}x{{paliClose}} {{instructions}} {{conversation}}"));
+    }
+
+    /// <summary>
+    /// The no-book templates (#1137) may not ask for what a no-book turn never has — a passage, a citation, a
+    /// selection, a scope — and may not drop the reader's question or the markers.
+    /// </summary>
+    [Fact]
+    public void No_book_templates_have_placeholders_of_their_own()
+    {
+        foreach (var missing in new[] { "passage", "citation", "selection", "scope", "lemmas", "book" })
+        {
+            Assert.Contains(
+                PromptTemplateStore.Validate(PromptTemplateNames.AskNoBook, "{{userQuestion}} {{" + missing + "}}"),
+                p => p.Contains("{{" + missing + "}}"));
+        }
+
+        Assert.Contains(PromptTemplateStore.Validate(PromptTemplateNames.AskNoBook, "Answer it."),
+                        p => p.Contains("{{userQuestion}}"));
+        Assert.Contains(PromptTemplateStore.Validate(PromptTemplateNames.SystemNoBook, "In {{outputLanguage}}."),
+                        p => p.Contains("{{paliOpen}}"));
+        Assert.Contains(
+            PromptTemplateStore.Validate(PromptTemplateNames.SystemNoBook,
+                "{{outputLanguage}} {{paliOpen}} {{paliClose}} {{scope}}"),
+            p => p.Contains("{{scope}}"));
     }
 
     /// <summary>
