@@ -236,6 +236,12 @@ public sealed class AiTurnRecord
     /// be trusted, which is why the panel shows it in the open rather than under the notices.</summary>
     public bool IsPartialPassage { get; set; }
 
+    /// <summary>Asked with no book open, so no passage was sent (#1137). Stored because nothing else in the record
+    /// says so: a turn with no citation may equally be one that failed before its context was assembled. Written
+    /// only when true, so the records of every other turn are byte-for-byte what they were.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NoBook { get; set; }
+
     /// <summary>
     /// Tokens as the provider reported them, null where it reported that half not at all — the two numbers
     /// from <c>AiUsageReport</c> rather than the line the panel prints from them.

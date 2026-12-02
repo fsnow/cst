@@ -561,4 +561,44 @@ public class PromptBuilderTests : IDisposable
         Assert.StartsWith("MY TEMPLATE", prompt.UserContent);
         Assert.Empty(prompt.Notices);
     }
+
+    // ---- No book open (#1137) ----------------------------------------------------------------------
+
+    [Fact]
+    public void A_no_book_question_is_sent_with_its_own_prompts_and_no_passage()
+    {
+        var prompt = _builder.BuildNoBook("  What does appamāda mean?  ", "Hindi");
+
+        Assert.Contains("What does appamāda mean?", prompt.UserContent);
+        Assert.Contains("No book is open", prompt.UserContent);
+        Assert.Contains("Hindi", prompt.System);
+        Assert.Contains(PaliQuoteMarkers.Open, prompt.System);
+        Assert.Contains(PaliQuoteMarkers.Close, prompt.System);
+
+        // Not the grounded system prompt: it would tell the model it is reading an excerpt it does not have.
+        Assert.DoesNotContain("reading an excerpt", prompt.System);
+        Assert.DoesNotContain("{{", prompt.System + prompt.UserContent);
+        Assert.Empty(prompt.Notices);
+    }
+
+    [Fact]
+    public void The_no_book_prompt_tells_the_model_earlier_passages_are_out_of_sight()
+    {
+        // [suggestion, #1137 Notes] Earlier turns are replayed as citation, question and answer, never the passage;
+        // with no book open the model is told so, rather than left to guess at wording it cannot see.
+        var prompt = _builder.BuildNoBook("And the second line?", "English");
+        Assert.Contains("not the passages themselves", prompt.System);
+    }
+
+    [Fact]
+    public void A_rejected_no_book_edit_is_reported_beside_the_answer()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, PromptTemplateNames.AskNoBook + ".md"), "{{passage}} {{userQuestion}}");
+
+        var prompt = _builder.BuildNoBook("Why?", "English");
+
+        Assert.Contains(prompt.Notices, n => n.Contains(PromptTemplateNames.AskNoBook));
+        Assert.Contains("Why?", prompt.UserContent);
+    }
 }

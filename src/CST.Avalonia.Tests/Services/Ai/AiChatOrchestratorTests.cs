@@ -176,6 +176,53 @@ public class AiChatOrchestratorTests
     private static string TextOf(IEnumerable<AiTurnEvent> events) =>
         string.Concat(events.Where(e => e.Kind == AiTurnEventKind.Text).Select(e => e.Text));
 
+    // ---- No book open (#1137) -----------------------------------------------------------------------------
+
+    [Fact]
+    public async Task An_Ask_with_no_book_open_is_sent_without_a_passage()
+    {
+        var provider = new FakeProvider();
+        var bundler = new StubBundler();
+
+        var events = await CollectAsync(
+            Orchestrator(provider, bundler: bundler),
+            new AiTurnRequest(AiTask.Ask, BookId: null, UserQuestion: "What is a jhāna?"));
+
+        Assert.Null(bundler.LastRequest);   // nothing to gather
+        Assert.Equal(AiTurnEventKind.Started, events[0].Kind);
+        Assert.Equal(AiTurnEventKind.Completed, events[^1].Kind);
+
+        var context = events[0].Context!;
+        Assert.Null(context.Citation);
+        Assert.Null(context.Book);
+        Assert.False(context.PassageTrimmed);
+        Assert.Contains(context.Sent!.Fields, f => f.Name == "Book" && f.Value == "None open");
+        Assert.DoesNotContain(context.Sent.Fields, f => f.Name == "Reference");
+
+        var sent = provider.LastRequest!;
+        Assert.Contains("What is a jhāna?", sent.Messages.Single().Content);
+        Assert.Contains("no passage in front of you", sent.System);
+    }
+
+    [Theory]
+    [InlineData(AiTask.Explain, "a question")]
+    [InlineData(AiTask.Translate, null)]
+    [InlineData(AiTask.Grammar, null)]
+    [InlineData(AiTask.WordByWord, null)]
+    [InlineData(AiTask.Ask, "   ")]
+    public async Task Only_a_typed_Ask_runs_with_no_book_open(AiTask task, string? question)
+    {
+        var provider = new FakeProvider();
+
+        var events = await CollectAsync(
+            Orchestrator(provider), new AiTurnRequest(task, BookId: null, UserQuestion: question));
+
+        var error = Assert.Single(events);
+        Assert.Equal(AiTurnEventKind.Error, error.Kind);
+        Assert.Equal(AiErrorKind.ContextUnavailable, error.Error!.Kind);
+        Assert.Null(provider.LastRequest);
+    }
+
     // ---- The happy path -----------------------------------------------------------------------------------
 
     [Fact]
@@ -204,8 +251,8 @@ public class AiChatOrchestratorTests
         var events = await CollectAsync(Orchestrator(new FakeProvider()));
 
         var started = Assert.IsType<AiTurnContext>(events[0].Context);
-        Assert.Equal("paragraph 21 (dhp)", started.Citation.NormalizedReference);
-        Assert.Equal("Dhammapadapāḷi", started.Book.Name);
+        Assert.Equal("paragraph 21 (dhp)", started.Citation!.NormalizedReference);
+        Assert.Equal("Dhammapadapāḷi", started.Book!.Name);
     }
 
     /// <summary>

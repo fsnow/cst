@@ -68,6 +68,41 @@ namespace CST.Avalonia.Services
             // read. A new document's Owner may not be set yet at its first activation, so a containment or
             // type test HERE would silently drop exactly the tab the user just opened.
             ActiveDockableChanged += (_, e) => DocumentTracker?.Note(e.Dockable, "dock-activation");
+
+            // Whether any book is open, for the Assistant's four presets (#1137). Every event that can change it,
+            // including the tool's own arrival when the assistant is switched on live, which is what gives a panel
+            // built after the books its first value.
+            ActiveDockableChanged += (_, _) => ScheduleBookPresence();
+            DockableAdded += (_, _) => ScheduleBookPresence();
+            DockableRemoved += (_, _) => ScheduleBookPresence();
+            DockableClosed += (_, _) => ScheduleBookPresence();
+            WindowClosed += (_, _) => ScheduleBookPresence();
+            WindowRemoved += (_, _) => ScheduleBookPresence();
+        }
+
+        private bool _bookPresencePending;
+
+        /// <summary>
+        /// Tell the Assistant whether any book is open, once the dock has settled. (#1137)
+        ///
+        /// <para>Posted rather than computed in the handler: a close raises several of these events in a row, and
+        /// partway through them the closing book can still be some dock's active dockable. One post per burst,
+        /// read after the burst, sees the result.</para>
+        ///
+        /// <para>Only when the app is running and the assistant is switched on: a factory built by a test has no
+        /// service provider, and resolving the panel while the assistant is off would build a panel nobody shows.</para>
+        /// </summary>
+        private void ScheduleBookPresence()
+        {
+            if (_bookPresencePending || App.ServiceProvider is null) return;
+            _bookPresencePending = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _bookPresencePending = false;
+                if (!AssistantEnabled()) return;
+                if (App.TryGetService<AiAssistantViewModel>() is { } panel)
+                    panel.HasOpenBook = AnyBookOpen;
+            }, DispatcherPriority.Background);
         }
 
         private ActiveDocumentTracker? _documentTracker;
@@ -1150,6 +1185,18 @@ namespace CST.Avalonia.Services
             (_context is IDock main ? new[] { main }.Concat(GetFloatingLayouts()) : GetFloatingLayouts())
                 .Select(layout => FindDocumentDockInLayout(layout)?.ActiveDockable)
                 .OfType<BookDisplayViewModel>();
+
+        /// <summary>
+        /// Whether a book is open in any tab of any window — the front tab or not, any split, any floating window.
+        /// (#1137)
+        ///
+        /// <para>Not <see cref="ActiveBookDocuments"/>, which sees only the front tab of each window's first
+        /// document dock: a book with its source PDF or the Welcome tab in front of it, or in a second split, is
+        /// absent from that list and still open. [fsnow, 2026-11-19] "Other buttons should grey out if no books are
+        /// open." UI thread only.</para>
+        /// </summary>
+        internal bool AnyBookOpen =>
+            CollectAllBookDocks().Any(dock => dock.VisibleDockables?.OfType<BookDisplayViewModel>().Any() == true);
 
         private DocumentDock? FindDocumentDock()
         {

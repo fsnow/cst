@@ -382,21 +382,26 @@
 
                 <WrapPanel Orientation="Horizontal">
                     <!-- First, and disabled until something is typed: the other four are complete without a
-                         question, and this one IS the question. -->
+                         question, and this one IS the question. It works with no book open; the other four are
+                         about a passage and grey out then, saying why in a tooltip (#1137). -->
                     <Button Content="Ask" Command="{Binding AskQuestionCommand}"
                             IsEnabled="{Binding CanAskQuestion}" Margin="0,0,10,4"
                             AutomationProperties.AutomationId="assistant.ask"/>
                     <Button Content="Explain" Command="{Binding ExplainCommand}"
-                            IsEnabled="{Binding CanAsk}" Margin="0,0,4,4"
+                            IsEnabled="{Binding CanAskPreset}" Margin="0,0,4,4"
+                            ToolTip.Tip="{Binding PresetUnavailableTip}" ToolTip.ShowOnDisabled="True"
                             AutomationProperties.AutomationId="assistant.explain"/>
                     <Button Content="Translate" Command="{Binding TranslateCommand}"
-                            IsEnabled="{Binding CanAsk}" Margin="0,0,4,4"
+                            IsEnabled="{Binding CanAskPreset}" Margin="0,0,4,4"
+                            ToolTip.Tip="{Binding PresetUnavailableTip}" ToolTip.ShowOnDisabled="True"
                             AutomationProperties.AutomationId="assistant.translate"/>
                     <Button Content="Grammar" Command="{Binding GrammarCommand}"
-                            IsEnabled="{Binding CanAsk}" Margin="0,0,4,4"
+                            IsEnabled="{Binding CanAskPreset}" Margin="0,0,4,4"
+                            ToolTip.Tip="{Binding PresetUnavailableTip}" ToolTip.ShowOnDisabled="True"
                             AutomationProperties.AutomationId="assistant.grammar"/>
                     <Button Content="Word by word" Command="{Binding WordByWordCommand}"
-                            IsEnabled="{Binding CanAsk}" Margin="0,0,4,4"
+                            IsEnabled="{Binding CanAskPreset}" Margin="0,0,4,4"
+                            ToolTip.Tip="{Binding PresetUnavailableTip}" ToolTip.ShowOnDisabled="True"
                             AutomationProperties.AutomationId="assistant.word-by-word"/>
                     <!-- Visible only while a turn runs: §10 requires a stop control, and a permanently dead
                          button is not one. -->

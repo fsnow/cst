@@ -39,6 +39,9 @@ public interface IPromptBuilder
 
     /// <summary>The prompt that asks for a summary of older turns. (#998)</summary>
     RenderedCompaction BuildCompaction(AiCompactionRequest request, string outputLanguage);
+
+    /// <summary>The prompt for a question asked with no book open: no bundle, no passage. (#1137)</summary>
+    RenderedPrompt BuildNoBook(string userQuestion, string outputLanguage);
 }
 
 /// <summary>
@@ -149,6 +152,39 @@ public sealed class PromptBuilder : IPromptBuilder
         }
 
         return new RenderedCompaction(Render(template.Text, values), notices);
+    }
+
+    /// <summary>
+    /// A question asked with no book open (#1137): <see cref="PromptTemplateNames.SystemNoBook"/> and
+    /// <see cref="PromptTemplateNames.AskNoBook"/>, with nothing gathered. Only Ask has a no-book form: the other
+    /// four presets are about a passage, and the panel disables them while no book is open.
+    /// </summary>
+    public RenderedPrompt BuildNoBook(string userQuestion, string outputLanguage)
+    {
+        var system = _templates.Get(PromptTemplateNames.SystemNoBook);
+        var ask = _templates.Get(PromptTemplateNames.AskNoBook);
+
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [PromptPlaceholders.OutputLanguage] = string.IsNullOrWhiteSpace(outputLanguage) ? "English" : outputLanguage,
+            [PromptPlaceholders.PaliOpen] = PaliQuoteMarkers.Open,
+            [PromptPlaceholders.PaliClose] = PaliQuoteMarkers.Close,
+            [PromptPlaceholders.UserQuestion] = UserQuestion(userQuestion),
+        };
+
+        var notices = new List<string>();
+        foreach (var name in new[] { PromptTemplateNames.SystemNoBook, PromptTemplateNames.AskNoBook })
+        {
+            if (_templates.RejectedOverrides.TryGetValue(name, out var problems))
+            {
+                notices.Add(
+                    $"Your edited '{name}' prompt was not used ({string.Join("; ", problems)}). "
+                    + "The built-in prompt was used instead.");
+            }
+        }
+
+        return new RenderedPrompt(
+            Render(system.Text, values), Render(ask.Text, values), OutputBudget[AiTask.Ask], notices);
     }
 
     /// <summary>The reader's instructions for a summary, or a sentence saying there were none — never a blank,

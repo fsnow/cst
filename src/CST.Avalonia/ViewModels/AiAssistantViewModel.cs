@@ -508,6 +508,7 @@ public class AiAssistantViewModel : ReactiveTool
             this.RaiseAndSetIfChanged(ref _isBusy, value);
             this.RaisePropertyChanged(nameof(CanAsk));
             this.RaisePropertyChanged(nameof(CanAskQuestion));
+            this.RaisePropertyChanged(nameof(CanAskPreset));
             this.RaisePropertyChanged(nameof(CanSwitchSession));
             this.RaisePropertyChanged(nameof(CanCompact));
             UpdateRowAvailability();
@@ -515,6 +516,40 @@ public class AiAssistantViewModel : ReactiveTool
     }
 
     public bool CanAsk => !IsBusy;
+
+    private bool _hasOpenBook = true;
+
+    /// <summary>
+    /// Whether any book is open in any window — pushed by the dock factory as books open and close. (#1137)
+    ///
+    /// <para><b>True until told otherwise</b>, so a panel nothing feeds (a test, a build without the dock) keeps
+    /// the four presets enabled, as they were before this existed; sending one with no book still ends in the
+    /// "Open a book first" sentence. The reader state, read at send time, stays the authority on which book.</para>
+    /// </summary>
+    public bool HasOpenBook
+    {
+        get => _hasOpenBook;
+        set
+        {
+            if (_hasOpenBook == value) return;
+            this.RaiseAndSetIfChanged(ref _hasOpenBook, value);
+            this.RaisePropertyChanged(nameof(CanAskPreset));
+            this.RaisePropertyChanged(nameof(PresetUnavailableTip));
+        }
+    }
+
+    /// <summary>
+    /// Whether Explain, Translate, Grammar and Word by word can be pressed. [fsnow, 2026-11-19] "Other buttons
+    /// should grey out if no books are open." Ask is not among them: it works with no book (#1137).
+    /// </summary>
+    public bool CanAskPreset => CanAsk && HasOpenBook;
+
+    /// <summary>
+    /// The tooltip on the four presets: why they are disabled, shown only while no book is open. [fsnow,
+    /// 2026-11-21, accepting the text "Open a book first."] Null otherwise — while a turn runs they are disabled
+    /// for a different reason, and this sentence would be wrong.
+    /// </summary>
+    public string? PresetUnavailableTip => HasOpenBook ? null : "Open a book first.";
 
     /// <summary>
     /// Runs one turn. Every expected failure — not configured, no book, an unreadable position, a dead
@@ -587,7 +622,14 @@ public class AiAssistantViewModel : ReactiveTool
         // floated beside a docked one made every question ambiguous, and "click into the book you mean" was
         // advice this path could not act on, since it never consulted focus at all.
         var reader = await _readerState.GetCurrentAsync(ReaderFocusSignal.LastFocusedBook);
-        if (reader.State is not { } state)
+
+        // Ask works with no book open; the other four are about a passage (#1137). [fsnow, 2026-11-19] "I want an
+        // "Ask" button to be available even if no book is open." A question that arrives here with no book is sent
+        // without one. The other refusals still refuse: a book IS open there, and answering without its passage
+        // would ignore the one the reader is looking at.
+        var noBook = reader.Problem == ReaderStateProblem.NoBookOpen && task == AiTask.Ask;
+        var state = reader.State;
+        if (state is null && !noBook)
         {
             Status = Describe(reader.Problem);
             return;
@@ -603,12 +645,19 @@ public class AiAssistantViewModel : ReactiveTool
         // the box — the box now holds unsent drafts, and those are precious.
         var typed = questionOverride ?? Question;
         var question = string.IsNullOrWhiteSpace(typed) ? null : typed.Trim();
+        // Ask is never enabled on an empty box, but Retry and a stray call are not the button: with no book there
+        // would be nothing at all to send.
+        if (noBook && question is null) return;
+
         var turn = StartTurn(
-            task, question, state.SelectionText, clearBox: questionOverride is null,
+            task, question, state?.SelectionText, clearBox: questionOverride is null,
             // Where the reader was standing when they asked, captured at the START of the turn rather than at
             // its end: by the time an answer arrives they may have scrolled on, and the position a stored turn
             // is asking to be taken back to is the one it was asked from. (#849)
-            readingPosition: state.ReadingPosition);
+            readingPosition: state?.ReadingPosition);
+        // From the start, not at Started: a turn that fails before then is still one asked with no book, and it
+        // reads the same way when it is restored.
+        if (noBook) turn.MarkNoBook();
 
         try
         {
@@ -617,22 +666,24 @@ public class AiAssistantViewModel : ReactiveTool
             // comes with it. (#998)
             var history = HistoryFor(turn, out var summary);
 
-            var request = new AiTurnRequest(
-                task,
-                state.BookId,
-                // The SELECTION's paragraph when there is one, not the scroll's. Building the window around
-                // the viewport is what let a selection near the bottom of the screen fall outside the window
-                // meant to explain it. Falls back to the reading position when nothing is selected, or when
-                // the anchor cache could not place what was. (#649)
-                new NavigationReference.Paragraph(state.SelectionParagraph ?? state.Paragraph),
-                state.SelectionText,
-                question,
-                // Carried rather than collapsed into "no selection": a selection the reader could not read is
-                // a different state, and conflating them is what makes a dropped selection look to the user
-                // like the assistant ignored it. (#581)
-                state.SelectionUnavailable,
-                history,
-                summary);
+            var request = state is null
+                ? new AiTurnRequest(task, BookId: null, UserQuestion: question, History: history, Summary: summary)
+                : new AiTurnRequest(
+                    task,
+                    state.BookId,
+                    // The SELECTION's paragraph when there is one, not the scroll's. Building the window around
+                    // the viewport is what let a selection near the bottom of the screen fall outside the window
+                    // meant to explain it. Falls back to the reading position when nothing is selected, or when
+                    // the anchor cache could not place what was. (#649)
+                    new NavigationReference.Paragraph(state.SelectionParagraph ?? state.Paragraph),
+                    state.SelectionText,
+                    question,
+                    // Carried rather than collapsed into "no selection": a selection the reader could not read is
+                    // a different state, and conflating them is what makes a dropped selection look to the user
+                    // like the assistant ignored it. (#581)
+                    state.SelectionUnavailable,
+                    history,
+                    summary);
 
             await foreach (var e in _orchestrator.RunAsync(request, _turnCancellation!.Token))
                 Handle(turn, e);
@@ -914,8 +965,12 @@ public class AiAssistantViewModel : ReactiveTool
             case AiTurnEventKind.Started when e.Context is { } context:
                 // Chrome first: the citation arrives before any text, so the panel can say what it is about
                 // while the model is still thinking.
-                turn.Citation = Describe(context.Citation);
-                turn.CitationDetail = DescribeCitationDetail(context.Citation);
+                // A question asked with no book open has no citation; its line already says so (#1137).
+                if (!turn.NoBook)
+                {
+                    turn.Citation = Describe(context.Citation);
+                    turn.CitationDetail = DescribeCitationDetail(context.Citation);
+                }
                 // And the citation ITSELF, not only the two lines drawn from it. This event was the only place
                 // it ever appeared and the panel used to drop it here, which left a stored turn readable and
                 // unnavigable — nothing in "Mahāvaggapāḷi — para 12" names a file to reopen. (#849)
@@ -2258,6 +2313,7 @@ public class AiAssistantViewModel : ReactiveTool
     internal static string Describe(ReaderStateProblem? problem) => problem switch
     {
         ReaderStateProblem.NoBookOpen => "Open a book first, then ask about the passage you are reading.",
+        ReaderStateProblem.NoBookInFront => "Bring the book you mean to the front, then ask again.",
         ReaderStateProblem.PositionUnknown =>
             "The reading position is still settling. Try again in a moment.",
         ReaderStateProblem.AmbiguousInMultiBook =>
@@ -2407,7 +2463,7 @@ public class AiAssistantViewModel : ReactiveTool
     /// <see cref="DescribeCitationDetail"/>, on the tooltip.
     /// </para>
     /// </summary>
-    internal static string Describe(CitationRef citation)
+    internal static string Describe(CitationRef? citation)
     {
         if (citation is null) return "";
 
@@ -2422,7 +2478,7 @@ public class AiAssistantViewModel : ReactiveTool
     /// covers, one line per edition. On the tooltip because a reader checking a claim against print wants it,
     /// and a reader reading the answer does not.
     /// </summary>
-    internal static string DescribeCitationDetail(CitationRef citation)
+    internal static string DescribeCitationDetail(CitationRef? citation)
     {
         if (citation is null) return "";
 

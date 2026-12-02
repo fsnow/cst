@@ -275,13 +275,30 @@ public sealed class AiChatOrchestrator : IAiChatOrchestrator
         // `yield return` is illegal inside a catch clause, so every failure is captured and reported below.
         try
         {
-            bundle = await _bundler.BuildAsync(
-                new AiContextRequest(
-                    request.Task, request.BookId, language, request.Reference,
-                    request.SelectionText, request.UserQuestion, request.SelectionUnavailable),
-                token).ConfigureAwait(false);
+            if (request.BookId is null)
+            {
+                // No book open (#1137): nothing to gather, so no bundle. Only Ask has a form that needs no passage;
+                // the panel disables the other four, and a caller that sends one anyway is told why here.
+                if (request.Task != AiTask.Ask || string.IsNullOrWhiteSpace(request.UserQuestion))
+                {
+                    assemblyFailure = new AiError(
+                        AiErrorKind.ContextUnavailable, "Open a book first, then ask about the passage you are reading.");
+                }
+                else
+                {
+                    prompt = _prompts.BuildNoBook(request.UserQuestion, language);
+                }
+            }
+            else
+            {
+                bundle = await _bundler.BuildAsync(
+                    new AiContextRequest(
+                        request.Task, request.BookId, language, request.Reference,
+                        request.SelectionText, request.UserQuestion, request.SelectionUnavailable),
+                    token).ConfigureAwait(false);
 
-            prompt = _prompts.Build(bundle);
+                prompt = _prompts.Build(bundle);
+            }
         }
         catch (OperationCanceledException) when (!callerToken.IsCancellationRequested)
         {
@@ -311,11 +328,11 @@ public sealed class AiChatOrchestrator : IAiChatOrchestrator
             yield break;
         }
 
-        // Unreachable: the two are assigned together, and every failure above sets `superseded` or
-        // `assemblyFailure`. Stated anyway, because the compiler cannot relate the three locals (CS8602)
-        // and because the alternative — a null-forgiving `!` — would turn a future break in that invariant
-        // into a NullReferenceException mid-turn, which the panel would show as a raw crash.
-        if (bundle is null || prompt is null)
+        // Unreachable: the two are assigned together (or, with no book open, the prompt alone), and every failure
+        // above sets `superseded` or `assemblyFailure`. Stated anyway, because the compiler cannot relate the
+        // locals (CS8602) and because the alternative — a null-forgiving `!` — would turn a future break in that
+        // invariant into a NullReferenceException mid-turn, which the panel would show as a raw crash.
+        if (prompt is null || (bundle is null && request.BookId is not null))
         {
             yield return AiTurnEvent.ForError(new AiError(
                 AiErrorKind.Provider, "The assistant could not assemble this request."));
@@ -428,8 +445,8 @@ public sealed class AiChatOrchestrator : IAiChatOrchestrator
         // Read off the budget report rather than off the notice wording: the panel raises its partial-passage
         // badge from this, and a badge that depends on how a sentence is phrased stops working the first time
         // the sentence is rewritten — which is exactly what had happened.
-        var passageTrimmed = bundle.Budget.Parts.Any(
-            p => p.Name == BundlePartNames.Passage && p.State == BundlePartState.TrimmedForBudget);
+        var passageTrimmed = bundle?.Budget.Parts.Any(
+            p => p.Name == BundlePartNames.Passage && p.State == BundlePartState.TrimmedForBudget) == true;
 
         var markers = new PaliQuoteFilter();
         int? inputTokens = null, outputTokens = null;
@@ -450,8 +467,8 @@ public sealed class AiChatOrchestrator : IAiChatOrchestrator
                 estimatedTokens, replayed.Count / 2, notices.Count);
 
             yield return AiTurnEvent.ForStarted(new AiTurnContext(
-                bundle.Task, bundle.OutputLanguage, bundle.Citation, bundle.Book, notices, passageTrimmed,
-                Describe(bundle, prompt, provider, replayed, HasSummary(summary)),
+                request.Task, language, bundle?.Citation, bundle?.Book, notices, passageTrimmed,
+                Describe(request.Task, language, bundle, prompt, provider, replayed, HasSummary(summary)),
                 // Structured as well as printed in the Sent block. A stored turn has to say which model answered
                 // it (#849), and the alternative — the panel matching a SentField by its English label — is the
                 // same mistake as deriving the partial-passage flag from a notice's wording.
@@ -907,16 +924,29 @@ public sealed class AiChatOrchestrator : IAiChatOrchestrator
     /// because this is the only place that holds the bundle, the rendered prompt and the resolved provider at
     /// once. (#665)
     /// </summary>
+    /// <param name="bundle">Null for a question asked with no book open (#1137): the Sent block then says so
+    /// in place of the book, the reference and the parts.</param>
     private static SentContext Describe(
-        AiContextBundle bundle, RenderedPrompt prompt, ChatProviderResolution provider,
-        IReadOnlyList<ChatMessage> replayed, bool hasSummary)
+        AiTask task, string language, AiContextBundle? bundle, RenderedPrompt prompt,
+        ChatProviderResolution provider, IReadOnlyList<ChatMessage> replayed, bool hasSummary)
     {
         var fields = new List<SentField>
         {
             new("Provider", provider.Provider.Id),
             new("Model", provider.Model),
-            new("Request", bundle.Task.ToString()),
-            new("Answer language", bundle.OutputLanguage),
+            new("Request", task.ToString()),
+            new("Answer language", language),
+        };
+
+        if (bundle is null)
+        {
+            fields.Add(new SentField("Book", "None open"));
+            fields.Add(new SentField("Estimated context", DescribeEstimate(prompt, replayed, hasSummary)));
+            return new SentContext(fields, prompt.System, prompt.UserContent, replayed);
+        }
+
+        fields.AddRange(new SentField[]
+        {
             new("Book", bundle.Book.Name),
             new("Book id", bundle.Book.BookId),
             new("Reference", bundle.Citation.NormalizedReference),
@@ -925,7 +955,7 @@ public sealed class AiChatOrchestrator : IAiChatOrchestrator
             // that measured a subset of it (#672) — and the replayed conversation is the part that grows without
             // the reader doing anything, so its share is named rather than folded in. (#991)
             new("Estimated context", DescribeEstimate(prompt, replayed, hasSummary)),
-        };
+        });
 
         if (bundle.Budget.ParagraphsCovered is int covered)
             fields.Add(new SentField("Paragraphs covered", covered.ToString()));

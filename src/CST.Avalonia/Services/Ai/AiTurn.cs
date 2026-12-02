@@ -27,6 +27,8 @@ public sealed record AiExchange(string Question, string Answer);
 /// <summary>
 /// What the user asked for. The orchestrator's whole input — everything else it looks up.
 /// </summary>
+/// <param name="BookId">The book the reader is in, or null when no book is open. Null is accepted for
+/// <see cref="AiTask.Ask"/> only; the turn then runs without a passage (#1137).</param>
 /// <param name="Reference">Where in the book. Null reads from the START of the book, so a caller that does not
 /// know the reading position must refuse rather than pass null (see <see cref="ReaderStateService"/>).</param>
 /// <param name="SelectionText">Already through <c>SelectionPipeline.Normalize</c>. Null means nothing was
@@ -61,7 +63,7 @@ public sealed record AiExchange(string Question, string Answer);
 /// </param>
 public sealed record AiTurnRequest(
     AiTask Task,
-    string BookId,
+    string? BookId,
     NavigationReference? Reference = null,
     string? SelectionText = null,
     string? UserQuestion = null,
@@ -130,7 +132,8 @@ public enum AiTurnEventKind
 
 /// <summary>What the app renders beside the answer, and what it must tell the user about how it was built.</summary>
 /// <param name="Citation">Rendered by the app from bundle data, never parsed out of model output — which is
-/// what makes it impossible for a garbled answer to produce a false citation on screen.</param>
+/// what makes it impossible for a garbled answer to produce a false citation on screen. Null, with
+/// <paramref name="Book"/>, for a question asked with no book open (#1137).</param>
 /// <param name="Notices">Degradations worth showing: a missing asset, a trimmed part, a selection the window
 /// does not contain, a prompt edit that was rejected. Empty on a clean turn.</param>
 /// <param name="PassageTrimmed">
@@ -159,8 +162,8 @@ public enum AiTurnEventKind
 public sealed record AiTurnContext(
     AiTask Task,
     string OutputLanguage,
-    CitationRef Citation,
-    BookContext Book,
+    CitationRef? Citation,
+    BookContext? Book,
     IReadOnlyList<string> Notices,
     bool PassageTrimmed,
     SentContext? Sent = null,
