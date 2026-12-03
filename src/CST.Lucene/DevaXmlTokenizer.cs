@@ -142,6 +142,7 @@ namespace CST
 
                 '-', // hyphen
                 '\x2019', // right single quote (in words ending in (quote)ti or (quote)nti
+                '\x201D', // right double quote, the same use: the Suttamālā (e0814n) closes quotations with it ("...(quote)ti")
                 '_' // placeholder for <hi rend="bold"> and </hi>, which can occur inside words
             };
             wordChars = tempHashSet.ToImmutableHashSet<char>();
@@ -247,18 +248,19 @@ namespace CST
                 // which made single-source-char tokens like "ca" = च zero-width [start == end]; search
                 // then discarded them, so any multi-word query containing one returned nothing — #53.)
                 int endPos = pos;
-                // chop off any final hyphens, right single quotes or underscores and shrink the end
+                // chop off any final hyphens, closing quotes or underscores and shrink the end
                 // offset accordingly (endPos-- keeps the exclusive end of the shortened token).
                 // StringComparison.Ordinal so a trailing ZWJ/ZWNJ can't make the current
                 // culture/ICU match (and then trim) the wrong char — indexing must be deterministic.
-                while (token.EndsWith("-", StringComparison.Ordinal) || token.EndsWith("\x2019", StringComparison.Ordinal) || token.EndsWith("_", StringComparison.Ordinal))
+                while (token.EndsWith("-", StringComparison.Ordinal) || token.EndsWith("\x2019", StringComparison.Ordinal)
+                       || token.EndsWith("\x201D", StringComparison.Ordinal) || token.EndsWith("_", StringComparison.Ordinal))
                 {
                     token = token.Substring(0, token.Length - 1);
                     endPos--;
                 }
 
                 // remove quotes from within the token, but don't change the end offset
-                token = token.Replace("\x2019", "");
+                token = token.Replace("\x2019", "").Replace("\x201D", "");
 
                 // remove underscores from within the token, but don't change the offsets
                 token = token.Replace("_", "");
