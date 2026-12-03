@@ -254,8 +254,9 @@ namespace CST.Avalonia.ViewModels
             // from it). Clicking before that was a silent no-op; gating canExecute makes ReactiveCommand grey
             // the buttons out and re-enable them automatically once the page is known. (#54) That numbering
             // is Myanmar except for the Sīhaḷa books, which have only ed="O" pages; gating on Myanmar
-            // left their button greyed out for good. (#1100)
-            var canShowSource = this.WhenAnyValue(x => x.MyanmarPage, x => x.OtherPage, (_, _) => true)
+            // left their button greyed out for good. (#1100) A book with no page markers at all opens its PDF
+            // at the start page once the book has been read (#1179), so Editions is watched too.
+            var canShowSource = this.WhenAnyValue(x => x.MyanmarPage, x => x.OtherPage, x => x.Editions, (_, _, _) => true)
                 .Select(_ => SourcePagesKnown(Sources.Inst.GetAvailableSources(_book.FileName)));
             ShowSourceCommand = ReactiveCommand.Create<Sources.SourceType>(ShowSource, canShowSource);
 
@@ -502,6 +503,17 @@ namespace CST.Avalonia.ViewModels
         /// Null until the XML has been read; see <see cref="PageNumbering.Has"/> for how that is treated.
         /// </summary>
         public IReadOnlyList<PageEdition>? Editions => _editions;
+
+        /// <summary>
+        /// The book's page editions are known: called on the UI thread once the XML has been read (they are set
+        /// off it, in GenerateHtmlContentAsync). Raising <see cref="Editions"/> re-checks View Source, which opens
+        /// a book with no page markers at its PDF's start page once the book has been read. (#1179)
+        /// </summary>
+        internal void EditionsRead(IReadOnlyList<PageEdition>? editions)
+        {
+            _editions = editions;
+            this.RaisePropertyChanged(nameof(Editions));
+        }
 
         /// <summary>
         /// The book's place in the collection, converted to the script the book is being read in, with the
@@ -1179,6 +1191,7 @@ namespace CST.Avalonia.ViewModels
                 {
                     HtmlContent = htmlContent;
                     PageStatusText = "Content loaded";
+                    EditionsRead(_editions);
                     // Initialize page references text
                     UpdatePageReferencesText();
                 });
@@ -1812,7 +1825,7 @@ namespace CST.Avalonia.ViewModels
 
             if (_pendingSourceSubscription != null) return;   // already waiting; the list above will be flushed
 
-            _pendingSourceSubscription = this.WhenAnyValue(x => x.MyanmarPage, x => x.OtherPage, (_, _) => true)
+            _pendingSourceSubscription = this.WhenAnyValue(x => x.MyanmarPage, x => x.OtherPage, x => x.Editions, (_, _, _) => true)
                 .Where(_ => SourcePagesKnown(_pendingSourceRequests))
                 .Take(1)   // auto-completes after the first resolved value
                 .Subscribe(_ =>
@@ -1843,10 +1856,29 @@ namespace CST.Avalonia.ViewModels
 
         private static bool IsResolved(string page) => !string.IsNullOrEmpty(page) && page != "*";
 
-        // True when every one of these sources has its current page resolved.
+        // True when every one of these sources has a print page to open at.
         private bool SourcePagesKnown(IEnumerable<Sources.SourceType> sourceTypes) =>
             sourceTypes.All(st =>
-                Sources.Inst.GetSource(_book.FileName, st) is { } src && IsResolved(PageFor(src.PageEdition)));
+                Sources.Inst.GetSource(_book.FileName, st) is { } src
+                && SourcePrintPage(PageFor(src.PageEdition), src.PageEdition, _editions) != null);
+
+        /// <summary>
+        /// The print page View Source opens a PDF at, or null if there is none yet: the current page in the
+        /// numbering the PDF counts in ("123", or "3.10", volume 3 page 10, of which only the page is used).
+        /// A book with no page markers at all opens at print page 1, the PDF's start page, rather than leaving
+        /// the button greyed out for good: [fsnow, 2026-12-03] "View Source opens the PDF at its start page
+        /// instead of greying out". Only once the book has been read (<paramref name="editions"/> not null);
+        /// before that, an unresolved page means it has not resolved yet. A book with other markers but none in
+        /// the PDF's numbering keeps the greyed button: that is a mapping in the wrong numbering (#1100), and
+        /// opening page 1 would hide it. (#1179)
+        /// </summary>
+        internal static int? SourcePrintPage(string page, PageEdition edition, IReadOnlyList<PageEdition>? editions)
+        {
+            if (!IsResolved(page))
+                return editions != null && editions.Count == 0 ? 1 : null;
+            var number = page.Contains('.') ? page.Split('.')[1] : page;
+            return int.TryParse(number, out int printPage) ? printPage : null;
+        }
 
         private void ShowSource(Sources.SourceType sourceType)
         {
@@ -1863,34 +1895,15 @@ namespace CST.Avalonia.ViewModels
             _logger.Information("ShowSource called - {Edition} page '{Page}', book: {Book}",
                 source.PageEdition, page, _book.FileName);
 
-            int currentPage;
-            if (!IsResolved(page))
+            if (SourcePrintPage(page, source.PageEdition, _editions) is not int currentPage)
             {
-                _logger.Warning("Cannot show source: {Edition} page number not available yet (current: {Page})",
+                _logger.Warning("Cannot show source: {Edition} page not available or not parseable (current: {Page})",
                     source.PageEdition, page);
-                return;  // Don't proceed with default page 1 - wait for page to load
+                return;  // Don't proceed with a default page: wait for the page to load
             }
-            if (page.Contains('.'))
-            {
-                // Multi-volume format: "3.10" means volume 3, page 10. We need just the page number.
-                var parts = page.Split('.');
-                if (parts.Length >= 2 && int.TryParse(parts[1], out int pageNum))
-                {
-                    currentPage = pageNum;
-                    _logger.Debug("Parsed multi-volume page: {Volume}.{Page} -> page {CurrentPage}",
-                        parts[0], parts[1], currentPage);
-                }
-                else
-                {
-                    _logger.Warning("Failed to parse multi-volume page: {Page}", page);
-                    return;  // Don't proceed with unparseable page
-                }
-            }
-            else if (!int.TryParse(page, out currentPage))
-            {
-                _logger.Warning("Cannot show source: page number not parseable (current: {Page})", page);
-                return;  // Don't proceed with unparseable page
-            }
+            if (!IsResolved(page))
+                _logger.Information("{Book} has no page markers; opening its source PDF at the start page (#1179)",
+                    _book.FileName);
 
             // The printed page goes to the PDF pane, which turns it into a PDF page once it knows which version
             // of the PDF it has: the mapping (#540) can differ between versions of a scan. (#1136)

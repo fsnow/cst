@@ -285,16 +285,13 @@ namespace CST.Avalonia.Tests.Models
                 Sources.Inst.GetSource("s0101m.mul.xml", Sources.SourceType.Burmese1957)!.PageEdition);
         }
 
-        // Mapped while the book has no page markers at all, so its PDF button stays greyed out until they are added.
-        // e0814n (the Suttamālā): told the button would stay grey, [fsnow, 2026-12-03] "you can just set it to page 1
-        // for now"; the markers are being added on the data side.
-        private static readonly string[] MappedBeforeTheirPageMarkers = { "e0814n.nrf.xml" };
-
         [Fact]
         public void EveryMappedBookCarriesThePageMarkersItsSourceCountsIn()
         {
-            // A source whose page numbering the book lacks has a PDF button that can never turn on: the page
-            // it waits for never resolves. (#1100) Reads the installed corpus; nothing to check without one.
+            // A source counting in a numbering the book lacks, while the book has other page markers, is almost
+            // certainly mapped to the wrong numbering (#1100: the Sīhaḷa books count in ed="O"). A book with no
+            // page markers at all is fine: View Source opens its PDF at the start page (#1179; e0814n until its
+            // markers are added). Reads the installed corpus; nothing to check without one.
             var dir = Environment.GetEnvironmentVariable("CST_XML_DIR")
                       ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "", "Library/Application Support/CSTReader/xml");
             if (!Directory.Exists(dir))
@@ -309,12 +306,8 @@ namespace CST.Avalonia.Tests.Models
                 if (types.Count == 0)
                     continue;
                 var editions = BookMarkers.Build(File.ReadAllText(file)).Editions();
-                if (MappedBeforeTheirPageMarkers.Contains(name))
-                {
-                    // Once the markers arrive, drop the book from the list so it is checked like the rest.
-                    Assert.True(editions.Count == 0, $"{name} has page markers now: remove it from MappedBeforeTheirPageMarkers");
+                if (editions.Count == 0)
                     continue;
-                }
                 foreach (var t in types)
                 {
                     var edition = Sources.Inst.GetSource(name, t)!.PageEdition;
