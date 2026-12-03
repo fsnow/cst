@@ -8,7 +8,7 @@ namespace CST.Avalonia.Services.LocalApi
 {
     /// <summary>
     /// Shared projection for the book catalog behind BOTH the MCP <c>books</c> tool and the HTTP
-    /// <c>/v1/books</c> route. Optional piṭaka / commentary-level filters + paging keep the 217-book catalog
+    /// <c>/v1/books</c> route. Optional piṭaka / commentary-level filters + paging keep the book catalog
     /// from overflowing an agent's context (the Cowork friction report: an unfiltered list was ~121K chars).
     /// Nav-path names are stored Devanagari; romanized to the requested script.
     /// </summary>

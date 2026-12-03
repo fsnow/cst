@@ -30,7 +30,7 @@ Get the [latest release](https://github.com/fsnow/cst/releases/latest):
 - **Script Conversion Quality**: lossless round-trip conversion for 14 of the 15 scripts, verified by a validation framework. The Cyrillic exceptions are inherent to that transliteration scheme — it cannot distinguish certain vowel sequences — not a converter defect.
 
 ### Search
-- **Full-Text Search**: Lucene.NET 4.8+ with position-based indexing across all 217 texts
+- **Full-Text Search**: Lucene.NET 4.8+ with position-based indexing across all 218 texts
 - **Query Types**: exact, phrase (quoted), proximity (all-within-a-window), mixed/multiple-phrase, wildcard (`*`/`?`) and regular-expression — all working across the 15 scripts
 - **Two-Color Highlighting**: distinct colors for the match anchor vs. the remaining matched words, with occurrence-by-occurrence navigation
 - **Filtering**: limit a search by Piṭaka (Vinaya, Sutta, Abhidhamma) and commentary level (Mūla, Aṭṭhakathā, Ṭīkā); results list each matching word and each book with its count

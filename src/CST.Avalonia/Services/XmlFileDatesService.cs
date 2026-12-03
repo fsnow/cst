@@ -165,7 +165,7 @@ namespace CST.Avalonia.Services
         }
 
         // Atomic write: temp + replace so a crash/power-loss mid-write can't leave a torn
-        // file-dates.json — a truncated cache fails to load and forces a full 217-book re-index.
+        // file-dates.json — a truncated cache fails to load and forces a full re-index of every book.
         // Same pattern as ApplicationStateService / SettingsService. (XCUT-4)
         private async Task WriteFileDatesAtomicAsync(string json)
         {

@@ -12,7 +12,7 @@ namespace CST.Avalonia.Services.Tools
     /// A tiny bounded cache of a book's decoded XML + its <see cref="BookMarkers"/>, keyed by file path and
     /// last-write time, shared by the occurrences and passage adapters. Paging one book would otherwise re-read
     /// the whole UTF-16 file and rebuild <see cref="BookMarkers"/> on every call. Bounded LRU so it can't grow
-    /// with the 217-file corpus; a changed mtime (a re-downloaded / updated book) invalidates the entry. Both
+    /// with the whole corpus; a changed mtime (a re-downloaded / updated book) invalidates the entry. Both
     /// values are read-only after construction (the XML is an immutable string; markers are only queried), so a
     /// shared entry is safe to hand to concurrent callers. (#308 A3-6)
     /// </summary>

@@ -9,7 +9,7 @@ This repository contains two main applications for reading and searching Pāli t
 - **Technology**: .NET Framework 4.8, WinForms, MDI architecture
 - **Platform**: Windows only
 - **Key Features**:
-  - Hierarchical book tree with 217 Tipiṭaka texts
+  - Hierarchical book tree with 218 Tipiṭaka texts
   - Multi-script support (Devanagari, Latin, Thai, Myanmar, etc.)
   - Full-text search using Lucene.NET
   - Page reference tracking (VRI, Myanmar, PTS, Thai editions)
@@ -40,7 +40,7 @@ This repository contains two main applications for reading and searching Pāli t
 
 ### Data Sources
 - **XML Files**: `/Users/fsnow/Cloud-Drive/Projects/CST_UnitTestData/Xml/`
-  - 217 Tipitaka book files in XML format
+  - 218 Tipitaka book files in XML format
   - Organized hierarchically (Vinaya, Sutta, Abhidhamma)
 - **XSL Stylesheets**: `/src/Cst4/Xsl/`
   - Transform XML to HTML for display

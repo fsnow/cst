@@ -328,7 +328,7 @@ namespace CST.Avalonia.Services
                 var xmlDir = _settingsService.Settings.XmlBooksDirectory;
 
                 // STEP 0: the books on disk against the copies last downloaded. No network needed, so it is
-                // reported even offline. Streaming all 217 books takes well under a second.
+                // reported even offline. Streaming every book takes well under a second.
                 var bookFiles = Books.Inst.Select(b => b.FileName).ToList();
                 var local = ReadLocalBooks(xmlDir, bookFiles);
                 var fileDatesData = await _xmlFileDatesService.GetFileDatesDataAsync();

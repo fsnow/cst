@@ -9,7 +9,7 @@ namespace CST.Avalonia.Tests.Conversion;
 
 /// <summary>
 /// Oracle tests for #86: each optimized converter's <c>Convert</c> must be byte-identical to its frozen
-/// readable <c>ConvertReference</c> across the real corpus (all 217 Devanagari books). Reads book text
+/// readable <c>ConvertReference</c> across the real corpus (every Devanagari book). Reads book text
 /// from disk, so no Devanagari glyphs appear in this source file. Add a [Fact] per converter as the
 /// optimization rolls out.
 /// </summary>
