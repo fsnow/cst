@@ -47,7 +47,7 @@ public `VipassanaTech/tipitaka-xml` repo (`XmlUpdateService`), and we can do the
     branch `main`, path **`deva master`** (note the space → `%20` in URLs).
 - File list: the 218 canonical filenames are hard-coded in `src/CST.Core/Books.cs`
   (`book.FileName = "..."`).
-- Files are **UTF-16-LE with BOM** (`ff fe`), ~226 MB total.
+- Files are **UTF-16-LE with BOM** (`ff fe`), ~227 MB total.
 
 ```bash
 # 1. Extract the authoritative 218-file list from Books.cs

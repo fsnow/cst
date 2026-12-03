@@ -40,7 +40,7 @@ namespace CST.Tools
         IReadOnlyList<string> BookCodes);
 
     /// <summary>
-    /// A page of the book catalog. The 217-book catalog is large, so the listing is filterable (by piṭaka /
+    /// A page of the book catalog. The book catalog is large, so the listing is filterable (by piṭaka /
     /// commentary level) and paged — an unfiltered, unpaged list can overflow an agent's context. (Cowork
     /// friction report)
     /// </summary>

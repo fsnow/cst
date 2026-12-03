@@ -31,8 +31,8 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
 - [ ] Installer runs without admin/UAC (per-user) and completes. *(Or: portable zip unpacks and `CST.Avalonia.exe` runs.)*  ⊞
 - [ ] SmartScreen "unknown publisher" is the only warning (expected, unsigned beta); "More info → Run anyway" launches it.  ⊞
 - [ ] Start Menu shortcut exists; launches the app.  ⊞
-- [ ] **First run downloads the corpus** (progress shown on the Welcome page: "Downloading … (N/217)").
-- [ ] Corpus finishes, then **"Building search index"** progresses to 217, then the Welcome banner clears.
+- [ ] **First run downloads the corpus** (progress shown on the Welcome page: "Downloading … (N/218)").
+- [ ] Corpus finishes, then **"Building search index"** progresses to 218, then the Welcome banner clears.
 - [ ] Dictionary data (DPD) downloads/installs without error.
 - [ ] No crash, no hang, CPU settles after startup.
 

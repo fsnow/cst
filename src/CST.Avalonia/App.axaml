@@ -83,7 +83,7 @@
                     <!-- Tertiary is DARKER than Fluent's own ladder would put it, on purpose. At
                          BaseMediumLow (#66000000) it renders #999999 on white - 2.85:1, below WCAG AA's
                          4.5:1 for text this size, and [fsnow] called it "a little light" on sight in the
-                         search panel's "217 of 217 books". #89000000 is #767676, 4.54:1, and still a clear
+                         search panel's "218 of 218 books". #89000000 is #767676, 4.54:1, and still a clear
                          step below Secondary's 5.74:1 so the three-level ladder survives. WinUI's own
                          tertiary is 3.7:1, so matching the source palette exactly could not fix this. -->
                     <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#89000000"/>

@@ -781,7 +781,7 @@ namespace CST.Avalonia.Services.LocalApi
                 var outputScript = ParseScript(script);
                 Pitaka? p = Enum.TryParse<Pitaka>(pitaka, ignoreCase: true, out var pp) ? pp : null;
                 CommentaryLevel? cl = Enum.TryParse<CommentaryLevel>(commentaryLevel, ignoreCase: true, out var cc) ? cc : null;
-                // Filter (pitaka / commentary level) + paging so the 217-book catalog can't overflow a caller. (#191 Cowork)
+                // Filter (pitaka / commentary level) + paging so the book catalog can't overflow a caller. (#191 Cowork)
                 return Results.Json(BookCatalog.List(outputScript, p, cl, skip ?? 0, take ?? BookCatalog.DefaultTake));
             });
 
