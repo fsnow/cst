@@ -14,7 +14,7 @@ gotchas, so they don't have to be rediscovered.
 | Need | Status in a fresh cloud container | Fix |
 |------|-----------------------------------|-----|
 | Source repo | ✅ cloned fresh | — |
-| **XML corpus** (217 Devanagari books) | ❌ not present (lives outside the repo) | Download from `raw.githubusercontent.com` (works) — see below |
+| **XML corpus** (218 Devanagari books) | ❌ not present (lives outside the repo) | Download from `raw.githubusercontent.com` (works) — see below |
 | **.NET 10 SDK** | ❌ not installed; Microsoft download CDNs are **egress-policy blocked** | Needs the network policy widened, or a pre-baked image — see below |
 
 Without the SDK you can **write** code but cannot `dotnet build` / `dotnet test` / benchmark.
@@ -39,18 +39,18 @@ curl -sS "$HTTPS_PROXY/__agentproxy/status"     # proxy state + recentRelayFailu
 
 ## Provisioning the XML corpus (works today)
 
-The 217 Devanagari TEI books are **not** in this repo. The app normally downloads them from the
+The 218 Devanagari TEI books are **not** in this repo. The app normally downloads them from the
 public `VipassanaTech/tipitaka-xml` repo (`XmlUpdateService`), and we can do the same by hand.
 
 - Source: `https://raw.githubusercontent.com/VipassanaTech/tipitaka-xml/main/deva%20master/<file>.xml`
   - Defaults come from `XmlUpdateSettings`: owner `VipassanaTech`, repo `tipitaka-xml`,
     branch `main`, path **`deva master`** (note the space → `%20` in URLs).
-- File list: the 217 canonical filenames are hard-coded in `src/CST.Core/Books.cs`
+- File list: the 218 canonical filenames are hard-coded in `src/CST.Core/Books.cs`
   (`book.FileName = "..."`).
 - Files are **UTF-16-LE with BOM** (`ff fe`), ~226 MB total.
 
 ```bash
-# 1. Extract the authoritative 217-file list from Books.cs
+# 1. Extract the authoritative 218-file list from Books.cs
 python3 - <<'PY' > /tmp/booklist.txt
 import re
 data = open('src/CST.Core/Books.cs', encoding='utf-8').read()
@@ -61,7 +61,7 @@ PY
 CORPUS="$HOME/cst-corpus/deva"; mkdir -p "$CORPUS"
 BASE="https://raw.githubusercontent.com/VipassanaTech/tipitaka-xml/main/deva%20master"
 xargs -P 12 -I{} sh -c '[ -s "'"$CORPUS"'/{}" ] || curl -sS -f -o "'"$CORPUS"'/{}" "'"$BASE"'/{}"' < /tmp/booklist.txt
-ls -1 "$CORPUS"/*.xml | wc -l   # expect 217
+ls -1 "$CORPUS"/*.xml | wc -l   # expect 218
 ```
 
 ### Point the tests at the corpus

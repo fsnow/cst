@@ -586,7 +586,7 @@ There is no notarization to verify, so the smoke test is the whole check:
 3. Launch and confirm **a book actually opens**. This is the CEF check: if `libcef.dll` is missing or is
    the wrong architecture, the app window appears but every book view fails. Watch
    `%APPDATA%\CSTReader\logs\cst-avalonia-<date>.log` for `WebView initialized event fired`.
-4. On first launch the app downloads the 217 XML books and builds the Lucene index — allow a few minutes
+4. On first launch the app downloads the 218 XML books and builds the Lucene index — allow a few minutes
    before the app is usable.
 5. Uninstall via Settings → Apps to confirm the uninstall entry works.
 

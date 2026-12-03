@@ -93,7 +93,7 @@ namespace CST.Avalonia.ViewModels
         [
             new("Vipassana Research Institute",
                 "The Chaṭṭha Saṅgāyana Tipiṭaka texts this application reads, prepared and made freely "
-                + "available by VRI. Every one of the 217 books comes from their edition.",
+                + $"available by VRI. Every one of the {Books.Inst.Count} books comes from their edition.",
                 "https://www.vridhamma.org"),
 
             new("models.dev",

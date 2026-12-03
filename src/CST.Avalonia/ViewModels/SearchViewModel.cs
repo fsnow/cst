@@ -541,7 +541,7 @@ public class SearchViewModel : ReactiveTool, IActivatableViewModel, IDisposable
         }
     }
     
-    public string BookCountLabel => $"{GetIncludedBookCount()} of 217 books";
+    public string BookCountLabel => $"{GetIncludedBookCount()} of {Books.Inst.Count} books";
     
     private int GetActiveFilterCount()
     {

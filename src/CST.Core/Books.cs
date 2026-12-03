@@ -2556,6 +2556,20 @@ namespace CST
 			// unlinked
 			bookList.Add(book);
 
+			// Saddanītippakaraṇaṃ (Suttamālā), added 2026-12 (VipassanaTech/tipitaka-xml#2540). Index 217 at the end of
+			// the list, so it is the last book in the Byākaraṇa folder: [fsnow, 2026-12-03] "Put the new book at the end
+			// of the list within that folder. I depend on this to find a file by number." Index is the list position and
+			// is stored (open windows, recent books, Assistant sessions, chapter lists), so books are never renumbered.
+			book = new Book();
+			book.Index = 217;
+			book.FileName = "e0814n.nrf.xml";
+			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/सद्दनीतिप्पकरणं (सुत्तमाला)";
+			book.ShortNavPath = book.LongNavPath;
+			book.Matn = CommentaryLevel.Other;
+			book.Pitaka = Pitaka.Other;
+			// unlinked
+			bookList.Add(book);
+
 			foreach (Book book2 in bookList)
 			{
 				booksByFile[book2.FileName] = book2;
