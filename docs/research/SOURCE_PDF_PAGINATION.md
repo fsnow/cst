@@ -36,7 +36,8 @@ pdfPage = PageStart + (printPage - 1) - |{ missing pages < printPage }| + |{ ext
 `printPage` is the book's current page in the numbering named by `Source.PageEdition`. That is the
 Myanmar page for every book except the four Sīhaḷa books (e1201, e1203, e1205, e1209). Those have no
 Myanmar page markers, only `ed="O"`, so they are mapped by their O pages (#1100). The PDF button stays
-greyed out until that page resolves.
+greyed out until that page resolves. A book with no page markers at all, such as `e0814n` before its
+markers are added, opens its PDF at `PageStart` instead (#1179).
 
 ### How the seed values were derived
 
