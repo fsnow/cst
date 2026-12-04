@@ -1,0 +1,174 @@
+# Proofreading in CST Reader: error candidates and print checks
+
+**Status:** planned, not started. Written 2026-12-04 from a design conversation with fsnow in the tipitaka-xml correction session.
+
+The design work spans two places:
+- **CST Reader** (this repo): review mode, screenshots and filing reports.
+- **The error-finding tools:** the private repo fsnow/tipitaka-xml-tools, which would produce the candidates file.
+
+Provenance follows [CLAUDE.md](../../../CLAUDE.md#mark-provenance-whose-idea-is-it):
+- **[fsnow]** marks fsnow's own words, quoted from the conversation. These are binding.
+- **[suggestion]** marks the agent's reasoning. It is advisory.
+- **[observed]** marks a checked fact, with its source.
+
+Almost everything in "Proposed design" is a suggestion. The decisions so far are what fsnow said: the two ideas, the user base, and where this document lives.
+
+## Background
+
+### How corrections work now
+
+[observed] Possible errors come from a set of strategies documented in `ERROR-FINDING.md` in the tools repo. Among them are:
+- words DPD doesn't know (the "DPD-unknown hapax" method)
+- stacked-letter and phonological oddities
+- stray spaces before particles
+- page-number digits leaked into the text
+- and others.
+
+Each candidate is checked by hand:
+1. Find the word with CST Reader search.
+2. Open the source PDF at the right page.
+3. Read the print.
+4. File a tipitaka-xml issue with a screenshot.
+5. Fix it in a PR.
+
+Words that match the print are recorded in `hapax/as-printed.md` so they aren't proposed again.
+
+[fsnow] "one of the things that makes it's slow and cumbersome right now to check these errors is that we have to search for them in CST reader, then find the right location in the PDF. The latter is getting better as we have improved the PDFs and the start pages."
+
+[observed] CST4 had Ctrl+B, a finder for phonologically unusual words. Many old osTicket issues titled "Crtl+B" came from it. CST Reader has no equivalent: searching `src/` on main for "Ctrl+B" and "unusual" finds no such command.
+
+### Who might use it
+
+[fsnow] "CST4 has an installed user base that is somewhere from the hundreds to the low single digit thousands. I have never had a way to track that but it's bigger than you would think. CST4 only added the view source feature in the late 2010s and it was undocumented and limited mostly to Antonio. The fact that CST reader is making the source PDFs available and visible through the interface is itself revolutionary and it is hard to predict how much uptake we would get for an error. Correction feature like this."
+
+## The two ideas [fsnow]
+
+> "That CST reader becomes a full-blown error checking client. One idea is that we have something like control B, but it implements the exact strategies that we have been refining and error, checking including checking, DPD, head words, etc., and that this would integrate with search in the same way that control B did. That is you could navigate from one potential error to the next using the hit highlighting navigation."
+
+> "The second idea is that we have a database of potential errors and that CST reader would connect to that database navigate to the word candidate and that a screenshot could be taken there and uploaded the CST reader user could make a judgment about the word and a GitHub issue would be created automatically with the word the potential fix which would be prompted in CST reader and the screenshot. I'm thinking then that CST reader would be sort of like the client interface for project Guttenberg distributed proofreaders a project that I once participated in there are all kinds of questions related about authentication from CST reader to GitHub even from CST reader to the database of potential errors."
+
+(fsnow dictated this on a phone; the quotes are as received.)
+
+## Proposed design [suggestion]
+
+### 1. The strategies stay outside the reader; CST Reader reads their output
+
+- The strategies change week to week: a new rule, a refined DPD check, a longer as-printed list. Rewriting them in C# would mean a new CST Reader release for every change.
+- Instead, the tools produce a **candidates file**, and CST Reader loads it.
+- This gives the first idea (Ctrl+B-style navigation over our real strategies) without moving the strategies into the app.
+
+A sketch of one entry:
+
+```json
+{
+  "id": "dpdunk-s0202m-0412",
+  "strategy": "dpd-unknown-hapax",
+  "book": "s0202m",
+  "para": "412",
+  "word": "<Latin transliteration of the word as in the text>",
+  "occurrence": 1,
+  "proposed": "<suggested reading, if any>",
+  "evidence": { "dpd": "unknown", "corpus_count": 1, "note": "…" },
+  "base_commit": "<tipitaka-xml commit the scan ran on>"
+}
+```
+
+The file can be published where anyone can read it, for example as a release file. Reading it needs no sign-in.
+
+### 2. Locate candidates by book, paragraph and word, not by line
+
+- Line numbers in the corpus shift with every merge.
+- A candidate is located by book, paragraph `n`, the word, and which occurrence of the word it is in that paragraph. The base commit is recorded too.
+- CST Reader finds the place again in the text it has.
+- If the word is gone, the candidate is shown as already fixed and skipped. So the list stays correct after merges without being regenerated.
+
+### 3. Review mode uses the existing search-hit navigation
+
+[observed] `BookDisplayViewModel` already has search-hit navigation, and `RestoreHitIndexTests` tests it.
+
+- Review mode would present the candidates as hits, so next/previous moves from one candidate to the next, across books.
+- The source PDF opens beside the book at the right page.
+- [observed] The page comes from the page markers and the start pages in `Sources.cs`.
+
+### 4. The reviewer compares with the print and doesn't correct the Pāli
+
+This is the main lesson from Distributed Proofreaders: proofreaders compare the text with the page image and don't edit the work.
+
+- The question to ask is "Does the text match the printed page?" The answers are **matches**, **differs** and **can't tell**.
+- It follows from fsnow's rule on corrections, quoted from a tipitaka-xml issue discussion on 2026-11-11: [fsnow] "Understand that in a case where the printed text is clear, I will not make a 'correction' to deviate from it. To do so will never be my call."
+- Many well-meaning users will want to fix a word toward a commoner form. Offering only these three answers keeps those "corrections" from being filed at all.
+
+What each answer does:
+- **Differs:** the reviewer types the reading from the print, and a report is made.
+- **Matches:** the decision goes back to the tools as an as-printed entry, so no strategy proposes that word again. This is what Ctrl+B lacked: the same unusual words came back every time.
+- **Can't tell:** the candidate is left for another reviewer.
+
+### 5. Report any place, not only candidates
+
+With the PDF beside the text, readers will notice errors while simply reading. A "report a difference here" action on a selected word would feed the same pipeline. For most users this may matter more than the candidate list.
+
+### 6. Screenshots
+
+[observed] The source PDFs are page scans with no text layer (CLAUDE.md). So CST Reader can't find the word on the page by itself.
+
+- The reviewer draws a rectangle on the PDF page.
+- CST Reader saves that crop, along with the PDF name and page number.
+
+### 7. Filing reports on GitHub
+
+[observed] gh 2.106.0 has `gh issue create --attach '<file>#<alt text>'`, which uploads an image as part of creating the issue. `gh issue comment` and `gh pr comment` have it too. So a report, with its screenshot, can be filed in one step.
+
+Signing in, two options:
+- **Run `gh`** under the reviewer's own `gh auth login`. This works today, but every reviewer has to install gh.
+- **GitHub's OAuth device flow, built into CST Reader.**
+  - The reviewer enters a short code at github.com/login/device, and no client secret ships in the app.
+  - Reports are filed under the reviewer's own account.
+  - **Untested:** whether the image upload `--attach` uses accepts a device-flow token. Test this with a throwaway issue before building on it.
+
+### 8. A staging repo between the public and tipitaka-xml
+
+With hundreds to thousands of possible reviewers, reports shouldn't go straight into tipitaka-xml.
+
+- Reports go to a staging repo, for example `tipitaka-xml-proofreading`.
+- When two independent reviewers agree on the same place, a scheduled script marks the report as confirmed.
+- A maintainer moves a confirmed report into tipitaka-xml with GitHub's issue transfer, which carries the screenshots and discussion with it. This step replaces the current "file the issue, wait for the print screenshot" stage.
+- This is Distributed Proofreaders' rounds, built from GitHub features, with no server or database of our own.
+
+### 9. Trust grows with each reviewer's record
+
+- A new reviewer's reports need a second reviewer to agree.
+- After a record of confirmed reports (the threshold is to be decided) with few rejected, a reviewer's reports can skip that step.
+- The staging repo's history has what's needed to calculate this.
+
+### 10. GitHub accounts
+
+- Requiring a GitHub account will turn some readers away.
+- The alternative is a small server that accepts reports without an account and files them through a bot. That means running a service and handling spam.
+- Start with GitHub accounts, and add the server only if sign-up clearly costs participants.
+
+## Open questions
+
+- **Rights to the print images.** Not all the source PDFs are VRI's, and some carry watermarks. Antonio's screenshots already appear in issues, but thousands of public screenshots is a bigger step. It's worth asking the owners.
+- **Usage numbers.** An optional, anonymous "count me" signal would answer fsnow's "I have never had a way to track that". It would also show how many people take part in reviewing.
+- **The device-flow token with `--attach`.** See §7.
+- **The staging repo:** its name, its owner, and who is allowed to transfer issues into tipitaka-xml.
+- **Which strategies go first.** The ones whose candidates are most often confirmed in the print. The tools repo could count this from past issues before stage 1.
+- **Unchanged books.** A candidate in a book that hasn't changed since the scan can be shown with its stored context. One in a changed book needs the re-anchoring check in §2 first.
+
+## Stages [suggestion]
+
+Each stage is useful on its own.
+
+1. **Candidates file and review mode** (§1–§4).
+   - The tools publish the file; CST Reader shows candidates as hits beside the PDF, with matches / differs / can't tell.
+   - Decisions are saved locally, and reviewers file issues by hand, as now.
+   - Release to the current team first.
+2. **Decisions go back to the tools.**
+   - "Matches" decisions are exported into the as-printed list.
+   - The "report a difference here" action is added (§5).
+3. **Filing from the app** (§6–§8).
+   - Rectangle screenshots, sign-in, and reports to the staging repo with `--attach`.
+   - The agreement script runs on a schedule.
+4. **Public release** (§9–§10).
+   - Trust levels and maintainer transfers into tipitaka-xml.
+   - An announcement to CST Reader users.
