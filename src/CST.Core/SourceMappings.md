@@ -430,7 +430,7 @@ Path: `01 - Burmese-CST/Anya/6. Byākaraṇa gantha-saṅgaho/`
 | e0802n.nrf.xml | 1. Kaccāyanabyākaraṇaṃ_1990.pdf | 17 |  |
 | e0803n.nrf.xml | 3. Saddanītippakaraṇaṃ (padamālā).pdf | 5 |  |
 | e0804n.nrf.xml | 4. Saddanītippakaraṇaṃ (dhātumālā).pdf | 15 |  |
-| e0814n.nrf.xml | 5. Saddanītippakaraṇaṃ (suttamālā).pdf | 1 | Placeholder; the book has no page markers yet, so View Source opens the PDF at the start page (#1176, #1179) |
+| e0814n.nrf.xml | 5. Saddanītippakaraṇaṃ (suttamālā).pdf | 1 | No cover or front matter. The book has no page markers yet, so View Source opens the PDF at the start page (#1176, #1179) |
 | e0805n.nrf.xml | 6. Padarūpasiddhi.pdf | 36 |  |
 | e0806n.nrf.xml | 7. Moggallānapañcikā.pdf | 4 |  |
 | e0807n.nrf.xml | 8. Payogasiddhipāṭha.pdf | 17 |  |

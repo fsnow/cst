@@ -679,8 +679,8 @@ public class Sources
 		addSource("e0802n.nrf.xml", SourceType.BurmeseAnya, 17, $"{BurmeseAnyaByakarana}/1. Kaccāyanabyākaraṇaṃ_1990.pdf");
 		addSource("e0803n.nrf.xml", SourceType.BurmeseAnya, 5, $"{BurmeseAnyaByakarana}/3. Saddanītippakaraṇaṃ (padamālā).pdf");
 		addSource("e0804n.nrf.xml", SourceType.BurmeseAnya, 8, $"{BurmeseAnyaByakarana}/4. Saddanītippakaraṇaṃ (dhātumālā).pdf", new[] { 374 }, extraPagesAfter: new[] { 269, 269, 352 });
-		// e0814n has no page markers yet, so View Source opens this PDF at its start page (#1179); the start page is a
-		// placeholder until print page 1 is found. [fsnow, 2026-12-03] "you can just set it to page 1 for now."
+		// e0814n has no page markers yet, so View Source opens this PDF at its start page (#1179). Print page 1 is PDF
+		// page 1: [fsnow, 2026-12-03] "it is page 1. There is no cover or front matter."
 		addSource("e0814n.nrf.xml", SourceType.BurmeseAnya, 1, $"{BurmeseAnyaByakarana}/5. Saddanītippakaraṇaṃ (suttamālā).pdf");
 		addSource("e0805n.nrf.xml", SourceType.BurmeseAnya, 36, $"{BurmeseAnyaByakarana}/6. Padarūpasiddhi.pdf");
 		addSource("e0806n.nrf.xml", SourceType.BurmeseAnya, 4, $"{BurmeseAnyaByakarana}/7. Moggallānapañcikā.pdf", extraPagesAfter: new[] { 211 });
