@@ -3,13 +3,18 @@
 **Status:** planned, not started. Written 2026-12-04 from a design conversation with fsnow in the tipitaka-xml correction session.
 
 The design work spans two places:
-- **CST Reader** (this repo): review mode, screenshots and filing reports.
+- **CST Reader** (this repo): review mode, marking the word on the page image, and filing reports.
 - **The error-finding tools:** the private repo fsnow/tipitaka-xml-tools, which would produce the candidates file.
 
 Provenance follows [CLAUDE.md](../../../CLAUDE.md#mark-provenance-whose-idea-is-it):
 - **[fsnow]** marks fsnow's own words, quoted from the conversation. These are binding.
 - **[suggestion]** marks the agent's reasoning. It is advisory.
 - **[observed]** marks a checked fact, with its source.
+
+This builds on three open issues and doesn't repeat them:
+- #1109, the epic: a word highlighted in the text and in the scanned page, stored as a record that someone else can review.
+- #1106: a source-page viewer showing hosted page images instead of the PDF.
+- #1105: the page images, their manifest, and the ticket a report turns into.
 
 Almost everything in "Proposed design" is a suggestion. What fsnow has said so far is quoted below: the two ideas and the user base.
 
@@ -39,7 +44,7 @@ Words that match the print are recorded in `hapax/as-printed.md` so they aren't 
 
 ### Who might use it
 
-[fsnow] "CST4 has an installed user base that is somewhere from the hundreds to the low single digit thousands. I have never had a way to track that but it's bigger than you would think. CST4 only added the view source feature in the late 2010s and it was undocumented and limited mostly to Antonio. The fact that CST reader is making the source PDFs available and visible through the interface is itself revolutionary and it is hard to predict how much uptake we would get for an error. Correction feature like this."
+[fsnow] "CST4 has an installed user base that is somewhere from the hundreds to the low single digit thousands. I have never had a way to track that but it's bigger than you would think. CST4 only added the view source feature in the late 2010s and it was undocumented and limited mostly to [a VRI volunteer]. The fact that CST reader is making the source PDFs available and visible through the interface is itself revolutionary and it is hard to predict how much uptake we would get for an error. Correction feature like this."
 
 ## The two ideas [fsnow]
 
@@ -104,11 +109,32 @@ CST Reader finds the place again in the text it has:
 
 - Review mode would present a book's candidates as its hits, so next/previous moves from one candidate to the next.
 - Moving on to the next book's candidates when a book is done is new work.
-- The source PDF opens beside the book. [observed] Its page comes from the book's page markers and the start pages, missing pages and extra pages in `Sources.cs` (`Source.PdfPageFor`).
+- The scanned page opens beside the book. Today that is the PDF pane; [suggestion] for review it should be a page image in the #1106 viewer, so the word can be marked on it (§6).
+- [observed] The page comes from the book's page markers and the start pages, missing pages and extra pages in `Sources.cs` (`Source.PdfPageFor`).
 - [observed] The page is not right everywhere yet, and review mode inherits that:
   - In the 19 books whose Myanmar page numbering restarts per volume, a page in volume 2 or later opens the wrong PDF page (#546).
   - Four books are scanned two printed pages to a PDF page (vin08t, vin12t, abh06t, abh07t). They keep a placeholder start page of 1 until `Source` can describe such scans, so their pages are wrong (#1167).
+  - [observed] A fifth spread scan is mapped as if it were one page per PDF page: vin11t, start page 15, on `Vinayavinicchaya Tika Part 1.pdf`. Its last PDF page, 307, holds print pages 596 and 597 side by side (read 2026-11-30). An image survey (2026-11) found seven 1957 ṭīkā PDFs scanned two pages across, about 8000–8600 px wide, among them both parts of the Vinayavinicchaya-ṭīkā.
   - A book with no page markers opens its PDF at the start page (#1179).
+  - [observed] Further failures, from a check of every book's last page against its PDF (2026-11-30), which found the mapped page right for 213 of 253 book and edition pairs:
+    - **Markers from another printing.** e0808n and e0811n are 52 below the print (#1162). In e0809n and e0813n the markers don't follow this scan at all. The Sīhaḷa books are mapped by their O pages, which aren't this scan's pages (#1100).
+    - **Pages the scan lacks.** A repaired PDF has a placeholder page, "missing from this scan", for each printed page the scan lacks.
+  - **Within a page.** A marker gives the page, not the line, so a word just after a page break can sit at the top of the next page.
+- [suggestion] Under #1106 the page comes from the hosted manifest, so a mapping fix reaches reviewers without a release.
+
+### 3a. When the page is wrong [suggestion]
+
+- The reviewer can step to the previous and next page without leaving the candidate.
+- A fourth answer, **not on this page**, with the page where the word is, if found. It goes to the page mapping, not to tipitaka-xml. Every reviewed candidate then also checks the mapping at that place.
+- A candidate whose page is a placeholder is **page missing from the scan**, not "can't tell". Another reviewer can't do better, so it goes on the list of pages to rescan instead.
+- Stage 1 leaves out candidates in books whose mapping is known to be wrong, and in books with no page markers.
+
+### 3b. Which print to compare with
+
+[observed] A book can have up to four sources in `Sources.cs`: the 1957 and 2010 Burmese editions, the Añña scan, and the VRI print (`SourceType.VriPrint`).
+- The VRI print was set from the same 2000-era text as the XML, so it isn't an independent witness. [fsnow, 2026-11-13, on the VRI print] "right, it's of no use to us as a source."
+- [suggestion] Review mode opens a Burmese scan, never the VRI print. Each decision records which edition was compared, since the 1957 and 2010 editions can differ.
+- [suggestion] Review mode shows the text in the print's script, Myanmar for the Burmese scans, so the reviewer compares like with like rather than transliterating in their head. The app already renders the text in that script.
 
 ### 4. The reviewer compares with the print and doesn't correct the Pāli
 
@@ -127,18 +153,24 @@ What each answer does:
 
 With the PDF beside the text, readers will notice errors while simply reading. A "report a difference here" action on a selected word would feed the same pipeline. For most users this may matter more than the candidate list.
 
-### 6. Screenshots
+### 6. The mark is coordinates in the scan, not a new image
 
-[observed] The source PDFs are page scans with no text layer (CLAUDE.md). So CST Reader can't find the word on the page by itself.
+[observed] The source PDFs are page scans with no text layer (CLAUDE.md), so CST Reader can't find the word on the page by itself. Nearly every PDF page is a single embedded scan image (#1109 found two exceptions in 4,616 pages), so a page image is the scan itself.
 
-[observed] The PDF pane is Chromium's built-in PDF viewer inside a WebView (`PdfDisplayView`). The viewer renders the page; CST Reader has no hold on its drawing or its selection.
+[observed] The PDF pane today is Chromium's built-in PDF viewer inside a WebView (`PdfDisplayView`). It renders the page; CST Reader has no hold on its drawing or its selection. So marking needs the page shown as an image CST Reader controls: the #1106 viewer.
 
-- [suggestion] So the crop tool would show the page as an image that CST Reader renders itself, from the PDF and page number it already knows. The reviewer draws a rectangle on that image.
-- CST Reader saves the crop, along with the PDF name and page number.
+[suggestion] Every highlight is a rectangle in that image's pixel coordinates, stored with the image's identity, as in #1109's record. Nothing is cut out or saved as a picture:
+- **The candidate's mark** is placed before anyone looks. The page markers give the page; the word's place in the text between two markers gives a rough line. Measuring each page once for its tilt and its line boxes, as #1109 proposes, turns that into a line box rather than a band. This is untested for finding a word's line.
+- **The reviewer's mark** moves or redraws that rectangle onto the word itself. The corrected rectangle is part of the decision.
+- **Drawing it** is an overlay on the page image, so the same record shows the same mark to the next reviewer, and on a new scan after the registration #1109 describes.
+- **An image is made only where one must be:** a GitHub issue needs a picture, so filing (§7) crops one from the stored rectangle at that moment.
+
+**The image's identity is the PDF's hash and page, not its path.** [observed] A repaired or replaced PDF goes up on SharePoint at the same path, and the app replaces its cached copy when the hash changes (#1136). A repair adds placeholder pages and drops duplicate ones, so the same page number can be a different page afterwards. `Sources.cs` keys each mapping by the PDF's hash for this reason.
+- [suggestion] So the #1105 page-image layout, named by PDF path and page on the grounds that "a PDF never changes", needs the hash in the name or a manifest entry per version. Otherwise a stored rectangle can point at a different page.
 
 ### 7. Filing reports on GitHub
 
-[observed] gh 2.106.0 has `gh issue create --attach '<file>#<alt text>'`, which uploads an image as part of creating the issue. `gh issue comment` and `gh pr comment` have it too. So a report, with its screenshot, can be filed in one step.
+[observed] gh 2.106.0 has `gh issue create --attach '<file>#<alt text>'`, which uploads an image as part of creating the issue. `gh issue comment` and `gh pr comment` have it too. So a report, with the page crop made from its rectangle, can be filed in one step.
 
 Signing in, two options:
 - **Run `gh`** under the reviewer's own `gh auth login`. This works today, but every reviewer has to install gh.
@@ -170,7 +202,8 @@ With hundreds to thousands of possible reviewers, reports shouldn't go straight 
 
 ## Open questions
 
-- **Rights to the print images.** Not all the source PDFs are VRI's, and some carry watermarks. A tester's screenshots of the print already appear in tipitaka-xml issues, but thousands of public screenshots is a bigger step. It's worth asking the owners.
+Settled: **rights to the print images.** [fsnow, 2026-12-04] "There are also watermarked scans from dhammadownload.com, some of the Myanmar PDFs. We are assuming that the Myanmar books are fair game -- we are the digital representation of their work -- and who scanned it doesn't matter."
+
 - **Usage numbers.** An optional, anonymous "count me" signal would answer fsnow's "I have never had a way to track that". It would also show how many people take part in reviewing.
 - **The device-flow token with `--attach`.** See §7.
 - **The staging repo:** its name, its owner, and who is allowed to transfer issues into tipitaka-xml.
@@ -183,13 +216,14 @@ Each stage is useful on its own.
 
 1. **Candidates file and review mode** (§1–§4).
    - The tools publish the file; CST Reader shows candidates as hits beside the PDF, with matches / differs / can't tell.
-   - Decisions are saved locally, and reviewers file issues by hand, as now.
+   - Decisions are saved locally, each with the edition, the page image's identity and the rectangle, and reviewers file issues by hand, as now.
+   - "Not on this page" decisions go to the page mapping (§3a).
    - Release to the current team first.
 2. **Decisions go back to the tools.**
    - "Matches" decisions are exported into the as-printed list.
    - The "report a difference here" action is added (§5).
 3. **Filing from the app** (§6–§8).
-   - Rectangle screenshots, sign-in, and reports to the staging repo with `--attach`.
+   - Marks on the page image (§6), sign-in, and reports to the staging repo with `--attach`.
    - The agreement script runs on a schedule.
 4. **Public release** (§9–§10).
    - Trust levels and maintainer transfers into tipitaka-xml.
