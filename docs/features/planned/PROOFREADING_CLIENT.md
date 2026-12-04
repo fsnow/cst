@@ -11,7 +11,7 @@ Provenance follows [CLAUDE.md](../../../CLAUDE.md#mark-provenance-whose-idea-is-
 - **[suggestion]** marks the agent's reasoning. It is advisory.
 - **[observed]** marks a checked fact, with its source.
 
-Almost everything in "Proposed design" is a suggestion. The decisions so far are what fsnow said: the two ideas, the user base, and where this document lives.
+Almost everything in "Proposed design" is a suggestion. What fsnow has said so far is quoted below: the two ideas and the user base.
 
 ## Background
 
@@ -63,32 +63,52 @@ A sketch of one entry:
 {
   "id": "dpdunk-s0202m-0412",
   "strategy": "dpd-unknown-hapax",
-  "book": "s0202m",
-  "para": "412",
+  "book": "s0202m.mul.xml",
   "word": "<Latin transliteration of the word as in the text>",
-  "occurrence": 1,
+  "occurrence": 3,
+  "before": "<a few words before it>",
+  "after": "<a few words after it>",
+  "anchor": "para412",
   "proposed": "<suggested reading, if any>",
   "evidence": { "dpd": "unknown", "corpus_count": 1, "note": "…" },
   "base_commit": "<tipitaka-xml commit the scan ran on>"
 }
 ```
 
+`occurrence` counts from the start of the book; §2 explains why.
+
 The file can be published where anyone can read it, for example as a release file. Reading it needs no sign-in.
 
-### 2. Locate candidates by book, paragraph and word, not by line
+### 2. Locate candidates by the word and its context, not by line or paragraph number
 
 - Line numbers in the corpus shift with every merge.
-- A candidate is located by book, paragraph `n`, the word, and which occurrence of the word it is in that paragraph. The base commit is recorded too.
-- CST Reader finds the place again in the text it has.
-- If the word is gone, the candidate is shown as already fixed and skipped. So the list stays correct after merges without being regenerated.
+- **Paragraph numbers don't identify a paragraph either.** [observed, 2026-12-04, scan of the installed corpus] Of the 203 books with numbered paragraphs, 103 repeat a number: the print restarts its numbering per section or per sub-book. `abh01m` repeats 142 numbers; `abh03m10` has 21 paragraphs numbered 1. The other 15 books number no paragraphs at all (e0501n, e0608n, e0701n, e0803n, e0804n, e0901n–e0904n, e0906n, e0907n, e1102n, e1205n, e1211n, e1212n).
+- [observed] CST Reader's own paragraph anchors are qualified by the enclosing section, e.g. `para123_an5` (`NavigationResolver`, #447). Even these collide where a printed number repeats within one section (#1087).
+
+So a candidate would carry:
+- `book`: the file name.
+- `word`: the word as it stands in the text.
+- `occurrence`: which occurrence of that word it is, counted from the start of the book.
+- `before` / `after`: a few words of context on each side.
+- `anchor` (optional): the deepest paragraph anchor, as CST Reader names it, for display only.
+- `base_commit`: the tipitaka-xml commit the scan ran on.
+
+CST Reader finds the place again in the text it has:
+- It takes the occurrence the count names, if the context still matches.
+- Otherwise it takes the occurrence whose context matches, if exactly one does.
+- If the word is gone, or no context matches, the candidate is shown as already fixed or moved, and skipped. So the list stays correct after merges without being regenerated.
 
 ### 3. Review mode uses the existing search-hit navigation
 
-[observed] `BookDisplayViewModel` already has search-hit navigation, and `RestoreHitIndexTests` tests it.
+[observed] `BookDisplayViewModel` already has search-hit navigation within one book (`NextHitCommand`, `PreviousHitCommand`), and `RestoreHitIndexTests` tests it. Moving to another book is done from the search pane's book list (`SearchViewModel.OpenBookCommand`); nothing steps from the last hit in one book to the first in the next.
 
-- Review mode would present the candidates as hits, so next/previous moves from one candidate to the next, across books.
-- The source PDF opens beside the book at the right page.
-- [observed] The page comes from the page markers and the start pages in `Sources.cs`.
+- Review mode would present a book's candidates as its hits, so next/previous moves from one candidate to the next.
+- Moving on to the next book's candidates when a book is done is new work.
+- The source PDF opens beside the book. [observed] Its page comes from the book's page markers and the start pages, missing pages and extra pages in `Sources.cs` (`Source.PdfPageFor`).
+- [observed] The page is not right everywhere yet, and review mode inherits that:
+  - In the 19 books whose Myanmar page numbering restarts per volume, a page in volume 2 or later opens the wrong PDF page (#546).
+  - Four books are scanned two printed pages to a PDF page (vin08t, vin12t, abh06t, abh07t). They keep a placeholder start page of 1 until `Source` can describe such scans, so their pages are wrong (#1167).
+  - A book with no page markers opens its PDF at the start page (#1179).
 
 ### 4. The reviewer compares with the print and doesn't correct the Pāli
 
@@ -111,8 +131,10 @@ With the PDF beside the text, readers will notice errors while simply reading. A
 
 [observed] The source PDFs are page scans with no text layer (CLAUDE.md). So CST Reader can't find the word on the page by itself.
 
-- The reviewer draws a rectangle on the PDF page.
-- CST Reader saves that crop, along with the PDF name and page number.
+[observed] The PDF pane is Chromium's built-in PDF viewer inside a WebView (`PdfDisplayView`). The viewer renders the page; CST Reader has no hold on its drawing or its selection.
+
+- [suggestion] So the crop tool would show the page as an image that CST Reader renders itself, from the PDF and page number it already knows. The reviewer draws a rectangle on that image.
+- CST Reader saves the crop, along with the PDF name and page number.
 
 ### 7. Filing reports on GitHub
 
@@ -148,7 +170,7 @@ With hundreds to thousands of possible reviewers, reports shouldn't go straight 
 
 ## Open questions
 
-- **Rights to the print images.** Not all the source PDFs are VRI's, and some carry watermarks. Antonio's screenshots already appear in issues, but thousands of public screenshots is a bigger step. It's worth asking the owners.
+- **Rights to the print images.** Not all the source PDFs are VRI's, and some carry watermarks. A tester's screenshots of the print already appear in tipitaka-xml issues, but thousands of public screenshots is a bigger step. It's worth asking the owners.
 - **Usage numbers.** An optional, anonymous "count me" signal would answer fsnow's "I have never had a way to track that". It would also show how many people take part in reviewing.
 - **The device-flow token with `--attach`.** See §7.
 - **The staging repo:** its name, its owner, and who is allowed to transfer issues into tipitaka-xml.
