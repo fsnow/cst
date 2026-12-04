@@ -90,7 +90,9 @@ Two categories were excluded deliberately:
 - **A scan can put two printed pages on one PDF page.** [fsnow, 2026-11-17: "vin08t.nrf.xml PDF has 2
   pages wide scan. we haven't handled that case yet and won't for this release"] `PdfPageFor` assumes one
   printed page per PDF page, so `vin08t` (`Vinayalankara Tika Part - 1.pdf`) and `vin12t` (`Pacityadiyojanapali-1-2.pdf`, the
-  same kind of scan, fsnow 2026-11-17) stay at the placeholder start page 1. `vin08t`'s print page 1 is the
+  same kind of scan, fsnow 2026-11-17) map print 1 right and every later page twice as far past the start page as
+  it should be. Their start page is the PDF page holding print 1, [fsnow, 2026-12-04: "I'd rather that we set the real page 1 of the two page spreads and make a note or comment that those need splitting"]; `vin11t` (`Vinayavinicchaya Tika Part 1.pdf`,
+  start page 15) is a fifth such scan. All five need splitting (#1167). `vin08t`'s print page 1 is the
   right half of PDF page 4 [fsnow, 2026-12-01: "vin08t, right side of PDF page 4"], and `vin12t`'s the right half of
   PDF page 12 [fsnow, 2026-12-01: "vin12t.nrf.xml, right side of page 12"]. So does `abh06t`
   (`Tik_Abh_Abhidhammavatara_1957`): [fsnow, 2026-12-01: "Start page is 7, but these PDF pages are
