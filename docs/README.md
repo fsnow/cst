@@ -89,6 +89,7 @@ Features planned for future implementation (from CST4 analysis):
 - [Vector Search](features/planned/VECTOR_SEARCH.md) - Semantic search (future exploration)
 - [App Intents / Siri & Apple Intelligence](features/planned/APP_INTENTS_SUPPORT.md) - macOS assistant integration (research/feasibility)
 - [AI Integration](features/planned/AI_INTEGRATION.md) - Claude & agent access to the corpus (local HTTP + llms.txt, MCP adapter, agent-driven navigation) — design of record
+- [Proofreading Client](features/planned/PROOFREADING_CLIENT.md) - CST Reader as a print-check client: error candidates from the tipitaka-xml tools as search hits beside the source PDF, matches/differs/can't-tell judgments, screenshots, GitHub reports through a staging repo (proposal)
 
 ### 🔬 **research/** - Research & Exploration
 Exploratory research and investigations:
