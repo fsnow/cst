@@ -16,12 +16,16 @@ namespace CST.Avalonia.Services.LocalApi;
 /// <see cref="SourceResponse.Pdf"/> gives it; instead of <paramref name="BookId"/>, and opened at
 /// <paramref name="PdfPage"/> or page 1. The PDF need not be mapped to any book. [fsnow, 2026-12-05] "I would like
 /// it to also take a SharePoint path"</param>
+/// <param name="WindowId">A PDF tab from an earlier response or the windows listing, to load this into instead of a
+/// new tab; it keeps its id. [fsnow, 2026-12-05] "Is it possible to send back a window ID to the caller, then have
+/// the caller send back that window ID, optionally, to navigate to a new book or page in the same window"</param>
 public sealed record SourceRequest(
     string? BookId,
     string? Source = null,
     string? Page = null,
     int? PdfPage = null,
-    string? Pdf = null);
+    string? Pdf = null,
+    string? WindowId = null);
 
 /// <summary>
 /// Result of opening a source PDF. <paramref name="Presented"/> is false, with <paramref name="Error"/>, whenever
@@ -42,4 +46,24 @@ public sealed record SourceResponse(
     IReadOnlyList<string>? BooksInPdf = null,
     int? PdfPage = null,
     string? BookPage = null,
-    string? Note = null);
+    string? Note = null,
+    string? WindowId = null);
+
+/// <summary>
+/// One open tab, as the <c>windows</c> listing gives it (#1190): its id to pass back as <c>windowId</c>, and what it
+/// shows. <paramref name="Kind"/> is "book" or "pdf". <paramref name="Front"/> is whether it is the tab showing in its
+/// pane; <paramref name="Floating"/> whether that pane is in a floating window.
+/// </summary>
+public sealed record WindowInfo(
+    string WindowId,
+    string Kind,
+    string Title,
+    bool Front,
+    bool Floating,
+    string? BookId = null,
+    string? Pdf = null,
+    int? PdfPage = null);
+
+/// <summary>Result of the <c>windows</c> listing. <paramref name="Windows"/> is null, with
+/// <paramref name="Error"/>, when the reader could not be listed.</summary>
+public sealed record WindowsResponse(IReadOnlyList<WindowInfo>? Windows, string? Error = null);

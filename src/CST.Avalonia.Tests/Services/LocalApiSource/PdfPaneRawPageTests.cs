@@ -87,6 +87,97 @@ public class PdfPaneRawPageTests : IDisposable
     }
 
     [Fact]
+    public async Task A_tab_retargeted_to_another_page_reports_the_new_one()
+    {
+        var pane = new PdfDisplayViewModel("s0101m.mul.xml", Sources.SourceType.Burmese1957, printPage: 1,
+            new LocalPdf(_pdf), pdfPage: 1);
+        Assert.Equal(1, await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10)));
+        var id = pane.Id;
+
+        var load = pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, pdfPage: 3, sharePointPath: "x/other.pdf");
+
+        Assert.Equal(3, await load.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Equal(3, pane.TargetPage);
+        Assert.Equal(id, pane.Id);                       // the same tab
+        Assert.Equal("x/other.pdf", pane.SharePointPath);
+        Assert.Contains("#page=3", pane.PdfUrl);
+    }
+
+    [Fact]
+    public async Task A_load_overtaken_by_a_retarget_does_not_overwrite_it()
+    {
+        var pane = new PdfDisplayViewModel("s0101m.mul.xml", Sources.SourceType.Burmese1957, printPage: 1,
+            new LocalPdf(_pdf), pdfPage: 2);
+        var first = pane.Loaded;
+        var second = pane.Retarget("s0101m.mul.xml", Sources.SourceType.Burmese1957, 1, pdfPage: 3, sharePointPath: null);
+        await second.WaitAsync(TimeSpan.FromSeconds(10));
+        await first.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(3, pane.TargetPage);
+        Assert.Equal(3, await second);
+    }
+
+    // Downloads every path but one, which fails as a path no PDF has does.
+    private sealed class FailsFor(string path, string failing) : ISharePointService
+    {
+        public Task<string?> DownloadPdfAsync(string sharePointPath) => Task.FromResult<string?>(path);
+        public Task<PdfFile?> GetPdfAsync(string sharePointPath) =>
+            Task.FromResult<PdfFile?>(sharePointPath == failing ? null : new PdfFile(path, null));
+        public string GetLocalPdfPath(string sharePointPath) => path;
+        public bool PdfExistsLocally(string sharePointPath) => true;
+        public Task<(bool Success, string Message)> TestConnectionAsync() => Task.FromResult((true, ""));
+        public Task<string[]> ListFilesAsync(string folderPath) => Task.FromResult(Array.Empty<string>());
+    }
+
+    [Fact]
+    public async Task Every_retarget_gets_a_new_address_even_to_the_same_page()
+    {
+        // The same address, or one differing only in its #page fragment, may not make the browser load anything.
+        var pane = new PdfDisplayViewModel(string.Empty, Sources.SourceType.BurmeseAnya, 1, new LocalPdf(_pdf),
+            pdfPage: 2, sharePointPath: "x/a.pdf");
+        await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10));
+        var first = pane.PdfUrl;
+        Assert.DoesNotContain("?v=", first);    // a first load keeps the plain address
+
+        await pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 2, "x/a.pdf").WaitAsync(TimeSpan.FromSeconds(10));
+        var second = pane.PdfUrl;
+        await pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 2, "x/a.pdf").WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.NotEqual(first, second);
+        Assert.NotEqual(second, pane.PdfUrl);
+        Assert.EndsWith("#page=2&navpanes=0", pane.PdfUrl);
+    }
+
+    [Fact]
+    public async Task A_failed_retarget_lists_the_PDF_still_shown()
+    {
+        var pane = new PdfDisplayViewModel(string.Empty, Sources.SourceType.BurmeseAnya, 1,
+            new FailsFor(_pdf, "x/missing.pdf"), pdfPage: 2, sharePointPath: "x/a.pdf");
+        Assert.Equal(2, await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10)));
+
+        var load = pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 3, "x/missing.pdf");
+
+        Assert.Null(await load.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Equal("x/a.pdf", pane.SharePointPath);
+        Assert.Equal(2, pane.ShownPdfPage);
+    }
+
+    [Fact]
+    public async Task An_overtaken_load_is_told_apart_by_its_generation()
+    {
+        var pane = new PdfDisplayViewModel(string.Empty, Sources.SourceType.BurmeseAnya, 1, new LocalPdf(_pdf),
+            pdfPage: 1, sharePointPath: "x/a.pdf");
+        await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10));
+        var first = pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 2, "x/a.pdf");
+        int firstGeneration = pane.LoadGeneration;
+        var second = pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 3, "x/a.pdf");
+
+        Assert.Null(await first.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.NotEqual(firstGeneration, pane.LoadGeneration);
+        Assert.Equal(3, await second.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Equal(3, pane.ShownPdfPage);
+    }
+
+    [Fact]
     public async Task A_failed_load_completes_with_no_page()
     {
         var pane = new PdfDisplayViewModel("s0101m.mul.xml", Sources.SourceType.Burmese1957, printPage: 1,

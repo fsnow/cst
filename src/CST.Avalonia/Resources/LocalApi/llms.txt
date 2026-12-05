@@ -231,7 +231,7 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
 - `POST /v1/navigate` - SHOW a passage to the user in the CST Reader window. This is the only endpoint with a
   visible side effect: it changes what the person in front of the app is looking at. Use it when the user asks
   to be SHOWN something; to read text yourself use `/v1/passage`.
-  Body: `{ bookId, anchor?, terms?, hit?, mode?, proximityDistance?, outputScript? }`.
+  Body: `{ bookId, anchor?, terms?, hit?, mode?, proximityDistance?, outputScript?, windowId? }`.
   `bookId` is the file name (`s0101m.mul.xml`) or the part before its first dot (`s0101m`), in any case.
   `anchor` is a reference to scroll to. PREFER A PAGE ANCHOR - `"V1.0023"` (edition letter, volume, then the
   page zero-padded to 4 digits; `V`=VRI, `M`=Myanmar, `P`=PTS, `T`=Thai). A paragraph anchor (`"para5"`) or a
@@ -249,7 +249,13 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   was unchecked, and a wrong one opens the book at its start.
   `terms` is a query (same syntax as `/v1/search`) whose matches are HIGHLIGHTED in the opened book; `hit` is a
   1-based match to land on and REQUIRES `terms`. Omit `outputScript` to keep the reader's current script.
-  Returns `{ presented, error, bookId, highlights, note }` - on every outcome this endpoint produces, including
+  `windowId` names a book tab to show this in instead of opening a new one - from an earlier response or from
+  `GET /v1/windows`. Another place in the same book MOVES that tab in place; another book (or highlights)
+  REPLACES it in the same pane and position under a NEW windowId, so always keep the windowId the response
+  returns. A windowId that is no longer open opens a new tab and says so in `note`. A tab moved in place to an
+  anchor the book does not have stays where it was (it does not go to the book's start), and a refused page
+  anchor leaves it alone too. A PDF tab's windowId is a `400` here; use `/v1/source` for it.
+  Returns `{ presented, error, bookId, highlights, note, windowId }` - on every outcome this endpoint produces, including
   failures. (A request that cannot be PARSED - an unknown `mode`/`outputScript`, malformed JSON - gets a plain
   400 error instead, with no `presented` field.)
   ALWAYS CHECK `presented`. `false` means the reader did NOT move, and `error` says why. The status tells you
@@ -270,7 +276,7 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   look for another way to move their window.
 - `POST /v1/source` - SHOW the user a book's SOURCE PDF, the scan of the printed edition, in the reader window.
   It needs the same permission as `/v1/navigate` and answers with the same status codes.
-  Body: `{ bookId, source?, page?, pdfPage? }` or `{ pdf, pdfPage? }`. `bookId` is a file name or the part
+  Body: `{ bookId, source?, page?, pdfPage?, windowId? }` or `{ pdf, pdfPage?, windowId? }`. `bookId` is a file name or the part
   before its first dot (`s0402m1`), as in `/v1/navigate`. `pdf` instead names the PDF by its path in the source
   library (below `_Source`, `/` between folders), exactly as the `pdf` field of a response gives it; it opens at
   `pdfPage` or page 1, works for a PDF no book is mapped to, and takes no `bookId`, `source` or `page`. A leading
@@ -286,12 +292,20 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   or comes after a point where the book's page numbering starts over (at a new volume, or inside one) - those
   parts are not mapped to their PDF yet, so the page shown is probably wrong; a page number that occurs both
   before and after such a point opens the first one, and the note names the other. `pdfPage` is a PDF page, used as given.
-  Returns `{ presented, error, bookId, source, pdf, booksInPdf, pdfPage, bookPage, note }`. Several books often
+  `windowId` names a PDF tab to load this into instead of a new tab; it keeps its windowId. A book tab's
+  windowId is a `400` here; use `/v1/navigate` for it. If a later request to the same tab replaces this one
+  before its PDF loads, `pdfPage` is null and `note` says so.
+  Returns `{ presented, error, bookId, source, pdf, booksInPdf, pdfPage, bookPage, note, windowId }`. Several books often
   share one PDF; `booksInPdf` lists them, and a `page` is read in the numbering of the book you named.
   `pdfPage` is null while the PDF is still downloading (a scan can be hundreds of MB); the pane opens at the
   page once it arrives, and `note` says so. `note` also flags a page missing from the scan, a page with no page
   break in the book, and a `pdfPage` past the end of the PDF. The scans have NO TEXT LAYER: nothing in them
   can be searched, selected or read by you.
+- `GET  /v1/windows` - the book and PDF tabs open in the reader, each `{ windowId, kind, title, front, floating,
+  bookId, pdf, pdfPage }` (`kind` is `book` or `pdf`; `front` = the tab showing in its pane). A PDF tab's
+  `pdfPage` is the page it was last sent to, not where the reader has scrolled since. Pass a `windowId`
+  to `/v1/navigate` or `/v1/source` to move that tab - for example to drive each pane of a side-by-side layout
+  the user set up. Same permission and `403` as `/v1/navigate`; `409` when there is no reader window.
 - `POST /v1/ai/context-preview` - `{ task, userQuestion?, outputLanguage? }` -> the CONTEXT BUNDLE the in-app AI
   feature would send a model for WHAT THE READER IS CURRENTLY SHOWING: the passage window, the citation the app
   renders (book, normalized reference, per-edition pages), the book's classification, lemma candidates for the

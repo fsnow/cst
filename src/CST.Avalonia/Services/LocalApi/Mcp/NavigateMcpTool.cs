@@ -44,11 +44,15 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             int? proximityDistance = null,
             [Description("Script to display the book in. Omit to keep the reader's current script.")]
             OutputScript? outputScript = null,
+            [Description("A book tab's windowId, from an earlier response or the 'windows' tool, to show this in "
+                + "instead of a new tab. Another place in the same book moves that tab; another book replaces it "
+                + "in the same place under a new windowId, so always use the windowId the response returns.")]
+            string? windowId = null,
             CancellationToken cancellationToken = default)
         {
             var request = new NavigateRequest(
                 bookId, anchor, terms, hit, McpSearchMode.ToSearchMode(mode), proximityDistance,
-                outputScript is { } s ? McpScript.ToScript(s) : null);
+                outputScript is { } s ? McpScript.ToScript(s) : null, windowId);
             var (_, response) = await navigate.NavigateAsync(request, cancellationToken);
             return response;
         }

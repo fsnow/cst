@@ -33,9 +33,25 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             [Description("Instead of a book: a PDF named by its path in the source library, as the 'pdf' field of a "
                 + "response gives it, e.g. to see a PDF no book is mapped to yet. Give it with 'pdfPage' only.")]
             string? pdf = null,
+            [Description("A PDF tab's windowId, from an earlier response or the 'windows' tool, to load this into "
+                + "instead of opening a new tab. The tab keeps its windowId.")]
+            string? windowId = null,
             CancellationToken cancellationToken = default)
         {
-            var (_, response) = await service.OpenAsync(new SourceRequest(bookId, source, page, pdfPage, pdf), cancellationToken);
+            var (_, response) = await service.OpenAsync(
+                new SourceRequest(bookId, source, page, pdfPage, pdf, windowId), cancellationToken);
+            return response;
+        }
+
+        [McpServerTool(Name = "windows")]
+        [Description("List the book and PDF tabs open in the CST Reader window, with the windowId that 'navigate' "
+            + "and 'open_source' take to move that same tab: for example the two panes of a side-by-side layout "
+            + "the user set up. 'front' is whether a tab is the one showing in its pane. Needs the same "
+            + "remote-control permission as 'navigate'.")]
+        public static async Task<WindowsResponse> WindowsAsync(SourceService service,
+            CancellationToken cancellationToken = default)
+        {
+            var (_, response) = await service.ListWindowsAsync(cancellationToken);
             return response;
         }
     }

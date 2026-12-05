@@ -565,6 +565,7 @@ namespace CST.Avalonia.Services
                 searchDockables.Add(bookDisplayViewModel);
                 documentDock.ActiveDockable = bookDisplayViewModel;
                 SetFactory(bookDisplayViewModel);
+                LastOpenedDocumentId = bookDisplayViewModel.Id;
                 Log.Information("*** SEARCH DOCUMENT ADDED SUCCESSFULLY. Total documents: {DocumentCount} ***", documentDock.VisibleDockables?.Count ?? 0);
                 _logger.Debug("Added search document to layout: {DocumentId}", bookDisplayViewModel.Id);
 
@@ -622,6 +623,30 @@ namespace CST.Avalonia.Services
                 TryRecordRecent(book);
             }
 
+            var bookDisplayViewModel = CreateBookViewModel(book, anchor, bookScript, windowId, searchTerms, docId,
+                searchPositions, initialCurrentHitIndex, showFootnotes, showSearchTerms, initialPositionToken);
+
+            // Add to the document dock
+            var added = AddDocumentToLayout(bookDisplayViewModel);
+            if (added)
+                LastOpenedDocumentId = bookDisplayViewModel.Id;
+
+            // Don't save state immediately - let tab changes trigger state saving
+
+            _logger.Debug("Book document created: {DocumentId} with title: {Title}", bookDisplayViewModel.Id, bookDisplayViewModel.Title);
+            return added;   // no dock => nothing opened; don't report success (fable)
+        }
+
+        /// <summary>The id of the tab the last successful book open added: read right after the open, on the UI
+        /// thread, by the local API to return a windowId (#1190).</summary>
+        internal string? LastOpenedDocumentId { get; private set; }
+
+        // A book's view model, configured and wired, not yet in any dock: shared by OpenBook and ReplaceBook.
+        private BookDisplayViewModel CreateBookViewModel(CST.Book book, string? anchor, Script? bookScript,
+            string? windowId, List<string>? searchTerms, int? docId, List<TermPosition>? searchPositions,
+            int? initialCurrentHitIndex, bool showFootnotes, bool showSearchTerms,
+            ReadingPositionToken? initialPositionToken)
+        {
             // Allow multiple copies of the same book to be opened
             // This is useful for comparing the same text in different scripts
             
@@ -669,14 +694,68 @@ namespace CST.Avalonia.Services
             // through the one shared wiring point, replacing this path's inline copy that had drifted
             // from the search path's. (DOCK-4)
             EnsureBookEventSubscription(bookDisplayViewModel);
+            return bookDisplayViewModel;
+        }
 
-            // Add to the document dock
-            var added = AddDocumentToLayout(bookDisplayViewModel);
+        /// <summary>
+        /// Put another book in a book tab's place (the local API's windowId, #1190): the new tab goes into the same
+        /// dock at the same position and is made active, THEN the old tab is closed the normal way. Inserting first
+        /// keeps a floating window from emptying and closing in between; closing through CloseDockable disposes
+        /// the old browser, so no live WebView is re-parented. The new tab has a new id, which the caller returns.
+        /// Returns null when the old tab has no dock to go back into.
+        /// </summary>
+        internal BookDisplayViewModel? ReplaceBook(BookDisplayViewModel old, CST.Book book, string? anchor,
+            Script? bookScript, List<string>? searchTerms, List<TermPosition>? searchPositions, int? hitIndex)
+        {
+            if (old.Owner is not IDock dock || dock.VisibleDockables is not { } dockables)
+                return null;
+            int index = dockables.IndexOf(old);
+            if (index < 0)
+                return null;
 
-            // Don't save state immediately - let tab changes trigger state saving
+            var replacement = CreateBookViewModel(book, anchor, bookScript, null, searchTerms,
+                searchTerms is { Count: > 0 } ? book.DocId : null, searchPositions, hitIndex,
+                old.ShowFootnotes, old.ShowSearchTerms, null);
+            dockables.Insert(index, replacement);
+            replacement.Owner = dock;
+            SetFactory(replacement);
+            dock.ActiveDockable = replacement;
+            CloseDockable(old);
+            TryRecordRecent(book);   // after the close, so the new book is the latest entry
+            _logger.Information("Replaced book tab {OldId} with {NewId} ({Book})", old.Id, replacement.Id, book.FileName);
+            return replacement;
+        }
 
-            _logger.Debug("Book document created: {DocumentId} with title: {Title}", bookDisplayViewModel.Id, bookDisplayViewModel.Title);
-            return added;   // no dock => nothing opened; don't report success (fable)
+        /// <summary>A book tab by its id, in any window. (#1190)</summary>
+        internal BookDisplayViewModel? FindBookTab(string id) => FindDockable(id) as BookDisplayViewModel;
+
+        /// <summary>A PDF tab by its id, in any window. (#1190)</summary>
+        internal PdfDisplayViewModel? FindPdfTab(string id) => FindDockable(id) as PdfDisplayViewModel;
+
+        /// <summary>Bring a tab to the front of its dock. (#1190)</summary>
+        internal void ShowTab(IDockable dockable)
+        {
+            if (dockable.Owner is IDock dock)
+                dock.ActiveDockable = dockable;
+        }
+
+        /// <summary>
+        /// Every open book and PDF tab, in every window, with whether it is the front tab of its dock and whether
+        /// it is in a floating window: the local API's <c>windows</c> listing (#1190).
+        /// </summary>
+        internal IReadOnlyList<(IDockable Tab, bool Front, bool Floating)> OpenTabs()
+        {
+            var result = new List<(IDockable, bool, bool)>();
+            var mainDocks = FindAllDocumentDocksInLayout(_context as IDock);
+            foreach (var dock in CollectAllBookDocks())
+            {
+                if (dock.VisibleDockables == null) continue;
+                bool floating = !mainDocks.Contains(dock);
+                foreach (var d in dock.VisibleDockables)
+                    if (d is BookDisplayViewModel or PdfDisplayViewModel)
+                        result.Add((d, dock.ActiveDockable == d, floating));
+            }
+            return result;
         }
 
         /// <summary>

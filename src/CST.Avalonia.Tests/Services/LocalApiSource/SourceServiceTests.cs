@@ -16,13 +16,18 @@ public class SourceServiceTests
     {
         public readonly List<(string Book, Sources.SourceType Type, int PrintPage, int? PdfPage)> Opened = new();
         public readonly List<string?> Paths = new();
+        public readonly List<string?> WindowIds = new();
+        public IReadOnlyList<WindowInfo>? Windows = new List<WindowInfo>();
+
+        public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
         public SourcePresentResult Result = new(true, LoadFinished: true, PdfPage: 42, PageCount: 100);
 
         public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int printPage,
-            int? pdfPage, string? sharePointPath, CancellationToken ct)
+            int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
         {
             Opened.Add((bookFileName, sourceType, printPage, pdfPage));
             Paths.Add(sharePointPath);
+            WindowIds.Add(windowId);
             return Task.FromResult(Result);
         }
     }
@@ -222,4 +227,67 @@ public class SourceServiceTests
     [Fact]
     public void A_decomposed_path_matches_the_composed_spelling_Sources_uses() =>
         Assert.Equal("a/\u0101.pdf", SourceService.NormalizePath("a/a\u0304.pdf"));
+
+    // ---- windowId (#1190)
+
+    [Fact]
+    public async Task A_window_id_goes_to_the_pane_and_comes_back()
+    {
+        _presenter.Result = new SourcePresentResult(true, LoadFinished: true, PdfPage: 9, WindowId: "Pdf_x");
+        var (_, response) = await Open(new SourceRequest("s0101m", PdfPage: 9, WindowId: " Pdf_x "));
+        Assert.Equal("Pdf_x", _presenter.WindowIds[0]);
+        Assert.Equal("Pdf_x", response.WindowId);
+    }
+
+    [Fact]
+    public async Task The_panes_note_reaches_the_response()
+    {
+        _presenter.Result = new SourcePresentResult(true, LoadFinished: true, PdfPage: 9, WindowId: "Pdf_new",
+            Note: "Window 'Pdf_old' is no longer open, so a new tab was opened.");
+        var (_, response) = await Open(new SourceRequest("s0101m", PdfPage: 9, WindowId: "Pdf_old"));
+        Assert.Contains("no longer open", response.Note);
+    }
+
+    [Fact]
+    public async Task A_book_tabs_id_is_the_callers_mistake()
+    {
+        _presenter.Result = new SourcePresentResult(false, "Window 'Book_x' is a book tab; move it with navigate.",
+            BadRequest: true);
+        var (outcome, response) = await Open(new SourceRequest("s0101m", WindowId: "Book_x"));
+        Assert.Equal(SourceOutcome.InvalidRequest, outcome);
+        Assert.False(response.Presented);
+        Assert.Contains("book tab", response.Error);
+
+        var (byPath, _) = await Open(new SourceRequest(null, Pdf: "a/b.pdf", WindowId: "Book_x"));
+        Assert.Equal(SourceOutcome.InvalidRequest, byPath);
+    }
+
+    [Fact]
+    public async Task A_request_overtaken_by_a_later_one_says_so_rather_than_failing()
+    {
+        _presenter.Result = new SourcePresentResult(true, LoadFinished: true, WindowId: "Pdf_x", Overtaken: true);
+        var (outcome, response) = await Open(new SourceRequest("s0101m", PdfPage: 9, WindowId: "Pdf_x"));
+        Assert.Equal(SourceOutcome.Presented, outcome);
+        Assert.Null(response.PdfPage);
+        Assert.Contains("later request", response.Note);
+        Assert.DoesNotContain("could not be loaded", response.Note);
+    }
+
+    [Fact]
+    public async Task The_window_listing_needs_consent()
+    {
+        _consent = false;
+        var (outcome, response) = await Service().ListWindowsAsync();
+        Assert.Equal(SourceOutcome.ConsentDenied, outcome);
+        Assert.Null(response.Windows);
+    }
+
+    [Fact]
+    public async Task The_window_listing_passes_the_tabs_through()
+    {
+        _presenter.Windows = new List<WindowInfo> { new("Pdf_1", "pdf", "t", true, false, Pdf: "a/b.pdf", PdfPage: 4) };
+        var (outcome, response) = await Service().ListWindowsAsync();
+        Assert.Equal(SourceOutcome.Presented, outcome);
+        Assert.Equal("Pdf_1", Assert.Single(response.Windows!).WindowId);
+    }
 }

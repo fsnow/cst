@@ -668,6 +668,30 @@ namespace CST.Avalonia.ViewModels
         /// also wins the race against the 200ms scroll-status tick, whose UpdateLastCapturedAnchor
         /// clears pending intent as "user scrolled". Replaces the delay-based OnViewAttached. (BOOK-7)
         /// </summary>
+        /// <summary>
+        /// Move this tab to an anchor from outside (the local API's windowId, #1190), through the same queue a
+        /// restored tab uses: the View takes it at once if its browser is ready, otherwise when it next attaches
+        /// or loads. Clears any queued reading position or hit, which would otherwise win over the anchor.
+        /// Firing NavigateToChapterRequested instead lost the move on a tab that was not in front: reattaching
+        /// restored the tab's last reading position over it.
+        /// </summary>
+        internal void QueueAnchorNavigation(string anchor)
+        {
+            lock (_anchorGate)
+            {
+                _pendingAnchorNavigation = anchor;
+                _pendingPositionToken = null;
+                _pendingHitNavigation = null;
+            }
+            AnchorNavigationQueued?.Invoke();
+        }
+
+        /// <summary>Whether an anchor is still queued: not yet taken by the View.</summary>
+        internal bool HasPendingAnchorNavigation { get { lock (_anchorGate) return _pendingAnchorNavigation != null; } }
+
+        /// <summary>Raised by <see cref="QueueAnchorNavigation"/>, for a View that is ready to act on it now.</summary>
+        internal event Action? AnchorNavigationQueued;
+
         internal string? TakePendingAnchorNavigation()
         {
             lock (_anchorGate)

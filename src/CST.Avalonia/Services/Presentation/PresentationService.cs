@@ -59,6 +59,35 @@ public sealed class PresentationService : IPresentationService
             var terms = request.SearchTerms?.ToList() ?? new List<string>();
             var positions = request.Positions?.ToList() ?? new List<TermPosition>();
 
+            // An existing tab named by the caller (#1190).
+            string? note = null;
+            if (!string.IsNullOrWhiteSpace(request.WindowId))
+            {
+                var id = request.WindowId!;
+                if (factory.FindPdfTab(id) != null)
+                    return PresentationResult.Invalid($"Window '{id}' is a PDF tab; move it with open_source.");
+                if (factory.FindBookTab(id) is { } tab)
+                {
+                    // Another place in the same book, and nothing to highlight: move the tab, as Go To does.
+                    if (PresentationPlanner.CanMoveInPlace(tab.Book.FileName, tab.BookScript, request, plan))
+                    {
+                        factory.ShowTab(tab);
+                        if (plan.Anchor is { } anchor)
+                            tab.QueueAnchorNavigation(anchor);
+                        _logger.Information("Moved book tab {Id} in place to {Anchor}", id, plan.Anchor ?? "none");
+                        return PresentationResult.Ok(tab.Id);
+                    }
+                    var replacement = factory.ReplaceBook(tab, request.Book, plan.Anchor, request.Script,
+                        terms.Count > 0 ? terms : null, positions.Count > 0 ? positions : null, plan.HitIndex);
+                    return replacement is null
+                        ? PresentationResult.Fail($"Window '{id}' could not be replaced (it is in no dock).")
+                        : PresentationResult.Ok(replacement.Id,
+                            "The tab was replaced in the same place (another book, highlights, or another script), " +
+                            "so it has a new windowId.");
+                }
+                note = $"Window '{id}' is not an open book tab, so a new tab was opened.";
+            }
+
             bool opened;
             if (plan.UseSearchTab)
             {
@@ -94,7 +123,7 @@ public sealed class PresentationService : IPresentationService
                     "Duplicate open suppressed — this book was just opened; retry in a moment.");
             }
 
-            return PresentationResult.Ok();
+            return PresentationResult.Ok(factory.LastOpenedDocumentId, note);
         }
         catch (Exception ex)
         {

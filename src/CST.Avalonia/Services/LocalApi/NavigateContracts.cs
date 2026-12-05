@@ -14,6 +14,9 @@ namespace CST.Avalonia.Services.LocalApi;
 /// <param name="Hit">Optional 1-based hit to land on; requires <paramref name="Terms"/>.</param>
 /// <param name="Mode">Search mode for <paramref name="Terms"/>: Exact (default), Wildcard, Regex.</param>
 /// <param name="ProximityDistance">Word distance for multi-word proximity matching.</param>
+/// <param name="WindowId">A book tab from an earlier response or the windows listing, to show this in instead of a
+/// new tab (#1190). Another place in the same book moves the tab; another book replaces it in the same place,
+/// under a new id.</param>
 /// <param name="OutputScript">
 /// Script to display the book in; null keeps whatever the reader is currently showing.
 /// <para>
@@ -30,7 +33,8 @@ public sealed record NavigateRequest(
     int? Hit = null,
     SearchMode? Mode = null,
     int? ProximityDistance = null,
-    Script? OutputScript = null);
+    Script? OutputScript = null,
+    string? WindowId = null);
 
 /// <summary>
 /// Result of a navigate. <paramref name="Presented"/> is false — with a reason — whenever the reader was not
@@ -42,9 +46,12 @@ public sealed record NavigateRequest(
 /// read as partial success for something that did not happen. (fable MED-4)
 /// </param>
 /// <param name="Note">A non-fatal explanation, e.g. a query with no occurrences in the book.</param>
+/// <param name="WindowId">The book tab shown, to pass back as the request's windowId to move that same tab (#1190).
+/// Null when nothing was presented.</param>
 public sealed record NavigateResponse(
     bool Presented,
     string? Error,
     string BookId,
     int Highlights,
-    string? Note);
+    string? Note,
+    string? WindowId = null);
