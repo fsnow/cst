@@ -684,9 +684,17 @@ namespace CST.Avalonia.Services
         /// Downloads the PDF from SharePoint and displays it in a dockable tab.
         /// </summary>
         public void OpenPdf(string bookFilename, Sources.SourceType sourceType, int printPage)
+            => OpenPdf(bookFilename, sourceType, printPage, pdfPage: null);
+
+        /// <summary>
+        /// Open a book's source PDF at a printed page, or at <paramref name="pdfPage"/> as given when it is set
+        /// (the local API, #1188). Returns the pane, or null when the document dock could not take it.
+        /// </summary>
+        public PdfDisplayViewModel? OpenPdf(string bookFilename, Sources.SourceType sourceType, int printPage, int? pdfPage,
+            string? sharePointPath = null)
         {
-            _logger.Information("Opening PDF for {BookFilename}, {SourceType}, print page {Page}",
-                bookFilename, sourceType, printPage);
+            _logger.Information("Opening PDF for {BookFilename}, {SourceType}, print page {Page}, PDF page {PdfPage}",
+                bookFilename, sourceType, printPage, pdfPage);
 
             // Get SharePointService from DI
             var sharePointService = App.ServiceProvider?.GetService<ISharePointService>();
@@ -697,13 +705,17 @@ namespace CST.Avalonia.Services
                 sourceType,
                 printPage,
                 sharePointService,
-                this
+                this,
+                pdfPage: pdfPage,
+                sharePointPath: sharePointPath
             );
 
             // Add to the document dock
-            AddDocumentToLayout(pdfViewModel);
+            if (!AddDocumentToLayout(pdfViewModel))
+                return null;
 
             _logger.Debug("PDF document created: {DocumentId} with title: {Title}", pdfViewModel.Id, pdfViewModel.Title);
+            return pdfViewModel;
         }
 
         /// <summary>

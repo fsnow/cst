@@ -34,15 +34,54 @@ namespace CST.Avalonia.ViewModels
         /// </summary>
         public event Action<string>? LoadPdfRequested;
 
+        private readonly int? _rawPdfPage;
+        private readonly string? _sharePointPath;
+        private readonly TaskCompletionSource<int?> _loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>
+        /// Completes with the PDF page shown once the first load ends, or null if it failed. The local API waits
+        /// on it to report the page it opened (#1188); a large PDF on a slow connection can take minutes.
+        /// </summary>
+        public Task<int?> Loaded => _loaded.Task;
+
+        /// <summary>The PDF's page count, read only for a raw PDF page (#1188), so the API can say when the page
+        /// asked for is past the end. Null when it was not read or could not be.</summary>
+        public int? PageCount { get; private set; }
+
+        /// <summary>Whether the print page is one the mapping for the PDF on disk lists as missing from the scan.
+        /// Set before <see cref="Loaded"/> completes.</summary>
+        public bool PrintPageMissingFromScan { get; private set; }
+
+        private int? CountPages(string localPath)
+        {
+            try
+            {
+                using var doc = UglyToad.PdfPig.PdfDocument.Open(localPath);
+                return doc.NumberOfPages;
+            }
+            catch (Exception ex)
+            {
+                _logger.Warning(ex, "Could not count the pages of {Path}", localPath);
+                return null;
+            }
+        }
+
         public PdfDisplayViewModel(
             string bookFilename,
             Sources.SourceType sourceType,
             int printPage,
             ISharePointService? sharePointService = null,
             CstDockFactory? dockFactory = null,
-            string? windowId = null)
+            string? windowId = null,
+            int? pdfPage = null,
+            string? sharePointPath = null)
         {
             _logger = Log.ForContext<PdfDisplayViewModel>();
+            // A PDF page given as is, by the local API (#1188): no mapping applies to it.
+            _rawPdfPage = pdfPage;
+            // A PDF named by its SharePoint path rather than by a book's mapping (#1188), so a PDF no book is
+            // mapped to yet can be shown. It always opens at a raw PDF page.
+            _sharePointPath = sharePointPath;
             _bookFilename = bookFilename;
             _sourceType = sourceType;
             // The book's printed page. Which PDF page that is depends on the version of the PDF on disk, so it is
@@ -157,9 +196,9 @@ namespace CST.Avalonia.ViewModels
 
             try
             {
-                // Get source info
-                var source = Sources.Inst.GetSource(_bookFilename, _sourceType);
-                if (source == null)
+                // Get source info: none for a PDF opened by path, which has no mapping.
+                var source = _sharePointPath == null ? Sources.Inst.GetSource(_bookFilename, _sourceType) : null;
+                if (source == null && _sharePointPath == null)
                 {
                     StatusText = $"No {SourceTypeName} source available for this book";
                     IsLoading = false;
@@ -176,15 +215,16 @@ namespace CST.Avalonia.ViewModels
                 }
 
                 // Download the PDF
-                _logger.Information("Downloading PDF: {Path}", source.Path);
-                var pdf = await _sharePointService.GetPdfAsync(source.Path);
+                var sharePointPath = _sharePointPath ?? source!.Path;
+                _logger.Information("Downloading PDF: {Path}", sharePointPath);
+                var pdf = await _sharePointService.GetPdfAsync(sharePointPath);
                 var localPath = pdf?.LocalPath;
 
                 if (string.IsNullOrEmpty(localPath) || !File.Exists(localPath))
                 {
                     StatusText = "Failed to download PDF";
                     IsLoading = false;
-                    _logger.Error("PDF download failed for {Path}", source.Path);
+                    _logger.Error("PDF download failed for {Path}", sharePointPath);
                     return;
                 }
 
@@ -192,13 +232,22 @@ namespace CST.Avalonia.ViewModels
 
                 // The page mapping recorded for this version of the PDF, or the latest mapping if this version is not
                 // listed. (#1136; the mapping itself: #540)
-                var mapping = source.ForVersion(pdf!.QuickXorHash);
-                int pdfPage = mapping.PdfPageFor(_printPage);
+                var mapping = source?.ForVersion(pdf!.QuickXorHash);
+                int pdfPage = _rawPdfPage ?? mapping?.PdfPageFor(_printPage) ?? 1;
+                // Asked of the mapping for THIS version: repaired scans fill missing pages with placeholders, so
+                // their mapping lists none where the original's did. (#1188 review)
+                PrintPageMissingFromScan = _rawPdfPage == null && mapping != null
+                    && Array.IndexOf(mapping.MissingPages, _printPage) >= 0;
+                if (_rawPdfPage != null)
+                    PageCount = await Task.Run(() => CountPages(localPath));
                 TargetPage = pdfPage;
-                bool listed = pdf.QuickXorHash != null && source.Versions.ContainsKey(pdf.QuickXorHash);
-                _logger.Information("PDF version {Hash} ({Mapping}): {Edition} page {PrintPage} -> PDF page {PdfPage}",
-                    pdf.QuickXorHash, listed ? "its own mapping" : "not listed, so the latest mapping",
-                    source.PageEdition, _printPage, pdfPage);
+                if (source != null)
+                {
+                    bool listed = pdf!.QuickXorHash != null && source.Versions.ContainsKey(pdf.QuickXorHash);
+                    _logger.Information("PDF version {Hash} ({Mapping}): {Edition} page {PrintPage} -> PDF page {PdfPage}",
+                        pdf.QuickXorHash, listed ? "its own mapping" : "not listed, so the latest mapping",
+                        source.PageEdition, _printPage, pdfPage);
+                }
 
                 // CEF/PDFium honors a #page=N fragment. Build the file:// URL via Uri.AbsoluteUri so the
                 // path is escaped correctly (spaces, '#', Windows drive letters) — string concat was not. (NET-5)
@@ -212,12 +261,18 @@ namespace CST.Avalonia.ViewModels
 
                 // Notify the View to load the PDF
                 LoadPdfRequested?.Invoke(PdfUrl);
+                _loaded.TrySetResult(pdfPage);
             }
             catch (Exception ex)
             {
                 StatusText = $"Error: {ex.Message}";
                 IsLoading = false;
                 _logger.Error(ex, "Failed to load PDF");
+            }
+            finally
+            {
+                // Every early return above is a failed load. A no-op once the success path has set it.
+                _loaded.TrySetResult(null);
             }
         }
 

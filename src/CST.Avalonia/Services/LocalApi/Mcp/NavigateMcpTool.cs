@@ -26,7 +26,8 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             + "land on), and 'note' explains anything unexpected such as a query with no occurrences in that book.")]
         public static async Task<NavigateResponse> NavigateAsync(
             NavigateService navigate,
-            [Description("Book id (file name) from the 'books' tool or a search result, e.g. 's0101m.mul.xml'.")]
+            [Description("Book id from the 'books' tool or a search result: the file name, e.g. 's0101m.mul.xml', or "
+                + "the part before its first dot, e.g. 's0101m'.")]
             string bookId,
             [Description("Optional reference to scroll to. PREFER a page anchor — 'V1.0023' = edition letter "
                 + "(V=VRI, M=Myanmar, P=PTS, T=Thai), volume, then the page zero-padded to 4 digits. A paragraph "

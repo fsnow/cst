@@ -72,7 +72,8 @@ namespace CST.Avalonia.Tests.TestSupport
             CST.Avalonia.Services.Presentation.IPresentationService? presentation = null,
             Func<bool>? isRemoteControlAllowed = null,
             CST.Avalonia.Services.Ai.IAiContextBundler? contextBundler = null,
-            CST.Avalonia.Services.Ai.IReaderStateService? readerState = null)
+            CST.Avalonia.Services.Ai.IReaderStateService? readerState = null,
+            CST.Avalonia.Services.LocalApi.ISourcePresenter? sourcePresenter = null)
         {
             var root = Path.Combine(Path.GetTempPath(), "cst-int-" + Guid.NewGuid().ToString("N"));
             var xmlDir = Path.Combine(root, "xml");
@@ -146,7 +147,8 @@ namespace CST.Avalonia.Tests.TestSupport
                 isRemoteControlAllowed: isRemoteControlAllowed,
                 // Surface B's context preview (#593). The real reader-state service reads the live dock, so a
                 // test supplies a fake — what is under test here is the endpoint's contract, not the dock.
-                contextBundler: contextBundler, readerState: readerState);
+                contextBundler: contextBundler, readerState: readerState,
+                sourcePresenter: sourcePresenter);
             await server.StartAsync();
 
             return new LocalApiTestServer(root, server, mula.FileName, attha.FileName);
