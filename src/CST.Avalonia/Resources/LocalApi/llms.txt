@@ -3,7 +3,8 @@
 CST Reader (CST = Chattha Sangayana Tipitaka) exposes its Pali corpus, full-text search, and dictionaries
 as tools over this loopback HTTP API, for AI agents such as Claude Code. The app owns all storage
 formats; you get clean JSON and never touch the underlying files. Everything here is READ-ONLY except
-`/v1/navigate`, which drives the user's reader window and requires them to have granted permission first.
+`/v1/navigate` and `/v1/source`, which drive the user's reader window and require them to have granted
+permission first.
 
 ## Connecting
 
@@ -231,6 +232,7 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   visible side effect: it changes what the person in front of the app is looking at. Use it when the user asks
   to be SHOWN something; to read text yourself use `/v1/passage`.
   Body: `{ bookId, anchor?, terms?, hit?, mode?, proximityDistance?, outputScript? }`.
+  `bookId` is the file name (`s0101m.mul.xml`) or the part before its first dot (`s0101m`), in any case.
   `anchor` is a reference to scroll to. PREFER A PAGE ANCHOR - `"V1.0023"` (edition letter, volume, then the
   page zero-padded to 4 digits; `V`=VRI, `M`=Myanmar, `P`=PTS, `T`=Thai). A paragraph anchor (`"para5"`) or a
   chapter id also work, but paragraph numbers repeat in many books (see the reading section), so a page anchor
@@ -266,6 +268,30 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   the checkbox "Allow agents to drive the reader (navigate and highlight)" (it sits under "Run the local API
   server"). That is the user's decision. If you get a 403, tell them that exact setting to turn on - do not
   look for another way to move their window.
+- `POST /v1/source` - SHOW the user a book's SOURCE PDF, the scan of the printed edition, in the reader window.
+  It needs the same permission as `/v1/navigate` and answers with the same status codes.
+  Body: `{ bookId, source?, page?, pdfPage? }` or `{ pdf, pdfPage? }`. `bookId` is a file name or the part
+  before its first dot (`s0402m1`), as in `/v1/navigate`. `pdf` instead names the PDF by its path in the source
+  library (below `_Source`, `/` between folders), exactly as the `pdf` field of a response gives it; it opens at
+  `pdfPage` or page 1, works for a PDF no book is mapped to, and takes no `bookId`, `source` or `page`. A leading
+  `/` or `_Source/` is dropped; a path with a `.` or `..` folder, a `\`, a `:`, a character OneDrive does not
+  allow (`" * < > ? |`), or a name ending in a dot or space is refused. Case does not matter for a mapped PDF:
+  `pdf` comes back in the mapping's spelling.
+  `source` is `1957`, `2010`, `vri` or `pdf` (the single PDF of a non-canonical text); omit it for the book's
+  first. Give `page` OR `pdfPage`, or neither to open the book's first page. `page` is a book page in the
+  numbering the PDF counts in - Myanmar for almost every book: `120`, `2.0120` (volume 2) or `M2.0120`. Only a
+  page that cannot be read, or one written in another numbering (`V...` for a Myanmar-counted PDF), is refused
+  with a 400. Otherwise the PDF opens at the page the reader's own View Source would open, and the page is
+  CHECKED against the book's page breaks: `note` says when it is outside the book's range, has no page break,
+  or comes after a point where the book's page numbering starts over (at a new volume, or inside one) - those
+  parts are not mapped to their PDF yet, so the page shown is probably wrong; a page number that occurs both
+  before and after such a point opens the first one, and the note names the other. `pdfPage` is a PDF page, used as given.
+  Returns `{ presented, error, bookId, source, pdf, booksInPdf, pdfPage, bookPage, note }`. Several books often
+  share one PDF; `booksInPdf` lists them, and a `page` is read in the numbering of the book you named.
+  `pdfPage` is null while the PDF is still downloading (a scan can be hundreds of MB); the pane opens at the
+  page once it arrives, and `note` says so. `note` also flags a page missing from the scan, a page with no page
+  break in the book, and a `pdfPage` past the end of the PDF. The scans have NO TEXT LAYER: nothing in them
+  can be searched, selected or read by you.
 - `POST /v1/ai/context-preview` - `{ task, userQuestion?, outputLanguage? }` -> the CONTEXT BUNDLE the in-app AI
   feature would send a model for WHAT THE READER IS CURRENTLY SHOWING: the passage window, the citation the app
   renders (book, normalized reference, per-edition pages), the book's classification, lemma candidates for the

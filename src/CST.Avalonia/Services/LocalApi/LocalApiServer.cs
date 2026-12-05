@@ -92,7 +92,8 @@ namespace CST.Avalonia.Services.LocalApi
             ISearchService? searchService = null,
             Func<bool>? isRemoteControlAllowed = null,
             Services.Ai.IAiContextBundler? contextBundler = null,
-            Services.Ai.IReaderStateService? readerState = null)
+            Services.Ai.IReaderStateService? readerState = null,
+            ISourcePresenter? sourcePresenter = null)
         {
             _contextBundler = contextBundler;
             _readerState = readerState;
@@ -102,6 +103,12 @@ namespace CST.Avalonia.Services.LocalApi
                 ? null
                 : new NavigateService(presentation, searchService, isRemoteControlAllowed ?? (() => false),
                                       xmlBooksDirectory);
+            // Opening a source PDF (#1188) drives the reader too, so it exists exactly when navigate does and
+            // shares its consent gate.
+            _source = presentation is null
+                ? null
+                : new SourceService(sourcePresenter ?? new SourcePresenter(), isRemoteControlAllowed ?? (() => false),
+                                    xmlBooksDirectory);
             _appVersion = appVersion;
             _handshakeDirectory = handshakeDirectory;
             _logger = logger.ForContext<LocalApiServer>();
@@ -124,6 +131,9 @@ namespace CST.Avalonia.Services.LocalApi
         // Surface E (#187): the shared navigate implementation (consent gate + highlight resolution +
         // presentation), or null when there is no reader to drive.
         private readonly NavigateService? _navigate;
+
+        // #1188: open a book's source PDF, or null when there is no reader to drive.
+        private readonly SourceService? _source;
 
         /// <summary>
         /// Build a server by resolving EVERY tool adapter from the DI container. This is the single place the
@@ -239,6 +249,11 @@ namespace CST.Avalonia.Services.LocalApi
                 {
                     builder.Services.AddSingleton(mcpNavigate);
                     mcp.WithTools<NavigateMcpTool>(McpJson);
+                }
+                if (_source is { } mcpSource)
+                {
+                    builder.Services.AddSingleton(mcpSource);
+                    mcp.WithTools<SourceMcpTool>(McpJson);
                 }
                 // Expose llms.txt as an MCP resource — an MCP client has no base URL to "fetch /llms.txt", so give
                 // it the same version-stamped orientation as a readable resource. (Desktop MCP friction report)
@@ -555,6 +570,7 @@ namespace CST.Avalonia.Services.LocalApi
                  : p.Equals(v + "/ai/context-preview", StringComparison.OrdinalIgnoreCase) ? typeof(ContextPreviewRequest)
                  : p.Equals(v + "/convert", StringComparison.OrdinalIgnoreCase) ? typeof(ConvertRequest)
                  : p.Equals(v + "/navigate", StringComparison.OrdinalIgnoreCase) ? typeof(NavigateRequest)
+                 : p.Equals(v + "/source", StringComparison.OrdinalIgnoreCase) ? typeof(SourceRequest)
                  : p.Equals(v + "/forms", StringComparison.OrdinalIgnoreCase) ? typeof(LemmaFormsUnionRequest)
                  : null;
         }
@@ -805,6 +821,24 @@ namespace CST.Avalonia.Services.LocalApi
                         // The app's STATE prevented it (no reader window, duplicate open): retry later, don't
                         // "fix" the arguments.
                         NavigateOutcome.NotPresented => StatusCodes.Status409Conflict,
+                        _ => StatusCodes.Status200OK
+                    };
+                    return Results.Json(response, statusCode: status);
+                });
+            }
+
+            // Open a book's source PDF (#1188). Same consent gate and status codes as navigate.
+            if (_source is { } sourceService)
+            {
+                app.MapPost(v + "/source", async (SourceRequest req, CancellationToken ct) =>
+                {
+                    var (outcome, response) = await sourceService.OpenAsync(req, ct);
+                    int status = outcome switch
+                    {
+                        SourceOutcome.ConsentDenied => StatusCodes.Status403Forbidden,
+                        SourceOutcome.UnknownBook => StatusCodes.Status404NotFound,
+                        SourceOutcome.InvalidRequest => StatusCodes.Status400BadRequest,
+                        SourceOutcome.NotPresented => StatusCodes.Status409Conflict,
                         _ => StatusCodes.Status200OK
                     };
                     return Results.Json(response, statusCode: status);

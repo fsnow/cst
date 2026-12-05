@@ -1,0 +1,42 @@
+using System.ComponentModel;
+using System.Threading;
+using System.Threading.Tasks;
+using ModelContextProtocol.Server;
+
+namespace CST.Avalonia.Services.LocalApi.Mcp
+{
+    /// <summary>
+    /// MCP <c>open_source</c> tool: open a book's source PDF in the reader. It shares <see cref="SourceService"/>
+    /// with <c>POST /v1/source</c>, and the remote-control consent gate with <c>navigate</c>. (#1188)
+    /// </summary>
+    [McpServerToolType]
+    internal sealed class SourceMcpTool
+    {
+        [McpServerTool(Name = "open_source")]
+        [Description("Show the USER a book's source PDF (the scan of the printed edition) in the CST Reader window, "
+            + "at a book page or a PDF page. Like 'navigate' it changes what the person in front of the app sees, "
+            + "and it needs the same remote-control permission in Settings. Several books often share one PDF; "
+            + "'booksInPdf' lists them. Always check 'presented', and read 'note': 'pdfPage' is null while the PDF "
+            + "is still downloading. The scans have no text layer, so nothing can be searched or read in them.")]
+        public static async Task<SourceResponse> OpenSourceAsync(
+            SourceService service,
+            [Description("Book id (or give 'pdf' instead): the file name, e.g. 's0101m.mul.xml', or the part before its first dot, e.g. 's0101m'.")]
+            string? bookId = null,
+            [Description("Which source PDF: '1957', '2010', 'vri' or 'pdf' (the single PDF of a non-canonical text). "
+                + "Omit for the book's first one.")]
+            string? source = null,
+            [Description("A book page in the numbering the PDF counts in (Myanmar for almost every book): '120', "
+                + "'2.0120' (volume 2) or 'M2.0120'. Omit both this and pdfPage to open the book's first page.")]
+            string? page = null,
+            [Description("A PDF page, used as given. Give this or 'page', not both.")]
+            int? pdfPage = null,
+            [Description("Instead of a book: a PDF named by its path in the source library, as the 'pdf' field of a "
+                + "response gives it, e.g. to see a PDF no book is mapped to yet. Give it with 'pdfPage' only.")]
+            string? pdf = null,
+            CancellationToken cancellationToken = default)
+        {
+            var (_, response) = await service.OpenAsync(new SourceRequest(bookId, source, page, pdfPage, pdf), cancellationToken);
+            return response;
+        }
+    }
+}

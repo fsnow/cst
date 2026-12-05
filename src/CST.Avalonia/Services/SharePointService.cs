@@ -454,7 +454,13 @@ namespace CST.Avalonia.Services
                 .Replace('/', Path.DirectorySeparatorChar)
                 .Replace('\\', Path.DirectorySeparatorChar);
 
-            return Path.Combine(_localPdfDirectory, sanitizedPath);
+            // A path can now come from the local API (#1188), not only Sources.cs. Whatever it holds, the file must
+            // land inside the cache folder; the API refuses such paths first, and this is the backstop.
+            var local = Path.GetFullPath(Path.Combine(_localPdfDirectory, sanitizedPath));
+            var root = Path.GetFullPath(_localPdfDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!local.StartsWith(root, StringComparison.Ordinal))
+                throw new ArgumentException($"PDF path '{sharePointPath}' is outside the PDF cache.", nameof(sharePointPath));
+            return local;
         }
 
         public bool PdfExistsLocally(string sharePointPath)

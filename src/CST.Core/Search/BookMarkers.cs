@@ -327,6 +327,13 @@ namespace CST.Search
             return false;
         }
 
+        /// <summary>The (volume, page) of every page break in one edition, in document order. Empty when the book
+        /// has none in that edition.</summary>
+        public IReadOnlyList<(int Volume, int Number)> Pages(PageEdition edition) =>
+            _pages.TryGetValue(edition, out var list)
+                ? list.Select(p => (p.Volume, p.Number)).ToList()
+                : new List<(int, int)>();
+
         /// <summary>
         /// The page editions this book carries, in a stable order. Not every text was printed in every edition —
         /// the VRI set is 140 volumes and many texts were never published outside Myanmar — so this reports what

@@ -86,10 +86,8 @@ namespace CST.Avalonia.Services.LocalApi
             if (!_isRemoteControlAllowed())
                 return (NavigateOutcome.ConsentDenied, Failed(ConsentDeniedMessage));
 
-            var book = string.IsNullOrWhiteSpace(req.BookId)
-                ? null
-                : Books.Inst.FirstOrDefault(b =>
-                    string.Equals(b.FileName, req.BookId, StringComparison.OrdinalIgnoreCase));
+            // The full file name or its left-of-dot stem ("s0101m"). (#1188)
+            var book = BookIds.Find(req.BookId);
             if (book == null)
                 return (NavigateOutcome.UnknownBook,
                     Failed($"Unknown book '{req.BookId}'. Use the books tool to get valid book ids."));
@@ -109,7 +107,7 @@ namespace CST.Avalonia.Services.LocalApi
             string? note;
             try
             {
-                (positions, terms, note) = await ResolveHighlightsAsync(req, ct);
+                (positions, terms, note) = await ResolveHighlightsAsync(req, book.FileName, ct);
             }
             // Scoped to the modes that actually carry a pattern: in Exact mode there is nothing for the caller to
             // have malformed, so an ArgumentException there is an app fault and must NOT be reported as their
@@ -248,7 +246,7 @@ namespace CST.Avalonia.Services.LocalApi
         /// throws, and the caller turns that into an InvalidRequest.
         /// </summary>
         private async Task<(List<TermPosition> Positions, List<string> Terms, string? Note)>
-            ResolveHighlightsAsync(NavigateRequest req, CancellationToken ct)
+            ResolveHighlightsAsync(NavigateRequest req, string bookFileName, CancellationToken ct)
         {
             var noPositions = new List<TermPosition>();
             var noTerms = new List<string>();
@@ -262,7 +260,7 @@ namespace CST.Avalonia.Services.LocalApi
             // The multi-word path handles every case uniformly — single word, phrase, wildcard/regex expansion —
             // converts the query from any script to IPE, and stamps each position's matched Word.
             var hits = await search.GetMultiWordPositionsAsync(
-                req.BookId!, req.Terms!, req.Mode ?? SearchMode.Exact,
+                bookFileName, req.Terms!, req.Mode ?? SearchMode.Exact,
                 req.ProximityDistance ?? DefaultProximityDistance, ct);
 
             // Overlapping hits SHARE word positions, so the flattened list can hold several entries at one source

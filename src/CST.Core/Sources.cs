@@ -987,6 +987,33 @@ public class Sources
 		return null;
 	}
 
+	/// <summary>
+	/// Every book mapped to the PDF at <paramref name="path"/>, in book-list order. Many PDFs hold several books:
+	/// the 1957 Anguttara Ekaka–Catukka scan holds s0401m and s0402m1–3. (#1188)
+	/// </summary>
+	public IReadOnlyList<string> BooksWithPdf(string path)
+	{
+		var result = new List<string>();
+		foreach (var book in Books.Inst)
+			if (sourcesMap.TryGetValue(book.FileName, out var d)
+				&& d.Values.Any(s => string.Equals(s.Path, path, System.StringComparison.OrdinalIgnoreCase)))
+				result.Add(book.FileName);
+		return result;
+	}
+
+	/// <summary>
+	/// The spelling a mapped PDF path has here, matched ignoring case, or null when no book is mapped to it.
+	/// SharePoint looks paths up ignoring case, so a path typed in another case names the same file. (#1188)
+	/// </summary>
+	public string? MappedPdfPath(string path)
+	{
+		foreach (var d in sourcesMap.Values)
+			foreach (var s in d.Values)
+				if (string.Equals(s.Path, path, System.StringComparison.OrdinalIgnoreCase))
+					return s.Path;
+		return null;
+	}
+
 	public enum SourceType
 	{
 		Burmese1957,
