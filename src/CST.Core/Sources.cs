@@ -598,11 +598,11 @@ public class Sources
 		// Not yet handled:
 		//  - vin07t, vin08t, vin11t and abh08t restart their numbering in a second volume, so their
 		//    volume-2 PDFs (named above) wait for #546. vin07t's and vin11t's volume-2 gaps wait with them.
-		//  - Five scans put two printed pages on each PDF page and need splitting into one printed page per
-		//    PDF page (#1167): abh06t, abh07t, vin08t, vin11t and vin12t. Their start page is the PDF page
-		//    with print 1 (the right half of PDF 7, 11, 4 and 12 for the first four; vin11t's half is not
-		//    recorded), so print 1 opens right, but PdfPageFor counts one printed page per PDF page, so
-		//    every later page opens twice as far past the start page as it should.
+		//  - Four scans put two printed pages on each PDF page and need splitting into one printed page per
+		//    PDF page (#1167): abh06t, abh07t, vin08t and vin12t. Their start page is the PDF page with
+		//    print 1 (the right half of PDF 7, 11, 4 and 12), so print 1 opens right, but PdfPageFor counts
+		//    one printed page per PDF page, so every later page opens twice as far past the start page as
+		//    it should. vin11t's two PDFs were split this way on SharePoint on 2026-11-14, so they map normally.
 		//  - abh06t holds four texts, each numbered from 1 (pages 1-186, 1-160, 1-100, 1-34); abh09t
 		//    holds the Abhidhammamātikā (1-95) and then the Mohavicchedanī (1-488). Only the first
 		//    text of each can be reached until a source can tell those runs apart.
@@ -626,7 +626,7 @@ public class Sources
 		addSource("vin08t.nrf.xml", SourceType.Burmese1957, 4, $"{Burmese1957Tika}/{Tik_Vin_Vinayalankara1_1957}"); // two pages per PDF page (#1167)
 		addSource("vin09t.nrf.xml", SourceType.Burmese1957, 19, $"{Burmese1957Tika}/{Tik_Vin_KankhaPurana_1957}", new[] { 118, 416, 417, 450 });
 		addSource("vin10t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_Vinayavinicchaya_1957}");
-		addSource("vin11t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_VinayavinicchayaTika1_1957}"); // two pages per PDF page (#1167)
+		addSource("vin11t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_VinayavinicchayaTika1_1957}");
 		addSource("vin12t.nrf.xml", SourceType.Burmese1957, 12, $"{Burmese1957Tika}/{Tik_Vin_Pacityadiyojana_1957}", new[] { 408, 546 }); // two pages per PDF page (#1167)
 		addSource("vin13t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_Khuddasikkha_1957}", new[] { 46, 58, 236, 442 }, extraPagesAfter: new[] { 427, 427 },
 			pageOverrides: new() { [47] = 61, [48] = 60 }); // scan binds print 48 before 47
