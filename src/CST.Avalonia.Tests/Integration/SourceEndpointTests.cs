@@ -22,12 +22,17 @@ namespace CST.Avalonia.Tests.Integration
         {
             public readonly List<(string Book, Sources.SourceType Type, int PrintPage, int? PdfPage)> Opened = new();
             public readonly List<string?> Paths = new();
+            public readonly List<string?> WindowIds = new();
+            public IReadOnlyList<WindowInfo>? Windows = new List<WindowInfo>();
+
+            public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
 
             public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType,
-                int printPage, int? pdfPage, string? sharePointPath, CancellationToken ct)
+                int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
             {
                 Opened.Add((bookFileName, sourceType, printPage, pdfPage));
             Paths.Add(sharePointPath);
+            WindowIds.Add(windowId);
                 return Task.FromResult(new SourcePresentResult(true, LoadFinished: true, PdfPage: pdfPage ?? 30));
             }
         }
@@ -129,6 +134,22 @@ namespace CST.Avalonia.Tests.Integration
             Assert.Equal(path, Assert.Single(_pane.Paths));
 
             Assert.Equal(HttpStatusCode.BadRequest, (await PostAsync(new { pdf = "../outside.pdf" })).Status);
+        }
+
+        [Fact]
+        public async Task Windows_lists_the_tabs_and_navigate_passes_a_window_id_on()
+        {
+            _pane.Windows = new List<WindowInfo> { new("Book_1", "book", "t", true, false, BookId: _api.MulaBook) };
+            using var http = _api.Http();
+            var list = await http.GetFromJsonAsync<WindowsResponse>("/v1/windows");
+            Assert.Equal("Book_1", Assert.Single(list!.Windows!).WindowId);
+
+            var resp = await http.PostAsJsonAsync("/v1/navigate", new { bookId = _api.MulaBook, windowId = "Book_1" });
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            Assert.Equal("Book_1", Assert.Single(_reader.Requests).WindowId);
+
+            _consent = false;
+            Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/v1/windows")).StatusCode);
         }
 
         [Fact]

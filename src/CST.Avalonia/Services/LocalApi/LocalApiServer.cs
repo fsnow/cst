@@ -843,6 +843,19 @@ namespace CST.Avalonia.Services.LocalApi
                     };
                     return Results.Json(response, statusCode: status);
                 });
+
+                // The open tabs and their window ids (#1190), gated like the tools that move them.
+                app.MapGet(v + "/windows", async (CancellationToken ct) =>
+                {
+                    var (outcome, response) = await sourceService.ListWindowsAsync(ct);
+                    int status = outcome switch
+                    {
+                        SourceOutcome.ConsentDenied => StatusCodes.Status403Forbidden,
+                        SourceOutcome.NotPresented => StatusCodes.Status409Conflict,
+                        _ => StatusCodes.Status200OK
+                    };
+                    return Results.Json(response, statusCode: status);
+                });
             }
 
             // Lemma search (#247, DPD-lemma). Two hops: back-lookup a surface form to its candidate lemmas,

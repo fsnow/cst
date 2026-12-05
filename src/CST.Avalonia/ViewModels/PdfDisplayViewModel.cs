@@ -21,7 +21,7 @@ namespace CST.Avalonia.ViewModels
 
         private string _bookFilename;
         private Sources.SourceType _sourceType;
-        private readonly int _printPage;
+        private int _printPage;
         private int _targetPage;
         private string _statusText = "Loading...";
         private bool _isLoading = true;
@@ -34,13 +34,23 @@ namespace CST.Avalonia.ViewModels
         /// </summary>
         public event Action<string>? LoadPdfRequested;
 
-        private readonly int? _rawPdfPage;
-        private readonly string? _sharePointPath;
-        private readonly TaskCompletionSource<int?> _loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int? _rawPdfPage;
+        private string? _sharePointPath;
+        private TaskCompletionSource<int?> _loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Each load's number. A load that a later one (a retarget, or Refresh) overtook must not overwrite it.
+        private int _loadGeneration;
+        // The PDF and page the view was last told to show. A failed retarget leaves the browser on these.
+        private string? _shownSharePointPath;
+        private int? _shownPdfPage;
+
+        /// <summary>The number of the latest load. The local API compares it after a load ends to tell a load a
+        /// later request overtook from one that failed. (#1190)</summary>
+        public int LoadGeneration => _loadGeneration;
 
         /// <summary>
-        /// Completes with the PDF page shown once the first load ends, or null if it failed. The local API waits
-        /// on it to report the page it opened (#1188); a large PDF on a slow connection can take minutes.
+        /// Completes with the PDF page shown once the latest load ends, or null if it failed or a later load
+        /// overtook it. The local API waits on it to report the page it opened (#1188); a large PDF on a slow
+        /// connection can take minutes. A retarget (#1190) replaces it.
         /// </summary>
         public Task<int?> Loaded => _loaded.Task;
 
@@ -179,6 +189,15 @@ namespace CST.Avalonia.ViewModels
 
         public string SourceTypeName => GetSourceTypeName(_sourceType);
 
+        /// <summary>The SharePoint path of the PDF this tab shows. Before any load has finished, the one asked
+        /// for: by path, or by its book's mapping. Null if neither is known. (#1190)</summary>
+        public string? SharePointPath =>
+            _shownSharePointPath ?? _sharePointPath ?? Sources.Inst.GetSource(_bookFilename, _sourceType)?.Path;
+
+        /// <summary>The PDF page this tab was last sent to, or null before any load has finished. Not where the
+        /// reader has since scrolled: the browser does not report that. (#1190)</summary>
+        public int? ShownPdfPage => _shownPdfPage;
+
         #endregion
 
         #region Commands
@@ -189,8 +208,33 @@ namespace CST.Avalonia.ViewModels
 
         #region Methods
 
+        /// <summary>
+        /// Show another PDF, or another page, in this tab: the local API's windowId (#1190). The tab's own browser
+        /// loads the new URL, so nothing is re-parented. Returns the load to wait on, as <see cref="Loaded"/>;
+        /// <see cref="LoadGeneration"/> read right after this call names it.
+        /// </summary>
+        public Task<int?> Retarget(string bookFilename, Sources.SourceType sourceType, int printPage, int? pdfPage,
+            string? sharePointPath)
+        {
+            BookFilename = bookFilename;
+            SourceType = sourceType;
+            _printPage = printPage;
+            _rawPdfPage = pdfPage;
+            _sharePointPath = sharePointPath;
+            PageCount = null;
+            PrintPageMissingFromScan = false;
+            _loaded.TrySetResult(null);   // whoever waited on the previous load: it was overtaken
+            _loaded = new TaskCompletionSource<int?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            this.RaisePropertyChanged(nameof(SourceTypeName));
+            _ = LoadPdfAsync();
+            return _loaded.Task;
+        }
+
         private async Task LoadPdfAsync()
         {
+            int generation = ++_loadGeneration;
+            var loaded = _loaded;
+            bool Overtaken() => generation != _loadGeneration;
             IsLoading = true;
             StatusText = "Downloading PDF...";
 
@@ -218,6 +262,8 @@ namespace CST.Avalonia.ViewModels
                 var sharePointPath = _sharePointPath ?? source!.Path;
                 _logger.Information("Downloading PDF: {Path}", sharePointPath);
                 var pdf = await _sharePointService.GetPdfAsync(sharePointPath);
+                if (Overtaken())
+                    return;
                 var localPath = pdf?.LocalPath;
 
                 if (string.IsNullOrEmpty(localPath) || !File.Exists(localPath))
@@ -239,7 +285,12 @@ namespace CST.Avalonia.ViewModels
                 PrintPageMissingFromScan = _rawPdfPage == null && mapping != null
                     && Array.IndexOf(mapping.MissingPages, _printPage) >= 0;
                 if (_rawPdfPage != null)
-                    PageCount = await Task.Run(() => CountPages(localPath));
+                {
+                    var count = await Task.Run(() => CountPages(localPath));
+                    if (Overtaken())
+                        return;
+                    PageCount = count;
+                }
                 TargetPage = pdfPage;
                 if (source != null)
                 {
@@ -251,7 +302,12 @@ namespace CST.Avalonia.ViewModels
 
                 // CEF/PDFium honors a #page=N fragment. Build the file:// URL via Uri.AbsoluteUri so the
                 // path is escaped correctly (spaces, '#', Windows drive letters) — string concat was not. (NET-5)
-                PdfUrl = BuildPdfUrl(localPath, pdfPage);
+                // Every load after the first gets its own address. The same address again, or one that differs
+                // only in its #page fragment, may not make the browser load anything, which would leave a retarget
+                // to the same PDF on the old page. (#1190)
+                PdfUrl = BuildPdfUrl(localPath, pdfPage, generation - 1);
+                _shownSharePointPath = sharePointPath;
+                _shownPdfPage = pdfPage;
 
                 Title = $"{Path.GetFileNameWithoutExtension(localPath)} - Page {pdfPage}";
                 StatusText = $"{SourceTypeName} - Page {pdfPage}";
@@ -261,18 +317,24 @@ namespace CST.Avalonia.ViewModels
 
                 // Notify the View to load the PDF
                 LoadPdfRequested?.Invoke(PdfUrl);
-                _loaded.TrySetResult(pdfPage);
+                loaded.TrySetResult(pdfPage);
             }
             catch (Exception ex)
             {
-                StatusText = $"Error: {ex.Message}";
-                IsLoading = false;
+                if (!Overtaken())
+                {
+                    StatusText = $"Error: {ex.Message}";
+                    IsLoading = false;
+                }
                 _logger.Error(ex, "Failed to load PDF");
             }
             finally
             {
-                // Every early return above is a failed load. A no-op once the success path has set it.
-                _loaded.TrySetResult(null);
+                // Every early return above is a failed or overtaken load. A no-op once the success path set it. An
+                // overtaken load leaves it alone: a Refresh shares the task with the load that overtook it, and a
+                // retarget has already completed the task it replaced.
+                if (!Overtaken())
+                    loaded.TrySetResult(null);
             }
         }
 
@@ -293,8 +355,10 @@ namespace CST.Avalonia.ViewModels
         // navpanes short-circuits that and answers the same way every time. The toolbar survives, since
         // shouldShowToolbar is `navpanes === '1' || toolbar !== '0'` and we pass no toolbar parameter — and
         // the reader can still open the sidebar by hand; this only decides where it starts.
-        internal static string BuildPdfUrl(string localPath, int page)
-            => new Uri(localPath).AbsoluteUri + $"#page={page}&navpanes=0";
+        //
+        // A nonzero reload adds a ?v= query, which a file URL ignores, so the address is new. (#1190)
+        internal static string BuildPdfUrl(string localPath, int page, int reload = 0)
+            => new Uri(localPath).AbsoluteUri + (reload > 0 ? $"?v={reload}" : "") + $"#page={page}&navpanes=0";
 
         private static string GetSourceTypeName(Sources.SourceType sourceType)
         {

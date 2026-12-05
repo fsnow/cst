@@ -18,7 +18,7 @@ public partial class PdfDisplayView : UserControl
     private readonly ILogger _logger;
     private PdfDisplayViewModel? _viewModel;
     private WebView? _webView;
-    private bool _hasPdfLoaded = false;
+    private string? _loadedUrl;   // the URL this view's browser was last pointed at
 
     public PdfDisplayView()
     {
@@ -182,7 +182,7 @@ public partial class PdfDisplayView : UserControl
                 _webView.Dispose();
                 _webView = null;
                 _browserBirthWindow = null;  // no live browser, so no window to be born in (#419)
-                _hasPdfLoaded = false;  // Reset so PDF reloads after recreate
+                _loadedUrl = null;  // Reset so PDF reloads after recreate
                 _logger.Information("PDF WebView disposed successfully");
             }
             catch (Exception ex)
@@ -217,13 +217,11 @@ public partial class PdfDisplayView : UserControl
         // Subscribe to LoadPdfRequested event from ViewModel
         _viewModel.LoadPdfRequested += OnLoadPdfRequested;
 
-        // If PDF URL is already available (e.g., restored from state), load it
-        // But only load once - don't reload on tab switches (preserves user's current page)
-        if (!string.IsNullOrEmpty(_viewModel.PdfUrl) && !_hasPdfLoaded)
-        {
+        // Load the tab's URL if this view has not loaded it yet: the first time, or after the tab was retargeted
+        // while it was not shown, when no view was listening for LoadPdfRequested (#1190). A tab switch back to
+        // the same URL does not reload, which keeps the reader's place in the PDF.
+        if (!string.IsNullOrEmpty(_viewModel.PdfUrl) && _viewModel.PdfUrl != _loadedUrl)
             LoadPdf(_viewModel.PdfUrl);
-            _hasPdfLoaded = true;
-        }
     }
 
     protected override void OnUnloaded(RoutedEventArgs e)
@@ -240,11 +238,7 @@ public partial class PdfDisplayView : UserControl
         _logger.Information("PdfDisplayView unloaded (WebView kept alive)");
     }
 
-    private void OnLoadPdfRequested(string url)
-    {
-        LoadPdf(url);
-        _hasPdfLoaded = true;
-    }
+    private void OnLoadPdfRequested(string url) => LoadPdf(url);
 
     private void LoadPdf(string url)
     {
@@ -258,6 +252,7 @@ public partial class PdfDisplayView : UserControl
         {
             _logger.Information("Loading PDF: {Url}", url);
             _webView.Address = url;
+            _loadedUrl = url;
         }
         catch (Exception ex)
         {

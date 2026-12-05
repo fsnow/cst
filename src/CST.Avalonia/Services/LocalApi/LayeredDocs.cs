@@ -23,7 +23,7 @@ namespace CST.Avalonia.Services.LocalApi
             ("scripts", "scripts", "/v1/scripts, /v1/convert"),
             // Documented unconditionally even when the user has not granted remote control: an agent that
             // knows navigate exists can tell them how to enable it, which a hidden endpoint cannot. (#187)
-            ("navigate", "showing the user a passage or its source PDF", "/v1/navigate, /v1/source"),
+            ("navigate", "showing the user a passage or its source PDF", "/v1/navigate, /v1/source, /v1/windows"),
         };
 
         public static bool IsTopic(string topic) => Topics.Any(t => t.Topic == topic);

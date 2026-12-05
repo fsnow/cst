@@ -48,13 +48,24 @@ public sealed record PresentationRequest
     public int? DocId { get; init; }
     public bool ShowFootnotes { get; init; } = true;
     public bool ShowSearchTerms { get; init; } = true;
+    /// <summary>
+    /// A book tab to show this in instead of a new one (#1190): moved in place for another place in the same book,
+    /// replaced at the same position for another book or for highlights. A tab that is no longer open means a
+    /// new tab, with a note.
+    /// </summary>
+    public string? WindowId { get; init; }
 }
 
 /// <summary>Outcome of a presentation, so a non-UI caller (the agent tool) can report a clean failure.</summary>
-public sealed record PresentationResult(bool Presented, string? Error = null)
+/// <param name="BadRequest">The request itself was wrong (a windowId naming the wrong kind of tab), so retrying
+/// it unchanged cannot help: an HTTP 400, not the 409 of a state that may pass.</param>
+public sealed record PresentationResult(bool Presented, string? Error = null, string? WindowId = null, string? Note = null,
+    bool BadRequest = false)
 {
     public static PresentationResult Ok() => new(true);
+    public static PresentationResult Ok(string? windowId, string? note = null) => new(true, null, windowId, note);
     public static PresentationResult Fail(string error) => new(false, error);
+    public static PresentationResult Invalid(string error) => new(false, error, BadRequest: true);
 }
 
 /// <summary>
@@ -84,6 +95,19 @@ public static class PresentationPlanner
             return "A Hit target requires searchTerms and positions — there are no highlights to land on.";
         return null;
     }
+
+    /// <summary>
+    /// Whether a request can be shown by moving an existing book tab in place (#1190): the same book, the same
+    /// script, and nothing that only a fresh tab sets up (highlights, a hit, a saved reading position). Otherwise
+    /// the tab is replaced. A script change reloads the book and restores its old position over the move.
+    /// </summary>
+    public static bool CanMoveInPlace(string tabBookFileName, Script tabScript, PresentationRequest request,
+        PresentationPlan plan) =>
+        tabBookFileName == request.Book.FileName
+        && (request.Script is null || request.Script == tabScript)
+        && request.SearchTerms is not { Count: > 0 }
+        && plan.HitIndex is null
+        && plan.PositionToken is null;
 
     private static bool HasHighlights(PresentationRequest r) =>
         r.SearchTerms is { Count: > 0 } && r.Positions is { Count: > 0 };

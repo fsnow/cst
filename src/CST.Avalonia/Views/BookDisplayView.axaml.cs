@@ -625,6 +625,7 @@ public partial class BookDisplayView : UserControl
             _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             _viewModel.NavigateToHighlightRequested -= NavigateToHighlight;
             _viewModel.NavigateToChapterRequested -= NavigateToAnchor;
+            _viewModel.AnchorNavigationQueued -= OnAnchorNavigationQueued;
             _viewModel.BookDisplayControl = null;
         }
 
@@ -639,6 +640,7 @@ public partial class BookDisplayView : UserControl
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
             _viewModel.NavigateToHighlightRequested += NavigateToHighlight;
             _viewModel.NavigateToChapterRequested += NavigateToAnchor;
+            _viewModel.AnchorNavigationQueued += OnAnchorNavigationQueued;
 
             // If the ViewModel already has HTML content, load it immediately
             // This handles the case where the view is recreated but the ViewModel persists
@@ -2609,6 +2611,17 @@ public partial class BookDisplayView : UserControl
         _logger.Debug("Zoom reflow settled - running deferred scroll restoration (nav {Generation})", generation);
         ExecutePendingScrollRestoration();
     }
+
+    // A queued anchor from outside (#1190): act now if this view is showing with a ready browser. Otherwise the
+    // queue waits for the next attach or load, which take it through ExecutePendingScrollRestoration. Only while
+    // it is still queued: with nothing queued, that method restores the last reading position, which would undo
+    // a move an attach has just made.
+    private void OnAnchorNavigationQueued() => Dispatcher.UIThread.Post(() =>
+    {
+        if (!_isShutDown && _webView != null && _isBrowserInitialized && this.IsAttachedToVisualTree()
+            && _viewModel?.HasPendingAnchorNavigation == true)
+            ExecutePendingScrollRestoration();
+    });
 
     private void ExecutePendingScrollRestoration()
     {

@@ -105,11 +105,15 @@ namespace CST.Avalonia.Services.LocalApi
                 note = resolved.Note;
             }
 
-            var result = await _presenter.OpenAsync(book.FileName, sourceType, printPage, req.PdfPage, null, ct);
+            var result = await _presenter.OpenAsync(book.FileName, sourceType, printPage, req.PdfPage, null, WindowIdOf(req), ct);
             if (!result.Presented)
-                return (SourceOutcome.NotPresented, Refused(result.Error ?? "The PDF was not opened."));
+                return (result.BadRequest ? SourceOutcome.InvalidRequest : SourceOutcome.NotPresented,
+                    Refused(result.Error ?? "The PDF was not opened."));
 
-            if (!result.LoadFinished)
+            note = Combine(note, result.Note);
+            if (result.Overtaken)
+                note = Combine(note, OvertakenNote);
+            else if (!result.LoadFinished)
                 note = Combine(note, "The PDF is still downloading; the pane opens at the page when it arrives, " +
                                      "so 'pdfPage' is not known yet.");
             else if (result.PdfPage is null)
@@ -125,7 +129,23 @@ namespace CST.Avalonia.Services.LocalApi
                 book.FileName, sourceType, bookPage ?? "-", result.PdfPage);
             return (SourceOutcome.Presented,
                 new SourceResponse(true, null, bookId, Label(sourceType), source.Path, booksInPdf,
-                    result.PdfPage, bookPage, note));
+                    result.PdfPage, bookPage, note, result.WindowId));
+        }
+
+        /// <summary>
+        /// The open book and PDF tabs, with the ids <c>navigate</c> and <c>open_source</c> take as windowId, so a
+        /// caller can drive tabs the user opened, such as a side-by-side layout (#1190). [fsnow, 2026-12-05] "This
+        /// would also allow me to set up a side by side layout and you could independently navigate within the two
+        /// windows." Gated like the tools that move tabs, since it reports what the user has open.
+        /// </summary>
+        public async Task<(SourceOutcome Outcome, WindowsResponse Response)> ListWindowsAsync(CancellationToken ct = default)
+        {
+            if (!_isRemoteControlAllowed())
+                return (SourceOutcome.ConsentDenied, new WindowsResponse(null, NavigateService.ConsentDeniedMessage));
+            var windows = await _presenter.ListWindowsAsync(ct);
+            return windows is null
+                ? (SourceOutcome.NotPresented, new WindowsResponse(null, "CST Reader has no reader window to list."))
+                : (SourceOutcome.Presented, new WindowsResponse(windows));
         }
 
         /// <summary>
@@ -152,13 +172,15 @@ namespace CST.Avalonia.Services.LocalApi
             // The caller's page as given: the pane opens a path at page 1 when there is none, and counts the PDF's
             // pages only when a page was asked for.
             var result = await _presenter.OpenAsync(string.Empty, Sources.SourceType.BurmeseAnya, 1,
-                req.PdfPage, path, ct);
+                req.PdfPage, path, WindowIdOf(req), ct);
             if (!result.Presented)
-                return (SourceOutcome.NotPresented,
+                return (result.BadRequest ? SourceOutcome.InvalidRequest : SourceOutcome.NotPresented,
                     new SourceResponse(false, result.Error ?? "The PDF was not opened.", string.Empty, null, path, booksInPdf));
 
-            string? note = booksInPdf.Count == 0 ? "No book is mapped to this PDF in Sources.cs." : null;
-            if (!result.LoadFinished)
+            string? note = Combine(result.Note, booksInPdf.Count == 0 ? "No book is mapped to this PDF in Sources.cs." : null);
+            if (result.Overtaken)
+                note = Combine(note, OvertakenNote);
+            else if (!result.LoadFinished)
                 note = Combine(note, "The PDF is still loading: being downloaded, or being looked up on SharePoint, " +
                                      "and a path no PDF has ends as a failed download. 'pdfPage' is not known yet.");
             else if (result.PdfPage is null)
@@ -169,7 +191,8 @@ namespace CST.Avalonia.Services.LocalApi
 
             _logger.Information("open_source: PDF {Path} page {PdfPage}", path, result.PdfPage);
             return (SourceOutcome.Presented,
-                new SourceResponse(true, null, string.Empty, null, path, booksInPdf, result.PdfPage, null, note));
+                new SourceResponse(true, null, string.Empty, null, path, booksInPdf, result.PdfPage, null, note,
+                    result.WindowId));
         }
 
         /// <summary>
@@ -198,6 +221,12 @@ namespace CST.Avalonia.Services.LocalApi
                     return null;
             return path;
         }
+
+        private const string OvertakenNote =
+            "A later request to the same window replaced this one before its PDF loaded. (#1190)";
+
+        private static string? WindowIdOf(SourceRequest req) =>
+            string.IsNullOrWhiteSpace(req.WindowId) ? null : req.WindowId.Trim();
 
         /// <summary>The source names the API takes: the toolbar labels, in lower case.</summary>
         internal static Sources.SourceType? ParseSource(string text) => text.Trim().ToLowerInvariant() switch

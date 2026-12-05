@@ -164,7 +164,8 @@ namespace CST.Avalonia.Services.LocalApi
                 SearchTerms = terms,
                 Positions = positions,
                 // Only override the reader's current script when the caller actually asked for one.
-                Script = req.OutputScript
+                Script = req.OutputScript,
+                WindowId = string.IsNullOrWhiteSpace(req.WindowId) ? null : req.WindowId.Trim()
             };
 
             // Ask the SAME validator the presentation service uses, before calling it, purely so an argument
@@ -175,10 +176,12 @@ namespace CST.Avalonia.Services.LocalApi
 
             var result = await _presentation.PresentAsync(request, ct);
             if (!result.Presented)
-                return (NavigateOutcome.NotPresented, Failed(result.Error ?? "The reader was not presented.", note));
+                return (result.BadRequest ? NavigateOutcome.InvalidRequest : NavigateOutcome.NotPresented,
+                    Failed(result.Error ?? "The reader was not presented.", note));
 
             return (NavigateOutcome.Presented,
-                new NavigateResponse(true, null, book.FileName, positions.Count, note));
+                new NavigateResponse(true, null, book.FileName, positions.Count, Combine(note, result.Note),
+                    result.WindowId));
         }
 
 
