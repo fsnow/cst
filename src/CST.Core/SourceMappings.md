@@ -438,7 +438,7 @@ Path: `01 - Burmese-CST/Anya/6. Byākaraṇa gantha-saṅgaho/`
 | e0809n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 9 | Shared PDF with e0808n, e0811n |
 | e0810n.nrf.xml | 11. Abhidhānappadīpikāṭīkā.pdf | 21 |  |
 | e0811n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 59 | Shared PDF with e0808n, e0809n; XML markers are print − 52 (title page PDF 213); no PDF button appears (#842) |
-| e0813n.nrf.xml | 14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf | 1 | Placeholder: Part 1 text opens the Part 2 PDF (#841) |
+| e0813n.nrf.xml | — | — | No source. 14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf is Part 2 (from §270, the Ākhyātakaṇḍa); e0813n is Part 1 (§1–269), and SharePoint has no Part 1 PDF (#841) |
 
 ### 7. Nīti-gantha-saṅgaho
 
@@ -469,7 +469,7 @@ Path: `01 - Burmese-CST/Anya/9. Sihaḷa-gantha-saṅgaho/`
 
 | XML File | PDF File | startPage | Description |
 |----------|----------|-----------|-------------|
-| e1201n.nrf.xml | 1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf | 48 | O pages (#1100) |
+| e1201n.nrf.xml | — | — | No source. 1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf is the pañcikā commentary, which is not in the corpus; e1201n is the sutta with vutti |
 | e1203n.nrf.xml | 3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf | 15 | Shared PDF with e1205n; O pages (#1100) |
 | e1205n.nrf.xml | 3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf | 145 | Shared PDF with e1203n; O pages (#1100) |
 | e1209n.nrf.xml | 9. Telakaṭāhagāthā Pali Burmese English.pdf | 20 | O pages (#1100) |

@@ -116,7 +116,7 @@ CST Reader finds the place again in the text it has:
   - Four books are scanned two printed pages to a PDF page (vin08t, vin12t, abh06t, abh07t). Each starts at the PDF page holding print 1, so print 1 opens right, but every later page opens twice as far past the start page as it should, until the scans are split (#1167). An image survey (2026-11) found seven 1957 ṭīkā PDFs scanned two pages across, about 8000–8600 px wide, among them both parts of the Vinayavinicchaya-ṭīkā.
   - A book with no page markers opens its PDF at the start page (#1179).
   - [observed] Further failures, from a check of every book's last page against its PDF (2026-11-30), which found the mapped page right for 213 of 253 book and edition pairs:
-    - **Markers from another printing.** e0808n and e0811n are 52 below the print (#1162). In e0809n and e0813n the markers don't follow this scan at all. The Sīhaḷa books are mapped by their O pages, which aren't this scan's pages (#1100).
+    - **Markers from another printing.** e0808n and e0811n are 52 below the print (#1162). In e0809n the markers don't follow this scan at all. e0813n was linked to its book's second volume, and the link has been removed (#841). The Sīhaḷa books are mapped by their O pages, which aren't this scan's pages (#1100).
     - **Pages the scan lacks.** A repaired PDF has a placeholder page, "missing from this scan", for each printed page the scan lacks.
   - **Within a page.** A marker gives the page, not the line, so a word just after a page break can sit at the top of the next page.
 - [suggestion] Under #1106 the page comes from the hosted manifest, so a mapping fix reaches reviewers without a release.
