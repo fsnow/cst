@@ -8,6 +8,7 @@ using CST.Avalonia.Models;
 using CST.Avalonia.Services;
 using CST.Avalonia.Services.Ai;
 using CST.Avalonia.Services.Tools;
+using CST.Conversion;
 using CST.Navigation;
 using CST.Search;
 using CST.Tools;
@@ -33,22 +34,20 @@ public class ReaderStatePositionTests
     [Fact]
     public void A_paragraph_number_is_the_position_whatever_else_is_known()
     {
-        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
-            "12", hasParagraphNumbers: true, MyanmarOnly, Pages((PageEdition.Myanmar, "40")));
+        var (paragraph, page, _, problem) = ReaderStateService.ResolvePosition(
+            "12", MyanmarOnly, Pages((PageEdition.Myanmar, "40")));
 
         Assert.Equal(12, paragraph);
         Assert.Null(page);
         Assert.Null(problem);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(null)]
-    public void Before_the_anchor_cache_is_built_any_book_is_still_settling(bool? hasParagraphNumbers)
+    [Fact]
+    public void Before_the_anchor_cache_is_built_any_book_is_still_settling()
     {
         // The transient case keeps its refusal: both readouts are still "*".
-        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers, MyanmarOnly, Pages());
+        var (paragraph, page, _, problem) = ReaderStateService.ResolvePosition(
+            "*", MyanmarOnly, Pages());
 
         Assert.Null(paragraph);
         Assert.Null(page);
@@ -63,8 +62,8 @@ public class ReaderStatePositionTests
     {
         // The rule, on a hypothetical book that has both paragraph numbers and page breaks. A positive
         // paragraph number would win; anything else is placed by the page.
-        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
-            readout, hasParagraphNumbers: true, MyanmarOnly, Pages((PageEdition.Myanmar, "1")));
+        var (paragraph, page, _, problem) = ReaderStateService.ResolvePosition(
+            readout, MyanmarOnly, Pages((PageEdition.Myanmar, "1")));
 
         Assert.Null(problem);
         Assert.Null(paragraph);
@@ -77,8 +76,8 @@ public class ReaderStatePositionTests
     public void A_paragraph_book_with_no_page_breaks_waits_for_its_paragraph_as_before(string readout)
     {
         // Unchanged by #1193. Whether e0814n's "585a" should be placed some other way is the maintainer's call.
-        var (_, page, problem) = ReaderStateService.ResolvePosition(
-            readout, hasParagraphNumbers: true, Array.Empty<PageEdition>(), Pages());
+        var (_, page, _, problem) = ReaderStateService.ResolvePosition(
+            readout, Array.Empty<PageEdition>(), Pages());
 
         Assert.Null(page);
         Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
@@ -87,8 +86,8 @@ public class ReaderStatePositionTests
     [Fact]
     public void A_book_without_paragraph_numbers_is_placed_by_its_page()
     {
-        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers: false, MyanmarOnly, Pages((PageEdition.Myanmar, "23")));
+        var (paragraph, page, _, problem) = ReaderStateService.ResolvePosition(
+            "*", MyanmarOnly, Pages((PageEdition.Myanmar, "23")));
 
         Assert.Null(problem);
         Assert.Null(paragraph);
@@ -98,8 +97,8 @@ public class ReaderStatePositionTests
     [Fact]
     public void A_volume_page_is_carried_as_volume_and_page()
     {
-        var (_, page, _) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers: false, MyanmarOnly, Pages((PageEdition.Myanmar, "2.105")));
+        var (_, page, _, _) = ReaderStateService.ResolvePosition(
+            "*", MyanmarOnly, Pages((PageEdition.Myanmar, "2.105")));
 
         Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 105, 2), page);
     }
@@ -114,8 +113,8 @@ public class ReaderStatePositionTests
         Assert.Null(ReaderStateService.PageEditionFor(null));
 
         // The three Sinhala-print books carry only ed="O".
-        var (_, page, _) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers: false, new[] { PageEdition.Other }, Pages((PageEdition.Other, "7")));
+        var (_, page, _, _) = ReaderStateService.ResolvePosition(
+            "*", new[] { PageEdition.Other }, Pages((PageEdition.Other, "7")));
         Assert.Equal(new NavigationReference.Page(PageEdition.Other, 7, 0), page);
     }
 
@@ -123,21 +122,67 @@ public class ReaderStatePositionTests
     public void A_book_without_paragraph_numbers_whose_page_is_not_resolved_yet_is_still_settling()
     {
         // Before the anchor cache is built the page reads "*" too. That one IS transient.
-        var (_, page, problem) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers: false, MyanmarOnly, Pages());
+        var (_, page, _, problem) = ReaderStateService.ResolvePosition(
+            "*", MyanmarOnly, Pages());
 
         Assert.Null(page);
         Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
     }
 
-    [Fact]
-    public void A_book_with_neither_paragraph_nor_page_numbers_is_refused_as_such_not_as_settling()
+    // ---- Books with neither paragraph numbers nor page breaks: placed by verse (#1193) ----------------
+
+    [Theory]
+    [InlineData("312", 0, 312)]
+    [InlineData("2.14", 2, 14)]
+    public void A_book_with_neither_paragraph_nor_page_numbers_is_placed_by_its_verse(
+        string readout, int chapter, int number)
     {
-        var (_, page, problem) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers: false, Array.Empty<PageEdition>(), Pages());
+        var (paragraph, page, verse, problem) = ReaderStateService.ResolvePosition(
+            "*", Array.Empty<PageEdition>(), Pages(), readout);
+
+        Assert.Null(problem);
+        Assert.Null(paragraph);
+        Assert.Null(page);
+        Assert.Equal(new NavigationReference.Verse(number, chapter), verse);
+    }
+
+    [Fact]
+    public void A_verse_book_whose_verse_is_not_resolved_yet_is_still_settling()
+    {
+        // Before the anchor cache is built the verse readout is "*": transient, as for a page.
+        var (_, page, verse, problem) = ReaderStateService.ResolvePosition(
+            "*", Array.Empty<PageEdition>(), Pages(), "*");
 
         Assert.Null(page);
-        Assert.Equal(ReaderStateProblem.NoPositionMarkers, problem);
+        Assert.Null(verse);
+        Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
+    }
+
+    [Fact]
+    public void A_verse_readout_never_overrides_a_paragraph_or_a_page()
+    {
+        // Only a book the app numbers reports one, and such a book has neither; if both came, the printed
+        // markers win.
+        var (paragraph, _, verse, _) = ReaderStateService.ResolvePosition(
+            "12", MyanmarOnly, Pages((PageEdition.Myanmar, "4")), "3");
+        Assert.Equal(12, paragraph);
+        Assert.Null(verse);
+
+        var (_, page, verse2, _) = ReaderStateService.ResolvePosition(
+            "*", MyanmarOnly, Pages((PageEdition.Myanmar, "4")), "3");
+        Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 4, 0), page);
+        Assert.Null(verse2);
+    }
+
+    [Fact]
+    public void Position_and_passage_reference_are_the_verse_for_a_book_numbered_by_the_app()
+    {
+        var verse = new NavigationReference.Verse(14, 2);
+        var state = new ReaderState("e0701n.nrf.xml", null, "dhamma", Verse: verse);
+
+        Assert.Equal(verse, state.Position);
+        Assert.Equal(verse, state.PassageReference);
+        Assert.Equal("verse 2.14", state.DescribePosition());
     }
 
     [Theory]
@@ -251,5 +296,76 @@ public class ReaderStatePositionTests
 
         Assert.Empty(failures);
         Assert.True(checkedBooks > 0);
+    }
+
+    private static string InstalledCorpus() =>
+        Environment.GetEnvironmentVariable("CST_XML_DIR")
+        ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "", "Library/Application Support/CSTReader/xml");
+
+    [Fact]
+    public void Every_installed_book_has_something_to_place_a_position_by()
+    {
+        // Why ReaderStateProblem has no refusal for a book with nothing to place it by any more (#1193): every
+        // book has paragraph numbers, page breaks, or verses the app numbers. A book that had none would read
+        // "*" for good and be refused as still settling, the bug #1193 began as.
+        var dir = InstalledCorpus();
+        if (!Directory.Exists(dir)) return;
+
+        var none = new List<string>();
+        var numbered = new List<string>();
+        foreach (var file in Directory.GetFiles(dir, "*.xml").OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var name = Path.GetFileName(file);
+            if (!PassageTool.IsCatalogBook(name)) continue;
+            var markers = BookMarkers.Build(File.ReadAllText(file, Encoding.Unicode));
+            if (markers.Verses is not null) numbered.Add(name);
+            else if (!markers.HasParagraphs && markers.Editions().Count == 0) none.Add(name);
+        }
+
+        Assert.Empty(none);
+        // [observed, 2026-12-06] Exactly these two have neither paragraph numbers nor page breaks.
+        Assert.Equal(new[] { "e0608n.nrf.xml", "e0701n.nrf.xml" }, numbered);
+    }
+
+    [Theory]
+    [InlineData("e0608n.nrf.xml")]
+    [InlineData("e0701n.nrf.xml")]
+    public async Task A_book_numbered_by_the_app_is_placed_and_cited_by_verse_at_its_start_middle_and_end(string book)
+    {
+        // The reader's path end to end, short of the WebView: the label the page script reads off a verse's
+        // anchor, resolved to a position, read by the passage tool, cited. (#1193)
+        var dir = InstalledCorpus();
+        var path = Path.Combine(dir, book);
+        if (!File.Exists(path)) return;
+
+        var xml = File.ReadAllText(path, Encoding.Unicode);
+        var verses = BookMarkers.Build(xml).Verses;
+        Assert.NotNull(verses);
+        var units = verses!.Units;
+        var tool = new PassageTool(Settings(dir));
+
+        foreach (var unit in new[] { units[0], units[units.Count / 2], units[^1] })
+        {
+            var (_, _, verse, problem) = ReaderStateService.ResolvePosition(
+                "*", Array.Empty<PageEdition>(), Pages(), verses.Label(unit));
+            Assert.Null(problem);
+            var state = new ReaderState(book, null, null, Verse: verse);
+
+            var r = await tool.FetchPassageAsync(new PassageRequest(
+                book, state.PassageReference, MaxChars: 2400, OutputScript: Script.Devanagari));
+
+            // Opens at the verse on screen: its first words are the window's first words.
+            var firstLine = System.Text.RegularExpressions.Regex.Replace(
+                xml.Substring(unit.Start, unit.End - unit.Start), "<[^>]*>", "").Trim();
+            Assert.StartsWith(firstLine.Substring(0, Math.Min(12, firstLine.Length)), r.Text);
+
+            // Cited from that verse. A range only where the numbers run straight through, so a window that
+            // crosses into the next chapter (e0701n's middle passage, at the end of chapter 4) names both ends.
+            Assert.StartsWith(verses.Name(unit), r.NormalizedReference.Replace($"{verses.UnitName}s ", $"{verses.UnitName} "));
+            if (r.NormalizedReference.Contains("not a continuous range"))
+                Assert.Contains($"through chapter {unit.Chapter + 1}, ", r.NormalizedReference);
+            Assert.Equal(!verses.Printed, r.NormalizedReference.EndsWith("(numbered by the app)"));
+            if (unit != units[^1]) Assert.True(r.Text.Length > 1000, $"{book} {verses.Label(unit)}: {r.Text.Length} chars");
+        }
     }
 }

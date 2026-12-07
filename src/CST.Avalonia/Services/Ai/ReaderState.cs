@@ -8,6 +8,7 @@ using CST.Avalonia.Services;
 using CST.Avalonia.ViewModels;
 using CST.Conversion;
 using CST.Navigation;
+using CST.Search;
 using Microsoft.Extensions.Logging;
 
 namespace CST.Avalonia.Services.Ai;
@@ -30,23 +31,16 @@ public enum ReaderStateProblem
 
     /// <summary>
     /// A book is open but its position is not known YET: the book's XML has not been read, or the view's anchor
-    /// cache has not been built, so the page readout (or, in a book with no page breaks, the paragraph readout)
-    /// still reads <c>"*"</c>. Transient: it clears once the cache is built.
+    /// cache has not been built, so the page readout (or, in a book with no page breaks, the paragraph or verse
+    /// readout) still reads <c>"*"</c>. Transient: it clears once the cache is built.
     ///
     /// <para><b>Only for a position that is still to come.</b> A book with no paragraph numbers used to land here
     /// on every request, and since its paragraph readout never changes, the refusal never cleared (#1193). Any
     /// readout that is not a positive paragraph number now reports the page instead
-    /// (<see cref="ReaderState.Page"/>), and a book with neither paragraph nor page numbers is
-    /// <see cref="NoPositionMarkers"/>.</para>
+    /// (<see cref="ReaderState.Page"/>), and a book with neither paragraph numbers nor page breaks reports the
+    /// verse the app numbers it by (<see cref="ReaderState.Verse"/>).</para>
     /// </summary>
     PositionUnknown,
-
-    /// <summary>
-    /// The book carries neither paragraph numbers nor page breaks, so there is no position in it that the reader
-    /// could report or a passage could be cited by. Not transient. [observed, 2026-12-06] Two corpus books are
-    /// like this: e0608n and e0701n. (#1193)
-    /// </summary>
-    NoPositionMarkers,
 
     /// <summary>
     /// The book is a Multi volume, where a paragraph number needs a sub-book code to be unambiguous, and the
@@ -61,8 +55,8 @@ public enum ReaderStateProblem
 /// <summary>What the user is looking at: the book, where in it, and what (if anything) they have selected.</summary>
 /// <param name="BookId">The open book's file name — what the bundler and the passage tool key on.</param>
 /// <param name="Paragraph">The paragraph the viewport is on. Null where the reader reports no positive
-/// paragraph number, and <paramref name="Page"/> is the position instead. Exactly one of the two is set; read
-/// <see cref="Position"/> rather than either. (#1193)</param>
+/// paragraph number, and <paramref name="Page"/> or <paramref name="Verse"/> is the position instead. Exactly
+/// one of the three is set; read <see cref="Position"/> rather than any of them. (#1193)</param>
 /// <param name="SelectionText">The user's selection, already through <c>SelectionPipeline.Normalize</c> —
 /// Latin, composed, whitespace-collapsed. Null means <i>nothing was selected</i>.</param>
 /// <param name="SelectionUnavailable">The selection could not be read at all — the WebView was not ready, the
@@ -111,6 +105,15 @@ public enum ReaderStateProblem
 /// breaks (ten Myanmar, three ed="O"). The page is cited as printed, rather than numbering the paragraphs by
 /// position, because a synthesized number would be cited and appear nowhere in the text.</para>
 /// </param>
+/// <param name="Verse">
+/// In a book with neither paragraph numbers nor page breaks, the verse the viewport is on, as the app numbers
+/// it (<c>CST.Search.GeneratedVerses</c>). Null whenever <paramref name="Paragraph"/> or
+/// <paramref name="Page"/> is set. (#1193)
+///
+/// <para>[fsnow, 2026-12-06]: <i>"verse numbers generated in the app"</i>. [observed] Two corpus books have
+/// neither marker, e0608n and e0701n. e0608n's numbers are the ones it prints; e0701n's are counted, and its
+/// citations say so.</para>
+/// </param>
 public sealed record ReaderState(
     string BookId,
     int? Paragraph,
@@ -118,14 +121,16 @@ public sealed record ReaderState(
     bool SelectionUnavailable = false,
     int? SelectionParagraph = null,
     Models.ReadingPositionToken? ReadingPosition = null,
-    NavigationReference.Page? Page = null)
+    NavigationReference.Page? Page = null,
+    NavigationReference.Verse? Verse = null)
 {
     /// <summary>Where the viewport is, as a reference the passage tool resolves: the paragraph, or the page where
-    /// there is no positive paragraph number. (#1193)</summary>
+    /// there is no positive paragraph number, or the verse in a book with neither. (#1193)</summary>
     public NavigationReference Position =>
         Paragraph is int paragraph
             ? new NavigationReference.Paragraph(paragraph)
-            : Page ?? throw new InvalidOperationException("A reader state carries a paragraph or a page.");
+            : (NavigationReference?)Page ?? Verse
+              ?? throw new InvalidOperationException("A reader state carries a paragraph, a page or a verse.");
 
     /// <summary>
     /// The reference a passage should be built from: the SELECTION's paragraph when there is one, otherwise
@@ -140,10 +145,11 @@ public sealed record ReaderState(
     public NavigationReference PassageReference =>
         SelectionParagraph is int selected ? new NavigationReference.Paragraph(selected) : Position;
 
-    /// <summary>The position for a log line: "paragraph 12" or "Myanmar page 0.3".</summary>
+    /// <summary>The position for a log line: "paragraph 12", "Myanmar page 0.3" or "verse 2.14".</summary>
     internal string DescribePosition() =>
         Paragraph is int p ? $"paragraph {p}"
         : Page is { } pg ? $"{pg.Edition} page {pg.Volume}.{pg.Number}"
+        : Verse is { } v ? (v.ChapterNumber > 0 ? $"verse {v.ChapterNumber}.{v.Number}" : $"verse {v.Number}")
         : "(none)";
 }
 
@@ -351,14 +357,14 @@ public sealed class ReaderStateService : IReaderStateService
             return (ReaderStateResult.Fail(ReaderStateProblem.AmbiguousInMultiBook), null);
         }
 
-        var (paragraph, page, problem) = ResolvePosition(
-            document.CurrentParagraph, document.HasParagraphNumbers, document.Editions, document.PageFor);
+        var (paragraph, page, verse, problem) = ResolvePosition(
+            document.CurrentParagraph, document.Editions, document.PageFor, document.CurrentVerse);
         if (problem is { } refused)
         {
             _logger.LogDebug(
                 "Reader state: {Book} is open but its position cannot be given ({Problem}): paragraph '{Paragraph}', " +
-                "has paragraph numbers {HasParagraphs}, editions {Editions}",
-                document.Book.FileName, refused, document.CurrentParagraph,
+                "verse '{Verse}', has paragraph numbers {HasParagraphs}, editions {Editions}",
+                document.Book.FileName, refused, document.CurrentParagraph, document.CurrentVerse,
                 document.HasParagraphNumbers?.ToString() ?? "(not read yet)",
                 document.Editions is { } eds ? string.Join(",", eds) : "(not read yet)");
             return (ReaderStateResult.Fail(refused), null);
@@ -372,7 +378,8 @@ public sealed class ReaderStateService : IReaderStateService
                     // factory persists per book window. Taken on this thread rather than by a fresh WebView
                     // round trip: see the note on the parameter. (#849)
                     ReadingPosition: document.LastPositionToken,
-                    Page: page)),
+                    Page: page,
+                    Verse: verse)),
                 document);
     }
 
@@ -399,31 +406,40 @@ public sealed class ReaderStateService : IReaderStateService
     /// readout that is not a number yet, where its window still carries and is cited by its paragraph.</item>
     /// <item>A page readout still <c>"*"</c> is <see cref="ReaderStateProblem.PositionUnknown"/>, the transient
     /// case: the anchor cache is not built yet.</item>
-    /// <item>A book with no page editions: <see cref="ReaderStateProblem.NoPositionMarkers"/> if it has no
-    /// paragraph numbers either, since there is nothing to place it by and "try again" would be untrue;
-    /// otherwise <see cref="ReaderStateProblem.PositionUnknown"/>, as before (its paragraph has not arrived, or
-    /// the XML has not been read, <paramref name="hasParagraphNumbers"/> null).</item>
+    /// <item>A book with no page editions: the verse readout where there is one, which only a book with
+    /// neither paragraph numbers nor page breaks reports (<c>CST.Search.GeneratedVerses</c>). Otherwise
+    /// <see cref="ReaderStateProblem.PositionUnknown"/>: its paragraph or verse has not arrived yet, or the XML
+    /// has not been read.</item>
     /// </list>
+    ///
+    /// <para>No refusal remains for a book with nothing to place it by. #1195 had one for e0608n and e0701n,
+    /// the two books with neither paragraph numbers nor page breaks; they now report verses, and a test checks
+    /// that every installed book carries one of the three (<c>ReaderStatePositionTests</c>).</para>
     /// </summary>
     /// <param name="currentParagraph">The view model's paragraph readout; <c>"*"</c> means none.</param>
     /// <param name="pageFor">The view model's page readout for an edition, as the status bar shows it:
     /// <c>"23"</c> (volume 0) or <c>"1.23"</c> (volume 1, page 23); <c>"*"</c> means none yet.</param>
-    internal static (int? Paragraph, NavigationReference.Page? Page, ReaderStateProblem? Problem) ResolvePosition(
-        string? currentParagraph, bool? hasParagraphNumbers, IReadOnlyList<PageEdition>? editions,
-        Func<PageEdition, string?> pageFor)
+    /// <param name="currentVerse">The view model's verse readout, <c>"312"</c> or <c>"2.14"</c> (chapter 2,
+    /// verse 14). <c>"*"</c> in every book the app does not number, and in one it does until its cache is
+    /// built.</param>
+    internal static (int? Paragraph, NavigationReference.Page? Page, NavigationReference.Verse? Verse,
+        ReaderStateProblem? Problem) ResolvePosition(
+        string? currentParagraph, IReadOnlyList<PageEdition>? editions,
+        Func<PageEdition, string?> pageFor, string? currentVerse = null)
     {
         if (int.TryParse(currentParagraph, out var paragraph) && paragraph > 0)
-            return (paragraph, null, null);
+            return (paragraph, null, null, null);
 
         if (PageEditionFor(editions) is PageEdition edition)
         {
             return TryParsePage(pageFor(edition), out var volume, out var number)
-                ? (null, new NavigationReference.Page(edition, number, volume), null)
-                : (null, null, ReaderStateProblem.PositionUnknown);
+                ? (null, new NavigationReference.Page(edition, number, volume), null, null)
+                : (null, null, null, ReaderStateProblem.PositionUnknown);
         }
 
-        return (null, null,
-            hasParagraphNumbers == false ? ReaderStateProblem.NoPositionMarkers : ReaderStateProblem.PositionUnknown);
+        return GeneratedVerses.TryParseLabel(currentVerse, out var chapter, out var verse)
+            ? (null, null, new NavigationReference.Verse(verse, chapter), null)
+            : (null, null, null, ReaderStateProblem.PositionUnknown);
     }
 
     /// <summary>The status bar's page form — <c>"23"</c> or <c>"1.23"</c> — as a volume and a page.</summary>

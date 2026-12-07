@@ -39,6 +39,10 @@ namespace CST.Avalonia.ViewModels
 
         private const string ParagraphLabel = "Para";
 
+        // A book numbered by the app (#1193): its units are verses, or passages where some are prose.
+        private const string VerseLabel = "Verse";
+        private const string PassageLabel = "Passage";
+
         private const string Separator = "   ";
 
         /// <summary>
@@ -162,10 +166,16 @@ namespace CST.Avalonia.ViewModels
         /// <c>"*"</c> means no page of that edition is in effect at this scroll position — a real state
         /// (above the first page break, say), distinct from the book not having the edition at all.</param>
         /// <param name="paragraph">The paragraph number at the current position, as the reader reports it.</param>
+        /// <param name="verse">In a book with neither paragraph numbers nor page breaks, the verse the app
+        /// numbers the current position by, "312" or "2.14"; null in every other book, which shows no such
+        /// field. Shown after the paragraph field, which stays. (#1193)</param>
+        /// <param name="passages">The book's units include prose, so they are called passages, not verses.</param>
         public static string ComposeStatus(
             IReadOnlyList<PageEdition>? editions,
             Func<PageEdition, string> pageFor,
-            string paragraph)
+            string paragraph,
+            string? verse = null,
+            bool passages = false)
         {
             var sb = new StringBuilder();
             foreach (var (edition, label) in Order)
@@ -176,6 +186,8 @@ namespace CST.Avalonia.ViewModels
             }
             if (sb.Length > 0) sb.Append(Separator);
             sb.Append(ParagraphLabel).Append(": ").Append(paragraph);
+            if (verse is not null)
+                sb.Append(Separator).Append(passages ? PassageLabel : VerseLabel).Append(": ").Append(verse);
             return sb.ToString();
         }
     }

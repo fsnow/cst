@@ -25,6 +25,11 @@ namespace CST.Avalonia.Services.Tools
     /// the paragraph is long (<see cref="TeiPassageReader.PageWindowStart"/>), so it does not open mid-sentence,
     /// and then runs for the ordinary budget. Where the window has no paragraph number it is cited by the range
     /// of pages it covers. (#1193)</para>
+    ///
+    /// <para><b>A verse reference reads from that verse</b>, in a book with neither paragraph numbers nor page
+    /// breaks, numbered by the app (<see cref="GeneratedVerses"/>). It opens at the verse's first line and runs
+    /// for the ordinary budget, and any window of such a book that has no paragraph number is cited by the
+    /// verses it covers. (#1193)</para>
     /// </summary>
     public sealed class PassageTool : IPassageTool
     {
@@ -107,6 +112,11 @@ namespace CST.Avalonia.Services.Tools
 
             var budget = Math.Clamp(request.MaxChars, 1, MaxPassageChars);
 
+            // The verse a verse reference names, for the end of its stand-in span below. (#1193)
+            var verse = request.Cursor is null && request.Reference is NavigationReference.Verse v
+                ? markers.Verses?.Find(v.Number, v.ChapterNumber)
+                : null;
+
             // A page reference opens at the paragraph (or, where that is far back, the sentence) its page break
             // falls in: the breaks sit one word into a paragraph, so a window from the break itself would open
             // mid-sentence. Kept inside the section, like every other window. (#1193)
@@ -167,7 +177,10 @@ namespace CST.Avalonia.Services.Tools
                     : pageStart is int from
                         ? (from, Math.Min(TeiPassageReader.EnclosingParagraphEnd(xml, startPos),
                             markers.EnclosingDivRange(startPos).End))
-                        : (startPos, ParagraphEnd(xml, startPos, markers)));
+                        // A verse's span is all of its lines, not only the first. (#1193)
+                        : verse is not null
+                            ? (startPos, Math.Min(verse.End, markers.EnclosingDivRange(startPos).End))
+                            : (startPos, ParagraphEnd(xml, startPos, markers)));
 
             var w = fallbackSpan is { } span
                 ? TeiPassageReader.ReadWindowAroundSelection(
@@ -193,11 +206,17 @@ namespace CST.Avalonia.Services.Tools
                 // as the range of pages the window covers, in the edition asked for. Only for page references,
                 // and only where the window has no paragraph number, so every window that has one keeps the
                 // citation it always had. (#1193)
+                //
+                // In a book numbered by the app, by the verses the window covers, however it was asked for: by
+                // verse, by cursor, or from the start. Only such a book has Verses, so no other book's citation
+                // changes. (#1193)
                 NormalizedReference: page is not null && w.ParagraphNumber is null
                     ? DescribePages(page.Edition, w.Pages)
-                    : Describe(
-                        w.ParagraphNumber, w.ParagraphBookCode, w.EndParagraphNumber,
-                        w.EndParagraphBookCode, w.ParagraphsContiguous),
+                    : w.ParagraphNumber is null && markers.Verses?.Describe(w.ReadStart, w.ReadEnd) is { } verses
+                        ? verses
+                        : Describe(
+                            w.ParagraphNumber, w.ParagraphBookCode, w.EndParagraphNumber,
+                            w.EndParagraphBookCode, w.ParagraphsContiguous),
                 Text: w.Text,
                 Pages: w.Pages,
                 ParagraphNumber: w.ParagraphNumber,
@@ -218,6 +237,7 @@ namespace CST.Avalonia.Services.Tools
             NavigationReference.WholeBook => 0,
             NavigationReference.Paragraph p => markers.PositionOfParagraph(p.Number, p.BookCode),
             NavigationReference.Page p => markers.PositionOfPage(p.Edition, p.Number, p.Volume),
+            NavigationReference.Verse v => markers.Verses?.Find(v.Number, v.ChapterNumber)?.Start ?? -1,
             _ => -1   // Chapter / RawAnchor: not resolved
         };
 

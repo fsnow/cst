@@ -149,7 +149,6 @@ public class AiAssistantViewModelTests
     [InlineData(ReaderStateProblem.NoBookOpen)]
     [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
-    [InlineData(ReaderStateProblem.NoPositionMarkers)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
     public void Every_reader_refusal_has_its_own_sentence(ReaderStateProblem problem)
@@ -214,7 +213,6 @@ public class AiAssistantViewModelTests
     [Theory]
     [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
-    [InlineData(ReaderStateProblem.NoPositionMarkers)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
     public async Task Ask_still_refuses_when_a_book_is_open_but_its_passage_cannot_be_named(ReaderStateProblem problem)
@@ -1002,13 +1000,24 @@ public class AiAssistantViewModelTests
     }
 
     [Fact]
-    public void The_refusal_for_a_book_with_no_position_markers_does_not_promise_that_waiting_helps()
+    public async Task A_book_with_neither_paragraph_numbers_nor_page_breaks_is_asked_about_by_its_verse()
     {
-        var text = AiAssistantViewModel.Describe(ReaderStateProblem.NoPositionMarkers);
+        // #1193: e0608n and e0701n were refused as having nothing to place them by. The reader now reports the
+        // verse the app numbers them by, and the request is built from it.
+        var orchestrator = new StubOrchestrator();
+        var reader = new StubReaderState
+        {
+            Result = ReaderStateResult.Ok(new ReaderState(
+                "e0608n.nrf.xml", Paragraph: null, SelectionText: null,
+                Verse: new NavigationReference.Verse(312))),
+        };
+        var vm = new AiAssistantViewModel(orchestrator, reader, null, null);
 
-        Assert.DoesNotContain("moment", text);
-        Assert.DoesNotContain("settling", text);
-        Assert.Contains("no paragraph or page numbers", text);
+        await vm.AskAsync(AiTask.Explain);
+
+        Assert.Equal("", vm.Status);
+        var request = Assert.IsType<AiTurnRequest>(orchestrator.LastRequest);
+        Assert.Equal(new NavigationReference.Verse(312), request.Reference);
     }
 
     [Fact]

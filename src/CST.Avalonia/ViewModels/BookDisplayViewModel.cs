@@ -111,6 +111,11 @@ namespace CST.Avalonia.ViewModels
         // time. Null until then. (#1193)
         private bool? _hasParagraphNumbers;
 
+        // The app's verse numbering, for a book with neither paragraph numbers nor page breaks; null for every
+        // other book, and until the XML has been read. (#1193)
+        private GeneratedVerses? _verses;
+        private string _currentVerse = "*";
+
         private int _currentHitIndex;
         private int _totalHits;
         private bool _hasSearchHighlights;
@@ -518,6 +523,29 @@ namespace CST.Avalonia.ViewModels
         {
             get => _hasParagraphNumbers;
             internal set => _hasParagraphNumbers = value;
+        }
+
+        /// <summary>
+        /// The verse at the top of the viewport, in a book with neither paragraph numbers nor page breaks, which
+        /// the app numbers (<see cref="GeneratedVerses"/>): <c>"312"</c>, or <c>"2.14"</c> for chapter 2. Always
+        /// <c>"*"</c> in every other book, and in such a book until the view's anchor cache is built. The
+        /// Assistant places the reader by it. (#1193)
+        /// </summary>
+        public string CurrentVerse
+        {
+            get => _currentVerse;
+            internal set => this.RaiseAndSetIfChanged(ref _currentVerse, value);
+        }
+
+        /// <summary>The verse readout from the view's status tick: a verse label, or <c>"*"</c>. (#1193)</summary>
+        public void UpdateCurrentVerse(string verse)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (verse == _currentVerse) return;
+                CurrentVerse = verse;
+                UpdatePageReferencesText();
+            });
         }
 
         /// <summary>
@@ -1333,8 +1361,11 @@ namespace CST.Avalonia.ViewModels
                     var markers = BookMarkers.Build(xmlContent);
                     _editions = markers.Editions();
                     _hasParagraphNumbers = markers.HasParagraphs;
-                    _logger.Debug("Page editions for {FileName}: {Editions}; paragraph numbers: {HasParagraphs}",
-                        _book.FileName, string.Join(",", _editions), _hasParagraphNumbers);
+                    _verses = markers.Verses;
+                    _logger.Debug("Page editions for {FileName}: {Editions}; paragraph numbers: {HasParagraphs}; " +
+                        "verses numbered by the app: {Verses}",
+                        _book.FileName, string.Join(",", _editions), _hasParagraphNumbers,
+                        _verses?.Units.Count.ToString() ?? "none");
 
                     // Apply search highlighting to raw XML string if needed
                     if (_searchTerms?.Any() == true)
@@ -1357,7 +1388,12 @@ namespace CST.Avalonia.ViewModels
                         var convertedXml = ScriptConverter.ConvertBook(xmlDoc.OuterXml, _bookScript);
                         xmlDoc.LoadXml(convertedXml);
                     }
-                    
+
+                    // An anchor at each verse the app numbers, so the page script can report the verse on
+                    // screen. After highlighting and conversion, neither of which adds or removes a <p>. (#1193)
+                    if (_verses is { } verses)
+                        AddVerseAnchors(xmlDoc, verses);
+
                     // Update chapter display script after script conversion
                     Dispatcher.UIThread.Post(() =>
                     {
@@ -1415,6 +1451,34 @@ namespace CST.Avalonia.ViewModels
                                         return $"<html><body><h1>Error loading book</h1><p>{ex.Message}</p><pre>{ex.StackTrace}</pre></body></html>";
                 }
             });
+        }
+
+        /// <summary>
+        /// The element the stylesheet turns into a verse's HTML anchor, <c>&lt;a name="cstverse-…"/&gt;</c>.
+        /// Added to the document the reader renders, never to the corpus file. (#1193)
+        /// </summary>
+        internal const string VerseAnchorElement = "cstverse";
+
+        /// <summary>
+        /// Put an empty <see cref="VerseAnchorElement"/> at the start of the first line of each verse the app
+        /// numbers, carrying the verse's anchor name. The verse is found by the index of its opening
+        /// <c>&lt;p&gt;</c> among the book's <c>&lt;p&gt;</c> elements, which neither search highlighting nor
+        /// script conversion changes, so the positions in the raw XML the numbering was built from still name
+        /// the right elements here. Nothing visible is added; the rendered text is unchanged. (#1193)
+        /// </summary>
+        internal static int AddVerseAnchors(XmlDocument xmlDoc, GeneratedVerses verses)
+        {
+            var paragraphs = xmlDoc.GetElementsByTagName("p");
+            int added = 0;
+            foreach (var unit in verses.Units)
+            {
+                if (unit.ParagraphIndex >= paragraphs.Count) break;
+                var anchor = xmlDoc.CreateElement(VerseAnchorElement);
+                anchor.SetAttribute("name", verses.AnchorName(unit));
+                paragraphs[unit.ParagraphIndex]!.PrependChild(anchor);
+                added++;
+            }
+            return added;
         }
 
         private string ApplySearchHighlightingToRawXml(string xmlContent)
@@ -2150,7 +2214,10 @@ namespace CST.Avalonia.ViewModels
                 PageEdition.Thai => ThaiPage,
                 PageEdition.Other => OtherPage,
                 _ => "*",
-            }, CurrentParagraph);
+            }, CurrentParagraph,
+            // Only a book the app numbers shows a verse field (#1193).
+            verse: _verses is null ? null : CurrentVerse,
+            passages: _verses is { AllVerse: false });
             var oldText = PageReferencesText;
             PageReferencesText = newText;
             
