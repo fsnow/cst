@@ -1,8 +1,8 @@
 {
   "source": "https://models.dev/api.json",
-  "fetchedUtc": "2026-11-16T18:50:00Z",
-  "providers": 324,
-  "providersWithApiUrl": 299,
-  "sha256": "cb37f6b26de9a027ec58fbb5ab19d4bf0f28b07ffd7e0c45866f875c6792d6ee",
+  "fetchedUtc": "2026-12-07T21:07:23Z",
+  "providers": 328,
+  "providersWithApiUrl": 303,
+  "sha256": "ca2966c9738f57e1f6f55399019f36fd47e734b22b06d0aa42713c30df6ff9e6",
   "license": "MIT (models.dev)"
 }
