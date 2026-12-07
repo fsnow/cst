@@ -375,14 +375,14 @@ label once the limitation is gone.
 
 ### macOS Requirements
 - macOS 12 (Monterey) or later
-- Apple Silicon (M1/M2/M3) or Intel processor
+- Apple Silicon (M1–M5) or Intel processor
 
 ### Windows Requirements
 - Windows 10 1809 or later / Windows 11
 - x64 or ARM64 processor
 
 ### Download
-- **macOS, Apple Silicon (M1/M2/M3):** `CST-Reader-arm64.dmg`
+- **macOS, Apple Silicon (M1–M5):** `CST-Reader-arm64.dmg`
 - **macOS, Intel:** `CST-Reader-x64.dmg`
 - **Windows, x64:** `CST-Reader-5.0.0-beta.X-win-x64-setup.exe`
 - **Windows, ARM64:** `CST-Reader-5.0.0-beta.X-win-arm64-setup.exe`
