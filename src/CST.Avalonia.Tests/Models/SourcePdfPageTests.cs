@@ -275,7 +275,7 @@ namespace CST.Avalonia.Tests.Models
         {
             // They have no Myanmar page markers, only ed="O", so a Myanmar mapping left their PDF button
             // greyed out for good. (#1100)
-            foreach (var book in new[] { "e1201n.nrf.xml", "e1203n.nrf.xml", "e1205n.nrf.xml", "e1209n.nrf.xml" })
+            foreach (var book in new[] { "e1203n.nrf.xml", "e1205n.nrf.xml", "e1209n.nrf.xml" })
             {
                 var s = Sources.Inst.GetSource(book, Sources.SourceType.BurmeseAnya);
                 Assert.NotNull(s);

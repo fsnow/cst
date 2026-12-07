@@ -2282,7 +2282,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
   - The PDF's text opens with the section "5. Ākhyātakaṇḍa"; e0813n's last heading is "4. Taddhitakaṇḍa". [fsnow, 2026-12-07]
   - [observed] No volume 1 PDF is among the SharePoint PDFs, so e0813n has no matching source.
   - Today's mapping opens volume 2's pages for e0813n's page numbers, so every page it opens is wrong text.
-- **Decision** [fsnow, 2026-12-07]: "yes, remove the link". Sent to egret-cst 2026-12-07 to remove e0813n's source entries from `Sources.cs`; the volume 2 PDF stays unmapped.
+- **Decision** [fsnow, 2026-12-07]: "yes, remove the link". [observed] e0813n's source entries are removed from `Sources.cs` (#1198); the volume 2 PDF stays unmapped.
 - Layout: most pages carry Pāli at the top and Burmese below, so the Pāli of one page is short and the markers sit close together. [fsnow]
 
 ### Anya/7. Nīti-gantha-saṅgaho/6. Kavidappaṇanīti.pdf
@@ -2417,7 +2417,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
   - [observed] The XML (e1201n, 180k characters, "Other" page markers 1–380) goes straight from the opening verse to the grammar's rules with a short explanation: "akārādayo nigghītantā tecattālīsakkharā vaṇṇā nāma honti …", "dasādo sarā. Tatthādimhi dasa vaṇṇā sarā nāma honti …". That is sutta with vutti.
   - [observed, 2026-12-07] Searching the installed corpus finds none of the scan's commentary: "mahādayo", "siddhamiddhādi", "ratanattayappaṇāma" and "vipassidādayo sabbañña" do not occur in e1201n, in e0801n (Moggallānabyākaraṇaṃ), or in any other book. A verse from print 33 transcribed by another agent also had no hits. [fsnow]
   - So the XML's "Other" page numbers (1–380) cannot refer to this scan. Its print pages start at 33 with a different, longer text. Today's mapping (start 48, Other pages) opens the commentary for every page.
-- **Decision** [fsnow, 2026-12-07]: "Remove it". Sent to egret-cst 2026-12-07 to remove e1201n's source entries; the PDF stays unmapped.
+- **Decision** [fsnow, 2026-12-07]: "Remove it". [observed] e1201n's source entry is removed from `Sources.cs` (#1198); the PDF stays unmapped.
 
 ### Anya/9. Sihaḷa-gantha-saṅgaho/3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf
 

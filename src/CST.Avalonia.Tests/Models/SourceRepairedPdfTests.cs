@@ -30,6 +30,9 @@ namespace CST.Avalonia.Tests.Models
         [InlineData("s0301m.mul.xml", 156, 193)]
         [InlineData("abh03m11.mul.xml", 63, 68)]
         [InlineData("s0402a.att.xml", 249, 267)]
+        [InlineData("s0513a3.att.xml", 407, 416)]
+        [InlineData("s0513a3.att.xml", 408, 417)]
+        [InlineData("s0513a3.att.xml", 517, 526)]
         [InlineData("s0513a4.att.xml", 232, 238)]
         [InlineData("s0519a.att.xml", 238, 418)]
         [InlineData("vin13t.nrf.xml", 47, 61)]
@@ -49,6 +52,33 @@ namespace CST.Avalonia.Tests.Models
         [InlineData("s0517m.mul.xml", 373, 382)]
         [InlineData("s0517m.mul.xml", 376, 385)]
         [InlineData("s0517m.mul.xml", 419, 428)]
+        // Read by eye (2026-12-05): the opening page of the last nipāta, after the placeholder for the blank
+        // page before it (306, 394, 514), which the Aṅguttara scans lack.
+        [InlineData("s0402m3.mul.xml", 307, 338)]
+        [InlineData("s0403m3.mul.xml", 395, 413)]
+        [InlineData("s0404m4.mul.xml", 515, 537)]
+        // Read by eye (2026-12-05): the Vimānavatthu volume lacks the blank 126 and 376; the opening pages after them.
+        [InlineData("s0507m.mul.xml", 127, 143)]
+        [InlineData("s0508m.mul.xml", 375, 391)]
+        [InlineData("s0509m.mul.xml", 377, 393)]
+        // Read by eye (2026-12-05): Paṭṭhāna-2 drops the second copy of print 94-95.
+        [InlineData("abh03m8.mul.xml", 95, 122)]
+        [InlineData("abh03m8.mul.xml", 96, 123)]
+        // Read by eye (2026-12-05): the Pācityādi volume lacks the blank 232; 233 is vin02a2's title page.
+        [InlineData("vin02a2.att.xml", 233, 243)]
+        [InlineData("vin02a2.att.xml", 437, 447)]
+        // Read by eye (2026-12-05): the Majjhima-Upari ṭīkā lacks the blank 210 between s0202t and s0203t.
+        [InlineData("s0203t.tik.xml", 211, 219)]
+        // Read by eye (2026-12-05): Saṃyuttaṭīkā 2 lacks the blank 280 and 392 between books.
+        [InlineData("s0304t.tik.xml", 281, 316)]
+        [InlineData("s0305t.tik.xml", 393, 428)]
+        // Read by eye (2026-12-06): the Kaṅkhāvitaraṇī volume lacks the blank 82 before the Kaṅkhāvitaraṇī.
+        [InlineData("vin04t.nrf.xml", 81, 99)]
+        [InlineData("vin04t.nrf.xml", 83, 101)]
+        [InlineData("vin04t.nrf.xml", 357, 375)]
+        [InlineData("s0302a.att.xml", 227, 244)]
+        [InlineData("s0303a.att.xml", 229, 246)]
+        [InlineData("s0303a.att.xml", 324, 341)]
         public void Repaired1957Pdf_OpensThePrintPage(string book, int print, int pdf) =>
             Assert.Equal(pdf, Repaired(book, Sources.SourceType.Burmese1957).PdfPageFor(print));
 
@@ -91,12 +121,11 @@ namespace CST.Avalonia.Tests.Models
         [InlineData("e0804n.nrf.xml", 270, 277)]   // after the dropped second copy of 269
         [InlineData("e0804n.nrf.xml", 353, 360)]
         [InlineData("e0804n.nrf.xml", 375, 382)]
-        [InlineData("e0813n.nrf.xml", 117, 149)]
-        [InlineData("e1007n.nrf.xml", 11, 19)]
-        [InlineData("e1007n.nrf.xml", 12, 20)]    // after the dropped re-shots of 11, 10, 11
-        [InlineData("e1007n.nrf.xml", 27, 35)]
-        [InlineData("e1007n.nrf.xml", 103, 111)]
-        [InlineData("e1007n.nrf.xml", 104, 112)]  // after the dropped second copy of 102-103
+        [InlineData("e1007n.nrf.xml", 11, 20)]
+        [InlineData("e1007n.nrf.xml", 12, 21)]    // after the dropped re-shots of 11, 10, 11
+        [InlineData("e1007n.nrf.xml", 27, 36)]
+        [InlineData("e1007n.nrf.xml", 103, 112)]
+        [InlineData("e1007n.nrf.xml", 104, 113)]  // after the dropped second copy of 102-103
         [InlineData("e1008n.nrf.xml", 33, 38)]
         [InlineData("e1008n.nrf.xml", 34, 39)]    // after the dropped second shot of 36
         [InlineData("e1008n.nrf.xml", 57, 62)]
@@ -123,7 +152,7 @@ namespace CST.Avalonia.Tests.Models
                 Assert.Empty(s.Latest.PageOverrides);
                 Assert.Empty(s.Latest.ExtraPagesAfter);
             }
-            Assert.Equal(68, repaired);
+            Assert.Equal(82, repaired);
         }
 
         [Fact]
@@ -151,6 +180,112 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(122, original.PdfPageFor(113));
             Assert.Equal(123, original.PdfPageFor(116));
             Assert.Equal(331, original.PdfPageFor(324));
+        }
+
+        [Fact]
+        public void E0904n_EveryVersionAllowsForTheBlankPrint188()
+        {
+            // Read by eye (2026-12-06): in the original, PDF 206 is print 187, closing the Ekakanipāta, and 207 is
+            // 189, opening the Tikanipāta; 380 is 362, the last page. The repaired copy has a placeholder at 207.
+            var s = Sources.Inst.GetSource("e0904n.nrf.xml", Sources.SourceType.BurmeseAnya)!;
+            var original = s.ForVersion("tMHPdaPxosZuTrd+pt8Ve/q/r6E=");
+            Assert.Equal(206, original.PdfPageFor(187));
+            Assert.Equal(207, original.PdfPageFor(189));
+            Assert.Equal(380, original.PdfPageFor(362));
+            var repaired = s.ForVersion("yIk+AqcUKXRHXvRYHmC02UkojKk=");
+            Assert.Same(s.Latest, repaired);
+            Assert.Equal(207, repaired.PdfPageFor(188));   // placeholder
+            Assert.Equal(208, repaired.PdfPageFor(189));
+            Assert.Equal(381, repaired.PdfPageFor(362));
+        }
+
+        [Fact]
+        public void S0303a_OriginalScanLacksPrint228()
+        {
+            // Read on screen (2026-12-07, fsnow) and by eye: in the original, PDF 244 is print 227, closing the
+            // Nidānavagga-aṭṭhakathā, and 245 is the Khandhavagga-aṭṭhakathā's opening page (229). The blank 228 was not scanned.
+            var s = Sources.Inst.GetSource("s0303a.att.xml", Sources.SourceType.Burmese1957)!;
+            var original = s.ForVersion("WAITxVq9e9dcJiFuxNq/YQ/PZIs=");
+            Assert.Same(s, original);
+            Assert.Equal(245, original.PdfPageFor(229));
+            Assert.Equal(340, original.PdfPageFor(324));
+            Assert.Same(s.Latest, s.ForVersion("eIPdFRNsbtCUaMD62FwZiSJcoKE="));
+            Assert.Equal(246, s.Latest.PdfPageFor(229));
+        }
+
+        [Fact]
+        public void S0513a3_OriginalScanRepeatsPrint406To407()
+        {
+            // Read by eye (2026-12-07): in the original, PDF 415-416 are print 406-407, 417-418 the same leaf photographed
+            // again, and 419 is 408. The repaired copy drops 417-418.
+            var s = Sources.Inst.GetSource("s0513a3.att.xml", Sources.SourceType.Burmese1957)!;
+            var original = s.ForVersion("xHn//SNhCcD1yIYTOACdz2SS4QY=");
+            Assert.Same(s, original);
+            Assert.Equal(416, original.PdfPageFor(407));
+            Assert.Equal(419, original.PdfPageFor(408));
+            Assert.Same(s.Latest, s.ForVersion("URN2KvB8wideZazNPDLC/DBNa5c="));
+            Assert.Equal(417, s.Latest.PdfPageFor(408));
+        }
+
+        [Fact]
+        public void Vin04t_OriginalScanLacksPrint82()
+        {
+            // Read by eye in the repaired copy (2026-12-06), which is the original with one page added after PDF 99:
+            // in the original, PDF 19 is print 1, 99 is 81 (the end of the Bhikkhunīpātimokkha), 100 is 83 and 374
+            // is 357, the last page.
+            var s = Sources.Inst.GetSource("vin04t.nrf.xml", Sources.SourceType.Burmese1957)!;
+            Assert.EndsWith("Kaṅkhāvitaraṇī-aṭṭhakathā.pdf", s.Path);
+            var original = s.ForVersion("685TfCy+wz3XGxoc5TAtxEo1R/o=");
+            Assert.Equal(19, original.PdfPageFor(1));
+            Assert.Equal(99, original.PdfPageFor(81));
+            Assert.Equal(100, original.PdfPageFor(83));
+            Assert.Equal(374, original.PdfPageFor(357));
+        }
+
+        [Fact]
+        public void E1007n_EveryVersionAllowsForTheMissingPrint5()
+        {
+            // Read by eye in the first repaired copy (2026-12-07, fsnow): PDF 10 is print 1, 12 is 3, 13 is 4, 14 is 6,
+            // 17 is 9, 29 the placeholder for 21, 103 is 95, 205 is 197. The original's pages before its first
+            // repeat (PDF 20) are the same; the rebuild has a placeholder for 5 at PDF 14.
+            var s = Sources.Inst.GetSource("e1007n.nrf.xml", Sources.SourceType.BurmeseAnya)!;
+            var firstRepair = s.ForVersion("1jgw5eeJxPGZlzLrY/lo5UjK0xo=");
+            Assert.Equal(10, firstRepair.PdfPageFor(1));
+            Assert.Equal(13, firstRepair.PdfPageFor(4));
+            Assert.Equal(14, firstRepair.PdfPageFor(6));
+            Assert.Equal(29, firstRepair.PdfPageFor(21));
+            Assert.Equal(103, firstRepair.PdfPageFor(95));
+            Assert.Equal(205, firstRepair.PdfPageFor(197));
+            var original = s.ForVersion("LyVwC68Wq3AeHnx2dIliFNh8NUc=");
+            Assert.Equal(10, original.PdfPageFor(1));
+            Assert.Equal(13, original.PdfPageFor(4));
+            Assert.Equal(14, original.PdfPageFor(6));
+            var rebuild = s.ForVersion("Mxi2qBqMWpYskTMoYXlPvQooL+4=");
+            Assert.Same(s.Latest, rebuild);
+            Assert.Equal(14, rebuild.PdfPageFor(5));   // placeholder
+            Assert.Equal(15, rebuild.PdfPageFor(6));
+            Assert.Equal(206, rebuild.PdfPageFor(197));
+        }
+
+        [Fact]
+        public void Vin01a_EveryVersionAllowsForTheMissingPrint258To259()
+        {
+            // Read by eye in the first repaired copy (2026-12-05): PDF 271 is print 257, 272 is 260, 312 is
+            // 300, 357 is 345. The original has the two repeats after 135 as well; the rebuild has
+            // placeholders for 258-259, so it runs as the original does.
+            var s = Sources.Inst.GetSource("vin01a.att.xml", Sources.SourceType.Burmese1957)!;
+            var firstRepair = s.ForVersion("5JtoIlHghSt/L1OdbP6fqYrADWs=");
+            Assert.Equal(271, firstRepair.PdfPageFor(257));
+            Assert.Equal(272, firstRepair.PdfPageFor(260));
+            Assert.Equal(312, firstRepair.PdfPageFor(300));
+            Assert.Equal(357, firstRepair.PdfPageFor(345));
+            var original = s.ForVersion("VC5tqb7PX+RW+T2gNKQQ70TZ2UQ=");
+            Assert.Equal(274, original.PdfPageFor(260));
+            var rebuild = s.ForVersion("FInPDPrpxoRQzoKDTHqWeG/uL2Q=");
+            Assert.Same(s.Latest, rebuild);
+            Assert.Equal(272, rebuild.PdfPageFor(258));   // placeholder
+            Assert.Equal(274, rebuild.PdfPageFor(260));
+            Assert.Equal(359, rebuild.PdfPageFor(345));
         }
 
         [Fact]
@@ -208,6 +343,7 @@ namespace CST.Avalonia.Tests.Models
                 new[] { "s0519m.mul.xml", "s0520m.nrf.xml" },
                 new[] { "s0301m.mul.xml", "s0302m.mul.xml" },
                 new[] { "s0403a.att.xml", "s0404a.att.xml" },
+                new[] { "s0302a.att.xml", "s0303a.att.xml" },
                 new[] { "s0403t.tik.xml", "s0404t.tik.xml" },
             })
             {
