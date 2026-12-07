@@ -674,8 +674,9 @@ public class AiAssistantViewModel : ReactiveTool
                     // The SELECTION's paragraph when there is one, not the scroll's. Building the window around
                     // the viewport is what let a selection near the bottom of the screen fall outside the window
                     // meant to explain it. Falls back to the reading position when nothing is selected, or when
-                    // the anchor cache could not place what was. (#649)
-                    new NavigationReference.Paragraph(state.SelectionParagraph ?? state.Paragraph),
+                    // the anchor cache could not place what was. (#649) Where there is no positive paragraph
+                    // number the reading position is the page on screen. (#1193)
+                    state.PassageReference,
                     state.SelectionText,
                     question,
                     // Carried rather than collapsed into "no selection": a selection the reader could not read is
@@ -2309,6 +2310,10 @@ public class AiAssistantViewModel : ReactiveTool
     /// <summary>
     /// The refusal, phrased for a reader. Each of these is an ordinary state of the app rather than an error:
     /// nothing open yet, a page still settling, a volume whose paragraph numbering needs a sub-book code.
+    ///
+    /// <para>"Still settling" promises that trying again will work, so it is only for the transient case. A
+    /// book without paragraph numbers no longer reaches it (#1193); a book
+    /// with no page numbers either gets a message that does not make that promise.</para>
     /// </summary>
     internal static string Describe(ReaderStateProblem? problem) => problem switch
     {
@@ -2316,6 +2321,8 @@ public class AiAssistantViewModel : ReactiveTool
         ReaderStateProblem.NoBookInFront => "Bring the book you mean to the front, then ask again.",
         ReaderStateProblem.PositionUnknown =>
             "The reading position is still settling. Try again in a moment.",
+        ReaderStateProblem.NoPositionMarkers =>
+            "This book has no paragraph or page numbers, so the reader cannot say which passage you are on.",
         ReaderStateProblem.AmbiguousInMultiBook =>
             "This volume contains several books, and the reader cannot yet say which one this paragraph "
             + "belongs to — so the passage would be ambiguous.",

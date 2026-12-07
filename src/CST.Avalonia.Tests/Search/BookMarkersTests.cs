@@ -21,6 +21,30 @@ namespace CST.Avalonia.Tests.Search
             Assert.Equal(new[] { "an5", "an6", "an7" }, codes);   // first-appearance order, de-duplicated
         }
 
+        // ---- Page positions, for books without paragraph numbers (#1193) ----
+
+        [Fact]
+        public void HasParagraphs_tells_a_book_without_paragraph_numbers_apart()
+        {
+            Assert.True(BookMarkers.Build("<p n=\"1\">a</p>").HasParagraphs);
+            Assert.False(BookMarkers.Build("<pb ed=\"M\" n=\"0.0001\"/><p rend=\"bodytext\">a</p>").HasParagraphs);
+        }
+
+        [Fact]
+        public void PositionOfPage_finds_a_page_by_volume_and_number()
+        {
+            var xml = "<pb ed=\"M\" n=\"1.0005\"/>a<pb ed=\"M\" n=\"2.0005\"/>b<pb ed=\"V\" n=\"0.0005\"/>c";
+            var m = BookMarkers.Build(xml);
+
+            Assert.Equal(xml.IndexOf("<pb ed=\"M\" n=\"2.0005\"/>"), m.PositionOfPage(PageEdition.Myanmar, 5, 2));
+            Assert.Equal(xml.IndexOf("<pb ed=\"V\""), m.PositionOfPage(PageEdition.Vri, 5));
+            Assert.Equal(-1, m.PositionOfPage(PageEdition.Myanmar, 6, 1));
+            Assert.Equal(-1, m.PositionOfPage(PageEdition.Pts, 5, 0));
+
+            // Page 5 is in two Myanmar volumes, so a number with no volume is ambiguous, not the first match.
+            Assert.Equal(-1, m.PositionOfPage(PageEdition.Myanmar, 5));
+        }
+
         [Fact]
         public void DistinctBookCodes_is_empty_for_a_non_multi_book()
         {

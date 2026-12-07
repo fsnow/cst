@@ -107,6 +107,10 @@ namespace CST.Avalonia.ViewModels
         // See PageNumbering.Has for why unknown is treated as available rather than as absent.
         private IReadOnlyList<PageEdition>? _editions;
 
+        // Whether the book carries any numbered paragraph, read from the same markers as _editions and at the same
+        // time. Null until then. (#1193)
+        private bool? _hasParagraphNumbers;
+
         private int _currentHitIndex;
         private int _totalHits;
         private bool _hasSearchHighlights;
@@ -503,6 +507,18 @@ namespace CST.Avalonia.ViewModels
         /// Null until the XML has been read; see <see cref="PageNumbering.Has"/> for how that is treated.
         /// </summary>
         public IReadOnlyList<PageEdition>? Editions => _editions;
+
+        /// <summary>
+        /// Whether the book carries any numbered paragraph (<c>&lt;p n=…&gt;</c>). Null until the XML has been read.
+        /// False means <see cref="CurrentParagraph"/> will read <c>"*"</c> for good, not that it has yet to
+        /// settle. The Assistant reads it to tell a book with nothing to place it by (no paragraph numbers and no
+        /// page breaks) from one whose position has simply not arrived yet. (#1193)
+        /// </summary>
+        public bool? HasParagraphNumbers
+        {
+            get => _hasParagraphNumbers;
+            internal set => _hasParagraphNumbers = value;
+        }
 
         /// <summary>
         /// The book's page editions are known: called on the UI thread once the XML has been read (they are set
@@ -1314,9 +1330,11 @@ namespace CST.Avalonia.ViewModels
                     // Which page-numbering systems this book carries (#457, #541). Built from the RAW xml,
                     // before search highlighting rewrites it - markers are a fact about the book, and must
                     // not vary with whether the reader arrived here from a search.
-                    _editions = BookMarkers.Build(xmlContent).Editions();
-                    _logger.Debug("Page editions for {FileName}: {Editions}",
-                        _book.FileName, string.Join(",", _editions));
+                    var markers = BookMarkers.Build(xmlContent);
+                    _editions = markers.Editions();
+                    _hasParagraphNumbers = markers.HasParagraphs;
+                    _logger.Debug("Page editions for {FileName}: {Editions}; paragraph numbers: {HasParagraphs}",
+                        _book.FileName, string.Join(",", _editions), _hasParagraphNumbers);
 
                     // Apply search highlighting to raw XML string if needed
                     if (_searchTerms?.Any() == true)
@@ -1867,8 +1885,9 @@ namespace CST.Avalonia.ViewModels
             _logger.Debug("View Source queued ({Source}) until its page resolves", sourceType);
         }
 
-        // The status-bar page in the numbering a source's PDF counts in (Sources.Source.PageEdition). (#1100)
-        private string PageFor(PageEdition edition) => edition switch
+        // The status-bar page in an edition: the numbering a source's PDF counts in (Sources.Source.PageEdition,
+        // #1100), and the position the Assistant reports where there is no positive paragraph number (#1193).
+        internal string PageFor(PageEdition edition) => edition switch
         {
             PageEdition.Vri => VriPage,
             PageEdition.Myanmar => MyanmarPage,

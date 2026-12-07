@@ -149,6 +149,7 @@ public class AiAssistantViewModelTests
     [InlineData(ReaderStateProblem.NoBookOpen)]
     [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
+    [InlineData(ReaderStateProblem.NoPositionMarkers)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
     public void Every_reader_refusal_has_its_own_sentence(ReaderStateProblem problem)
@@ -213,6 +214,7 @@ public class AiAssistantViewModelTests
     [Theory]
     [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
+    [InlineData(ReaderStateProblem.NoPositionMarkers)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
     public async Task Ask_still_refuses_when_a_book_is_open_but_its_passage_cannot_be_named(ReaderStateProblem problem)
@@ -952,6 +954,61 @@ public class AiAssistantViewModelTests
 
         var reference = Assert.IsType<NavigationReference.Paragraph>(orchestrator.LastRequest!.Reference);
         Assert.Equal(12, reference.Number);
+    }
+
+    // ---- Books without paragraph numbers (#1193) -----------------------------------------------------
+
+    [Fact]
+    public async Task A_book_without_paragraph_numbers_is_asked_about_by_the_page_on_screen()
+    {
+        // #1193: such a book reported "*" for its paragraph forever, and the panel answered "still settling"
+        // on every request. Its position is now its page, and the request is built from it.
+        var orchestrator = new StubOrchestrator();
+        var reader = new StubReaderState
+        {
+            Result = ReaderStateResult.Ok(new ReaderState(
+                "e0901n.nrf.xml", Paragraph: null, SelectionText: null,
+                Page: new NavigationReference.Page(PageEdition.Myanmar, 23, 0))),
+        };
+        var vm = new AiAssistantViewModel(orchestrator, reader, null, null);
+
+        await vm.AskAsync(AiTask.Explain);
+
+        Assert.Equal("", vm.Status);
+        var request = Assert.IsType<AiTurnRequest>(orchestrator.LastRequest);
+        Assert.Equal("e0901n.nrf.xml", request.BookId);
+        Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 23, 0), request.Reference);
+    }
+
+    [Fact]
+    public async Task A_selection_in_a_book_without_paragraph_numbers_keeps_the_page_and_carries_the_selection()
+    {
+        // No paragraph anchor precedes the selection in such a book, so there is no selection paragraph; the
+        // page is the reference and the passage tool builds the window around the selection from there.
+        var orchestrator = new StubOrchestrator();
+        var reader = new StubReaderState
+        {
+            Result = ReaderStateResult.Ok(new ReaderState(
+                "e1205n.nrf.xml", Paragraph: null, SelectionText: "dhamma",
+                Page: new NavigationReference.Page(PageEdition.Other, 5, 0))),
+        };
+        var vm = new AiAssistantViewModel(orchestrator, reader, null, null);
+
+        await vm.AskAsync(AiTask.Translate);
+
+        var request = Assert.IsType<AiTurnRequest>(orchestrator.LastRequest);
+        Assert.Equal(new NavigationReference.Page(PageEdition.Other, 5, 0), request.Reference);
+        Assert.Equal("dhamma", request.SelectionText);
+    }
+
+    [Fact]
+    public void The_refusal_for_a_book_with_no_position_markers_does_not_promise_that_waiting_helps()
+    {
+        var text = AiAssistantViewModel.Describe(ReaderStateProblem.NoPositionMarkers);
+
+        Assert.DoesNotContain("moment", text);
+        Assert.DoesNotContain("settling", text);
+        Assert.Contains("no paragraph or page numbers", text);
     }
 
     [Fact]

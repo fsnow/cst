@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using CST.Avalonia.Models;
@@ -57,6 +58,181 @@ namespace CST.Avalonia.Tests.Tools
             {
                 Directory.Delete(dir, recursive: true);
             }
+        }
+
+        // A book with no paragraph numbers, as 15 corpus books are (#1193): only page breaks place the text. Each
+        // break sits as it does in the corpus, one word into a paragraph and after any heading.
+        private const string PageOnlyXml =
+            "<body><p rend=\"centre\">title\u0964</p>" +
+            "<p rend=\"bodytext\">zulu <pb ed=\"M\" n=\"0.0001\"/>alpha bravo\u0964 charlie delta\u0964</p>" +
+            "<p rend=\"subhead\">rubric</p>" +
+            "<p rend=\"bodytext\">echo <pb ed=\"M\" n=\"0.0002\"/>foxtrot golf\u0964 hotel india\u0964</p>" +
+            "<p rend=\"bodytext\">juliet kilo\u0964</p>" +
+            "<p rend=\"subhead\">caption</p>" +
+            "<p rend=\"bodytext\">lima <pb ed=\"M\" n=\"0.0003\"/>mike november\u0964 oscar papa\u0964</p>" +
+            "<p rend=\"bodytext\">quebec romeo\u0964</p>" +
+            "</body>";
+
+        private static async Task<PassageResult> FetchFromPageOnlyBook(PassageRequest request)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-page-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(dir, request.BookId), PageOnlyXml, Encoding.Unicode);
+                return await new PassageTool(Settings(dir)).FetchPassageAsync(request);
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task FetchPassage_by_page_opens_at_the_paragraph_its_break_falls_in_and_runs_on()
+        {
+            // #1193: the window opens at the start of the paragraph the page's break falls in, so not
+            // mid-sentence, and runs on for the budget rather than stopping at the next break: in e0901n-e0907n a
+            // break marks each printed line, and the text below the readout's page is what is on screen.
+            var r = await FetchFromPageOnlyBook(new PassageRequest(
+                "e0901n.nrf.xml", new NavigationReference.Page(PageEdition.Myanmar, 2, 0),
+                MaxChars: 2400, OutputScript: Script.Devanagari));
+
+            Assert.StartsWith("echo foxtrot", r.Text);
+            Assert.DoesNotContain("rubric", r.Text);  // the heading before the page's paragraph
+            Assert.DoesNotContain("delta", r.Text);
+            Assert.Contains("caption", r.Text);
+            Assert.EndsWith("quebec romeo\u0964", r.Text);
+            Assert.Null(r.ParagraphNumber);
+
+            // Cited by the range of pages it covers: it opens in page 1's last paragraph.
+            Assert.Equal("Myanmar pages 1-3", r.NormalizedReference);
+            Assert.Equal(new[] { 1, 2, 3 }, r.Pages.Select(p => p.Number));
+        }
+
+        // "dhamma" in the corpus script, which is what a Latin selection is converted to before it is searched for.
+        private const string Dhamma = "\u0927\u092E\u094D\u092E";
+
+        private static async Task<PassageResult> SelectOnPage2(string xml)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-sel-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(dir, "e0901n.nrf.xml"), xml, Encoding.Unicode);
+                return await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
+                    "e0901n.nrf.xml", new NavigationReference.Page(PageEdition.Myanmar, 2, 0),
+                    MaxChars: 2400, OutputScript: Script.Devanagari, SelectionText: "dhamma"));
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task A_selection_above_the_page_break_is_found()
+        {
+            // The words before the break in its paragraph can be on screen too. Not found from the break over the
+            // text the window shows, the search tries again from where the window opens, before running on down
+            // the section, where a later copy of the words sits beyond the window.
+            var filler = string.Concat(Enumerable.Repeat("filler words\u0964 ", 300));
+            var xml = "<body><p rend=\"bodytext\">aa\u0964 <pb ed=\"M\" n=\"0.0001\"/>bb\u0964</p>" +
+                      $"<p rend=\"bodytext\">{Dhamma} cc <pb ed=\"M\" n=\"0.0002\"/>dd\u0964</p>" +
+                      $"<p rend=\"bodytext\">{filler}</p>" +
+                      $"<p rend=\"bodytext\">{Dhamma} ff\u0964</p></body>";
+
+            var r = await SelectOnPage2(xml);
+
+            Assert.Contains("cc", r.Text);         // built around the occurrence above the break
+            Assert.DoesNotContain("ff", r.Text);
+        }
+
+        [Fact]
+        public async Task A_copy_after_the_page_break_beats_one_in_the_lead_in_above_it()
+        {
+            // The lead-in is usually above the viewport: the page readout is the last break at or before its top.
+            // So where the words occur on both sides of the break, the copy after it is the one on screen.
+            var xml = "<body><p rend=\"bodytext\">zz <pb ed=\"M\" n=\"0.0001\"/>yy\u0964</p>" +
+                      $"<p rend=\"bodytext\">{Dhamma} aa\u0964 b1\u0964 b2\u0964 b3\u0964 b4\u0964 " +
+                      $"<pb ed=\"M\" n=\"0.0002\"/>x1\u0964 x2\u0964 x3\u0964 {Dhamma} ee\u0964</p></body>";
+
+            var r = await SelectOnPage2(xml);
+
+            Assert.Contains("ee", r.Text);
+            Assert.DoesNotContain("aa", r.Text);
+        }
+
+        [Fact]
+        public async Task FetchPassage_by_a_page_the_book_does_not_have_finds_nothing()
+        {
+            var r = await FetchFromPageOnlyBook(new PassageRequest(
+                "e0901n.nrf.xml", new NavigationReference.Page(PageEdition.Myanmar, 99, 0)));
+
+            Assert.Equal("", r.Text);
+            Assert.Equal("reference not found", r.NormalizedReference);
+        }
+
+        [Fact]
+        public async Task A_paragraph_window_keeps_its_paragraph_citation()
+        {
+            // Citing by page is for page references only: a paragraph book's window is unchanged.
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                const string book = "s0101m.mul.xml";
+                await File.WriteAllTextAsync(Path.Combine(dir, book), Xml, Encoding.Unicode);
+                var r = await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
+                    book, new NavigationReference.Paragraph(5), MaxChars: 2400, OutputScript: Script.Devanagari));
+
+                Assert.Equal("paragraph 5 (dn1)", r.NormalizedReference);
+                Assert.Contains("foxtrot", r.Text);
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public void A_page_citation_with_a_gap_is_not_called_a_range()
+        {
+            // #914's rule, applied to pages: a range is a claim about everything between its ends. A window over
+            // e0907n's extracts covers 1.25, 1.26, 1.30 ... and must not read as every page from 1.25 to 1.30.
+            var pages = new[]
+            {
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 25),
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 26),
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 30),
+            };
+            Assert.Equal("Myanmar page 1.25 through Myanmar page 1.30, not a continuous range",
+                PassageTool.DescribePages(PageEdition.Myanmar, pages));
+
+            // A change of volume is not a straight run either.
+            var acrossVolumes = new[]
+            {
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 300),
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 2, 1),
+            };
+            Assert.Equal("Myanmar page 1.300 through Myanmar page 2.1, not a continuous range",
+                PassageTool.DescribePages(PageEdition.Myanmar, acrossVolumes));
+        }
+
+        [Theory]
+        [InlineData(0, 23, 0, 23, "Myanmar page 23")]
+        [InlineData(2, 105, 2, 106, "Myanmar pages 2.105-2.106")]
+        public void Page_citations_name_the_pages_the_window_covers(
+            int volume, int number, int endVolume, int endNumber, string expected)
+        {
+            var pages = new[]
+            {
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, volume, number),
+                new CST.Search.SnippetPageRef(PageEdition.Vri, 1, 9),   // another edition: not cited
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, endVolume, endNumber),
+            }.Distinct().ToArray();
+
+            Assert.Equal(expected, PassageTool.DescribePages(PageEdition.Myanmar, pages));
         }
 
         [Fact]

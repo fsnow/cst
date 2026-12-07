@@ -730,6 +730,10 @@ namespace CST.Avalonia.Services.LocalApi
                         {
                             Services.Ai.ReaderStateProblem.PositionUnknown =>
                                 ("The reading position could not be determined.", "position-unknown"),
+                            // Not transient, so not position-unknown, which tells a caller to retry. (#1193)
+                            Services.Ai.ReaderStateProblem.NoPositionMarkers =>
+                                ("This book has no paragraph or page numbers, so the passage on screen cannot be " +
+                                 "identified.", "no-position-markers"),
                             Services.Ai.ReaderStateProblem.AmbiguousInMultiBook =>
                                 ("This is a multi-book volume, where a paragraph number needs a sub-book code " +
                                  "the reader does not report — so the passage cannot be identified unambiguously.",
@@ -753,7 +757,8 @@ namespace CST.Avalonia.Services.LocalApi
                                 task.Value,
                                 reader.BookId,
                                 req.OutputLanguage ?? "English",
-                                new NavigationReference.Paragraph(reader.Paragraph),
+                                // The scroll paragraph, or the page where there is no positive one. (#1193)
+                                reader.Position,
                                 reader.SelectionText,
                                 req.UserQuestion,
                                 // Carried, not collapsed: a selection the reader could not read is a different

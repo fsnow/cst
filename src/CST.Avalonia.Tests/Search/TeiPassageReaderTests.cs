@@ -1081,5 +1081,51 @@ namespace CST.Avalonia.Tests.Search
             Assert.StartsWith("ddhī", w.Text);
             Assert.False(w.Text.StartsWith("ī"));          // the stranded matra
         }
+
+        // ---- PageWindowStart: a page window opens at a paragraph or a sentence (#1193) ----
+
+        private static int Start(string xml, int reach = TeiPassageReader.DefaultPageReach) =>
+            TeiPassageReader.PageWindowStart(xml, xml.IndexOf("<pb ed=\"M\" n=\"2\"/>"), reach);
+
+        [Fact]
+        public void PageWindowStart_opens_at_the_paragraph_the_break_falls_in_and_not_at_the_heading_before_it()
+        {
+            var xml = "<p>one\u0964</p><p rend=\"subhead\">head</p>" +
+                      "<p>aa bb\u0964 cc <pb ed=\"M\" n=\"2\"/>dd\u0964</p><p>ee\u0964</p>";
+
+            Assert.Equal(xml.IndexOf("<p>aa"), Start(xml));
+        }
+
+        [Fact]
+        public void PageWindowStart_falls_back_to_the_sentence_when_the_paragraph_is_out_of_reach()
+        {
+            var xml = "<p>aaaaaaaaaaaaaaaaaaaa\u0964 bb <pb ed=\"M\" n=\"2\"/>cc\u0964</p>";
+
+            Assert.Equal(xml.IndexOf(" bb"), Start(xml, reach: 8));   // just past the danda before the break
+        }
+
+        [Fact]
+        public void PageWindowStart_keeps_the_break_when_neither_paragraph_nor_sentence_is_within_reach()
+        {
+            var xml = "<p>aaaaaaaaaaaaaaaaaaaa <pb ed=\"M\" n=\"2\"/>cc\u0964</p>";
+
+            Assert.Equal(xml.IndexOf("<pb"), Start(xml, reach: 8));
+        }
+
+        [Fact]
+        public void PageWindowStart_leaves_a_break_between_paragraphs_where_it_is()
+        {
+            var xml = "<p>aa\u0964</p><pb ed=\"M\" n=\"2\"/><p>bb\u0964</p>";
+
+            Assert.Equal(xml.IndexOf("<pb"), Start(xml));
+        }
+
+        [Fact]
+        public void EnclosingParagraphEnd_is_just_past_the_closing_tag()
+        {
+            var xml = "<p>aa <pb ed=\"M\" n=\"2\"/>bb\u0964</p><p>cc\u0964</p>";
+
+            Assert.Equal(xml.IndexOf("<p>cc"), TeiPassageReader.EnclosingParagraphEnd(xml, xml.IndexOf("<pb")));
+        }
     }
 }
