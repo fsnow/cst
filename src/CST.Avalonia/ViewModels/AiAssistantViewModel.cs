@@ -674,8 +674,8 @@ public class AiAssistantViewModel : ReactiveTool
                     // The SELECTION's paragraph when there is one, not the scroll's. Building the window around
                     // the viewport is what let a selection near the bottom of the screen fall outside the window
                     // meant to explain it. Falls back to the reading position when nothing is selected, or when
-                    // the anchor cache could not place what was. (#649) For a book without paragraph numbers the
-                    // reading position is the page on screen. (#1193)
+                    // the anchor cache could not place what was. (#649) Where there is no positive paragraph
+                    // number the reading position is the page on screen. (#1193)
                     state.PassageReference,
                     state.SelectionText,
                     question,
@@ -2312,8 +2312,8 @@ public class AiAssistantViewModel : ReactiveTool
     /// nothing open yet, a page still settling, a volume whose paragraph numbering needs a sub-book code.
     ///
     /// <para>"Still settling" promises that trying again will work, so it is only for the transient case. A
-    /// book without paragraph numbers no longer reaches it (#1193); one with no page numbers either gets a
-    /// message that does not make that promise.</para>
+    /// book without paragraph numbers, or a non-positive paragraph readout, no longer reaches it (#1193); a book
+    /// with no page numbers either gets a message that does not make that promise.</para>
     /// </summary>
     internal static string Describe(ReaderStateProblem? problem) => problem switch
     {

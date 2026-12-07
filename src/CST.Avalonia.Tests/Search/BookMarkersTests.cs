@@ -46,17 +46,6 @@ namespace CST.Avalonia.Tests.Search
         }
 
         [Fact]
-        public void PageEnd_is_the_next_break_of_the_same_edition()
-        {
-            var xml = "<pb ed=\"M\" n=\"1\"/>a<pb ed=\"V\" n=\"9\"/>b<pb ed=\"M\" n=\"2\"/>c";
-            var m = BookMarkers.Build(xml);
-
-            Assert.Equal(xml.IndexOf("<pb ed=\"M\" n=\"2\"/>"), m.PageEnd(PageEdition.Myanmar, 0));
-            Assert.Equal(xml.Length, m.PageEnd(PageEdition.Myanmar, xml.IndexOf("c")));
-            Assert.Equal(xml.Length, m.PageEnd(PageEdition.Pts, 0));
-        }
-
-        [Fact]
         public void DistinctBookCodes_is_empty_for_a_non_multi_book()
         {
             // No enclosing book div → paragraphs carry no sub-book code.

@@ -511,7 +511,8 @@ namespace CST.Avalonia.ViewModels
         /// <summary>
         /// Whether the book carries any numbered paragraph (<c>&lt;p n=…&gt;</c>). Null until the XML has been read.
         /// False means <see cref="CurrentParagraph"/> will read <c>"*"</c> for good, not that it has yet to
-        /// settle, which is what lets the Assistant place such a book by its page instead. (#1193)
+        /// settle. The Assistant reads it to tell a book with nothing to place it by (no paragraph numbers and no
+        /// page breaks) from one whose position has simply not arrived yet. (#1193)
         /// </summary>
         public bool? HasParagraphNumbers
         {
@@ -1885,7 +1886,7 @@ namespace CST.Avalonia.ViewModels
         }
 
         // The status-bar page in an edition: the numbering a source's PDF counts in (Sources.Source.PageEdition,
-        // #1100), and the position the Assistant reports for a book without paragraph numbers (#1193).
+        // #1100), and the position the Assistant reports where there is no positive paragraph number (#1193).
         internal string PageFor(PageEdition edition) => edition switch
         {
             PageEdition.Vri => VriPage,

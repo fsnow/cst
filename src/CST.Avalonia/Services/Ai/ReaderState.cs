@@ -30,13 +30,14 @@ public enum ReaderStateProblem
 
     /// <summary>
     /// A book is open but its position is not known YET: the book's XML has not been read, or the view's anchor
-    /// cache has not been built, so the scroll-derived paragraph (or, for a book without paragraph numbers, the
-    /// page) still reads <c>"*"</c>. Transient: it clears once the cache is built.
+    /// cache has not been built, so the page readout (or, in a book with no page breaks, the paragraph readout)
+    /// still reads <c>"*"</c>. Transient: it clears once the cache is built.
     ///
-    /// <para><b>Only for a position that is still to come.</b> A book that carries no paragraph numbers at all
-    /// used to land here on every request, and since nothing ever changed that, the refusal never cleared
-    /// (#1193). Such a book now reports its page instead (<see cref="ReaderState.Page"/>), and one with neither
-    /// paragraph nor page numbers is <see cref="NoPositionMarkers"/>.</para>
+    /// <para><b>Only for a position that is still to come.</b> A book with no paragraph numbers, or a paragraph
+    /// readout that is not a positive number (the <c>n="0"</c> opening of s0402a), used to land here on every
+    /// request until something changed, and for the first nothing ever did (#1193). Both now report their page
+    /// instead (<see cref="ReaderState.Page"/>), and a book with neither paragraph nor page numbers is
+    /// <see cref="NoPositionMarkers"/>.</para>
     /// </summary>
     PositionUnknown,
 
@@ -59,8 +60,8 @@ public enum ReaderStateProblem
 
 /// <summary>What the user is looking at: the book, where in it, and what (if anything) they have selected.</summary>
 /// <param name="BookId">The open book's file name — what the bundler and the passage tool key on.</param>
-/// <param name="Paragraph">The paragraph the viewport is on. Null only for a book that carries no paragraph
-/// numbers, where <paramref name="Page"/> is the position instead. Exactly one of the two is set; read
+/// <param name="Paragraph">The paragraph the viewport is on. Null where the reader reports no positive
+/// paragraph number, and <paramref name="Page"/> is the position instead. Exactly one of the two is set; read
 /// <see cref="Position"/> rather than either. (#1193)</param>
 /// <param name="SelectionText">The user's selection, already through <c>SelectionPipeline.Normalize</c> —
 /// Latin, composed, whitespace-collapsed. Null means <i>nothing was selected</i>.</param>
@@ -103,12 +104,13 @@ public enum ReaderStateProblem
 /// the page carries, and page breaks are anchors. (#1193)</para>
 /// </param>
 /// <param name="Page">
-/// For a book that carries no paragraph numbers, the page the viewport is on, in the book's own page edition
-/// (Myanmar where it has one). Null whenever <paramref name="Paragraph"/> is set. (#1193)
+/// Where the reader reports no positive paragraph number, the page the viewport is on, in the book's own page
+/// edition (Myanmar where it has one). Null whenever <paramref name="Paragraph"/> is set. (#1193)
 ///
 /// <para>[observed, 2026-12-06] 15 of the 218 corpus books have no <c>&lt;p n=…&gt;</c>; 13 of them carry page
-/// breaks (ten Myanmar, three ed="O"). The page is cited as printed, rather than numbering the paragraphs by
-/// position, because a synthesized number would be cited and appear nowhere in the text.</para>
+/// breaks (ten Myanmar, three ed="O"). Six more (s0402a-s0404t) open with <c>&lt;p n="0"&gt;</c>. The page is
+/// cited as printed, rather than numbering the paragraphs by position, because a synthesized number would be
+/// cited and appear nowhere in the text.</para>
 /// </param>
 public sealed record ReaderState(
     string BookId,
@@ -119,8 +121,8 @@ public sealed record ReaderState(
     Models.ReadingPositionToken? ReadingPosition = null,
     NavigationReference.Page? Page = null)
 {
-    /// <summary>Where the viewport is, as a reference the passage tool resolves: the paragraph, or the page for a
-    /// book without paragraph numbers. (#1193)</summary>
+    /// <summary>Where the viewport is, as a reference the passage tool resolves: the paragraph, or the page where
+    /// there is no positive paragraph number. (#1193)</summary>
     public NavigationReference Position =>
         Paragraph is int paragraph
             ? new NavigationReference.Paragraph(paragraph)
@@ -132,7 +134,9 @@ public sealed record ReaderState(
     /// of the screen fall outside the window meant to explain it. (#649)
     ///
     /// <para>A book without paragraph numbers has no selection paragraph either, so it always gets its page; the
-    /// passage tool then builds the window around the selection, searching from that page's start. (#1193)</para>
+    /// passage tool then builds the window around the selection, searching from where the page window opens (the
+    /// start of the paragraph the page break falls in, <c>TeiPassageReader.PageWindowStart</c>), not from the
+    /// break. (#1193)</para>
     /// </summary>
     public NavigationReference PassageReference =>
         SelectionParagraph is int selected ? new NavigationReference.Paragraph(selected) : Position;
@@ -213,7 +217,7 @@ public interface IReaderStateService
 /// <list type="bullet">
 /// <item><b>Unknown position.</b> <c>AiContextRequest.Reference</c> is nullable and a null reference reads from
 /// the BOOK START, so falling through would answer confidently about the wrong passage, with an app-rendered
-/// citation vouching for it. "Unknown" means not known yet; a book with no paragraph numbers is not that, and
+/// citation vouching for it. "Unknown" means not known yet; a missing or non-positive paragraph number is not that, and
 /// reports its page instead — see <see cref="ResolvePosition"/>. (#1193)</item>
 /// <item><b>Multi volumes.</b> Paragraph numbering restarts per sub-book, so a bare number is ambiguous — and
 /// <c>BookMarkers.PositionOfParagraph(n, null)</c> returns the FIRST match across all of them rather than
@@ -389,14 +393,16 @@ public sealed class ReaderStateService : IReaderStateService
     ///
     /// <list type="bullet">
     /// <item>A positive paragraph number is the position, exactly as before #1193.</item>
-    /// <item>Otherwise, a book KNOWN to carry no paragraph numbers (<paramref name="hasParagraphNumbers"/>
-    /// false) is placed by its page in <see cref="PageEditionFor"/>'s edition. Its paragraph reads <c>"*"</c>
-    /// forever, so waiting for it is what left the Assistant refusing on these books for good.</item>
-    /// <item>Such a book with no page breaks either is <see cref="ReaderStateProblem.NoPositionMarkers"/>:
-    /// there is nothing to place it by, and saying "try again" would be untrue.</item>
-    /// <item>Everything else is <see cref="ReaderStateProblem.PositionUnknown"/>, the transient case: the XML
-    /// not read yet (<paramref name="hasParagraphNumbers"/> null), or the anchor cache not built, so the
-    /// paragraph or the page still reads <c>"*"</c>.</item>
+    /// <item>Otherwise, in ANY book, the page in <see cref="PageEditionFor"/>'s edition. Waiting for a
+    /// paragraph that never comes is what left the Assistant refusing for good: a book with no paragraph
+    /// numbers reads <c>"*"</c> forever, and [observed] s0402a-s0404t open with <c>&lt;p n="0"&gt;</c>, so their
+    /// readout is <c>"0"</c> until the reader scrolls past it.</item>
+    /// <item>A page readout still <c>"*"</c> is <see cref="ReaderStateProblem.PositionUnknown"/>, the transient
+    /// case: the anchor cache is not built yet.</item>
+    /// <item>A book with no page editions: <see cref="ReaderStateProblem.NoPositionMarkers"/> if it has no
+    /// paragraph numbers either, since there is nothing to place it by and "try again" would be untrue;
+    /// otherwise <see cref="ReaderStateProblem.PositionUnknown"/>, as before (its paragraph has not arrived, or
+    /// the XML has not been read, <paramref name="hasParagraphNumbers"/> null).</item>
     /// </list>
     /// </summary>
     /// <param name="currentParagraph">The view model's paragraph readout; <c>"*"</c> means none.</param>
@@ -409,15 +415,15 @@ public sealed class ReaderStateService : IReaderStateService
         if (int.TryParse(currentParagraph, out var paragraph) && paragraph > 0)
             return (paragraph, null, null);
 
-        if (hasParagraphNumbers != false)
-            return (null, null, ReaderStateProblem.PositionUnknown);
+        if (PageEditionFor(editions) is PageEdition edition)
+        {
+            return TryParsePage(pageFor(edition), out var volume, out var number)
+                ? (null, new NavigationReference.Page(edition, number, volume), null)
+                : (null, null, ReaderStateProblem.PositionUnknown);
+        }
 
-        if (PageEditionFor(editions) is not PageEdition edition)
-            return (null, null, editions is null ? ReaderStateProblem.PositionUnknown : ReaderStateProblem.NoPositionMarkers);
-
-        return TryParsePage(pageFor(edition), out var volume, out var number)
-            ? (null, new NavigationReference.Page(edition, number, volume), null)
-            : (null, null, ReaderStateProblem.PositionUnknown);
+        return (null, null,
+            hasParagraphNumbers == false ? ReaderStateProblem.NoPositionMarkers : ReaderStateProblem.PositionUnknown);
     }
 
     /// <summary>The status bar's page form — <c>"23"</c> or <c>"1.23"</c> — as a volume and a page.</summary>

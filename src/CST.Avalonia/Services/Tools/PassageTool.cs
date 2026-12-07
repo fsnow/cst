@@ -19,10 +19,12 @@ namespace CST.Avalonia.Services.Tools
     /// cursor to a start position, reads the book XML, and runs <see cref="TeiPassageReader"/>. Headless; needs
     /// the XML dir. Chapter and raw-anchor references are not resolved (they return an empty window).
     ///
-    /// <para><b>A page reference reads that page and stops at its end.</b> It exists for the books that carry
-    /// no paragraph numbers, where the page is the only position the reader can report: the Assistant asks for
-    /// the page on screen, and a window that ran on into the next one would describe text the reader may not be
-    /// looking at. The window is cited by page, since there is no paragraph number to cite. (#1193)</para>
+    /// <para><b>A page reference reads from that page.</b> The Assistant uses one wherever the reader cannot
+    /// report a paragraph: books with no paragraph numbers, and a readout such as the <c>n="0"</c> opening of
+    /// s0402a. The window opens at the start of the paragraph the page break falls in, or of its sentence where
+    /// the paragraph is long (<see cref="TeiPassageReader.PageWindowStart"/>), so it does not open mid-sentence,
+    /// and then runs for the ordinary budget. Where the window has no paragraph number it is cited by the range
+    /// of pages it covers. (#1193)</para>
     /// </summary>
     public sealed class PassageTool : IPassageTool
     {
@@ -104,6 +106,15 @@ namespace CST.Avalonia.Services.Tools
 
             var budget = Math.Clamp(request.MaxChars, 1, MaxPassageChars);
 
+            // A page reference opens at the paragraph (or, where that is far back, the sentence) its page break
+            // falls in: the breaks sit one word into a paragraph, so a window from the break itself would open
+            // mid-sentence. Kept inside the section, like every other window. (#1193)
+            var page = request.Cursor is null ? request.Reference as NavigationReference.Page : null;
+            int? pageStart = null;
+            if (page is not null)
+                pageStart = Math.Max(
+                    TeiPassageReader.PageWindowStart(xml, startPos), markers.EnclosingDivRange(startPos).Start);
+
             // With a selection, the window is built AROUND it instead of from the paragraph's start, so the
             // words the reader highlighted are always inside the context sent to explain them. (#649)
             //
@@ -111,7 +122,10 @@ namespace CST.Avalonia.Services.Tools
             // the selection is. That bound is load-bearing rather than an optimisation: this canon is
             // pericope-built and formulaic passages repeat verbatim across books, so an unbounded search
             // could centre the window on a different occurrence entirely and caption it confidently.
-            var selectionSpan = LocateSelection(xml, startPos, markers, request.SelectionText);
+            //
+            // For a page the search starts where the page window does, not at the break, so a selection above
+            // the break, in the lead-in of the paragraph it falls in, is found. (#1193)
+            var selectionSpan = LocateSelection(xml, pageStart ?? startPos, markers, request.SelectionText);
 
             if (!string.IsNullOrWhiteSpace(request.SelectionText))
             {
@@ -126,15 +140,15 @@ namespace CST.Avalonia.Services.Tools
             // request whose selection opened a sutta grew backwards into the previous one. Not crossing a
             // <div> is a property of the context, not a reward for having found the selection.
             //
-            // For a page reference the stand-in span is the page, not the paragraph the page break happens to
-            // fall in, which is a fragment of whatever was printed across the break. (#1193)
-            var page = request.Cursor is null ? request.Reference as NavigationReference.Page : null;
+            // For a page reference the stand-in span is the whole paragraph the page break falls in, from where
+            // the page window opens. (#1193)
             var fallbackSpan = selectionSpan
                 ?? (string.IsNullOrWhiteSpace(request.SelectionText)
                     ? null
-                    : (startPos, page is not null
-                        ? Math.Min(markers.PageEnd(page.Edition, startPos), markers.EnclosingDivRange(startPos).End)
-                        : ParagraphEnd(xml, startPos, markers)));
+                    : pageStart is int from
+                        ? (from, Math.Min(TeiPassageReader.EnclosingParagraphEnd(xml, startPos),
+                            markers.EnclosingDivRange(startPos).End))
+                        : (startPos, ParagraphEnd(xml, startPos, markers)));
 
             var w = fallbackSpan is { } span
                 ? TeiPassageReader.ReadWindowAroundSelection(
@@ -145,18 +159,21 @@ namespace CST.Avalonia.Services.Tools
                 // sentence so the hit is read with its governing clause. A paragraph reference already
                 // starts clean - no snap.
                 : TeiPassageReader.ReadWindow(
-                    xml, startPos, budget,
+                    // A page window then runs on for the ordinary budget, like any window, ending at a sentence
+                    // boundary. It is not stopped at the next page break: in e0901n-e0907n a break marks each
+                    // short printed line, and the text below the readout's page is what is on screen. (#1193)
+                    xml, pageStart ?? startPos, budget,
                     request.IncludeFootnotes, request.OutputScript, markers,
                     snapStartToSentence: request.Cursor.HasValue,
-                    structuredNotes: request.StructuredNotes,
-                    // A page is read to its end and no further. (#1193)
-                    endLimit: page is null ? null : markers.PageEnd(page.Edition, startPos));
+                    structuredNotes: request.StructuredNotes);
 
             return new PassageResult(
                 BookId: request.BookId,
                 // By page where the reader asked by page and the window carries no paragraph number: without
-                // this, every such window would be cited as "start of book" wherever in the book it was. Only
-                // for page references, so a paragraph window keeps the citation it always had. (#1193)
+                // this, every such window would be cited as "start of book" wherever in the book it was. Named
+                // as the range of pages the window covers, in the edition asked for. Only for page references,
+                // and only where the window has no paragraph number, so every window that has one keeps the
+                // citation it always had. (#1193)
                 NormalizedReference: page is not null && w.ParagraphNumber is null
                     ? DescribePages(page.Edition, w.Pages)
                     : Describe(

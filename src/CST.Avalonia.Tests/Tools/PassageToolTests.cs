@@ -60,12 +60,17 @@ namespace CST.Avalonia.Tests.Tools
             }
         }
 
-        // A book with no paragraph numbers, as 15 corpus books are (#1193): only page breaks place the text.
+        // A book with no paragraph numbers, as 15 corpus books are (#1193): only page breaks place the text. Each
+        // break sits as it does in the corpus, one word into a paragraph and after any heading.
         private const string PageOnlyXml =
-            "<body><p rend=\"centre\">title।</p>" +
-            "<pb ed=\"M\" n=\"0.0001\"/><p rend=\"bodytext\">alpha bravo। charlie delta।</p>" +
-            "<pb ed=\"M\" n=\"0.0002\"/><p rend=\"bodytext\">echo foxtrot। golf hotel।</p>" +
-            "<pb ed=\"M\" n=\"0.0003\"/><p rend=\"bodytext\">india juliet।</p>" +
+            "<body><p rend=\"centre\">title\u0964</p>" +
+            "<p rend=\"bodytext\">zulu <pb ed=\"M\" n=\"0.0001\"/>alpha bravo\u0964 charlie delta\u0964</p>" +
+            "<p rend=\"subhead\">rubric</p>" +
+            "<p rend=\"bodytext\">echo <pb ed=\"M\" n=\"0.0002\"/>foxtrot golf\u0964 hotel india\u0964</p>" +
+            "<p rend=\"bodytext\">juliet kilo\u0964</p>" +
+            "<p rend=\"subhead\">caption</p>" +
+            "<p rend=\"bodytext\">lima <pb ed=\"M\" n=\"0.0003\"/>mike november\u0964 oscar papa\u0964</p>" +
+            "<p rend=\"bodytext\">quebec romeo\u0964</p>" +
             "</body>";
 
         private static async Task<PassageResult> FetchFromPageOnlyBook(PassageRequest request)
@@ -84,21 +89,55 @@ namespace CST.Avalonia.Tests.Tools
         }
 
         [Fact]
-        public async Task FetchPassage_by_page_reads_that_page_and_stops_at_its_end()
+        public async Task FetchPassage_by_page_opens_at_the_paragraph_its_break_falls_in_and_runs_on()
         {
-            // #1193: the Assistant asks for the page on screen. A window running on into the next page would
-            // describe text the reader may not be looking at, however much budget is left.
+            // #1193: the window opens at the start of the paragraph the page's break falls in, so not
+            // mid-sentence, and runs on for the budget rather than stopping at the next break: in e0901n-e0907n a
+            // break marks each printed line, and the text below the readout's page is what is on screen.
             var r = await FetchFromPageOnlyBook(new PassageRequest(
                 "e0901n.nrf.xml", new NavigationReference.Page(PageEdition.Myanmar, 2, 0),
                 MaxChars: 2400, OutputScript: Script.Devanagari));
 
-            Assert.Contains("echo", r.Text);
-            Assert.Contains("hotel", r.Text);
+            Assert.StartsWith("echo foxtrot", r.Text);
+            Assert.DoesNotContain("rubric", r.Text);  // the heading before the page's paragraph
             Assert.DoesNotContain("delta", r.Text);
-            Assert.DoesNotContain("india", r.Text);
+            Assert.Contains("caption", r.Text);
+            Assert.EndsWith("quebec romeo\u0964", r.Text);
             Assert.Null(r.ParagraphNumber);
-            Assert.Equal("Myanmar page 2", r.NormalizedReference);
-            Assert.Equal(new[] { new CST.Search.SnippetPageRef(PageEdition.Myanmar, 0, 2) }, r.Pages);
+
+            // Cited by the range of pages it covers: it opens in page 1's last paragraph.
+            Assert.Equal("Myanmar pages 1-3", r.NormalizedReference);
+            Assert.Equal(new[] { 1, 2, 3 }, r.Pages.Select(p => p.Number));
+        }
+
+        [Fact]
+        public async Task A_selection_above_the_page_break_is_found()
+        {
+            // The page readout names the break at the top of the viewport, and the words before it in the same
+            // paragraph are on screen too. The search starts where the window opens, not at the break.
+            // "dhamma" occurs twice: above page 2's break, and further down. The selection is the first.
+            const string dhamma = "\u0927\u092E\u094D\u092E";
+            var xml = "<body><p rend=\"bodytext\">aa\u0964 <pb ed=\"M\" n=\"0.0001\"/>bb\u0964</p>" +
+                      $"<p rend=\"bodytext\">{dhamma} cc <pb ed=\"M\" n=\"0.0002\"/>dd\u0964</p>" +
+                      "<p rend=\"bodytext\">s1\u0964 s2\u0964 s3\u0964 s4\u0964 s5\u0964 s6\u0964</p>" +
+                      $"<p rend=\"bodytext\">{dhamma} ff\u0964</p></body>";
+
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-sel-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(dir, "e0901n.nrf.xml"), xml, Encoding.Unicode);
+                var r = await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
+                    "e0901n.nrf.xml", new NavigationReference.Page(PageEdition.Myanmar, 2, 0),
+                    MaxChars: 2400, OutputScript: Script.Devanagari, SelectionText: "dhamma"));
+
+                Assert.Contains("cc", r.Text);         // built around the occurrence above the break
+                Assert.DoesNotContain("ff", r.Text);   // not the one a search from the break would find
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
         }
 
         [Fact]

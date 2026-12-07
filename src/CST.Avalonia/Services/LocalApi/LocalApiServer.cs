@@ -757,7 +757,7 @@ namespace CST.Avalonia.Services.LocalApi
                                 task.Value,
                                 reader.BookId,
                                 req.OutputLanguage ?? "English",
-                                // The scroll paragraph, or the page for a book without paragraph numbers. (#1193)
+                                // The scroll paragraph, or the page where there is no positive one. (#1193)
                                 reader.Position,
                                 reader.SelectionText,
                                 req.UserQuestion,

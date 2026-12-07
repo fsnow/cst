@@ -44,15 +44,39 @@ public class ReaderStatePositionTests
     [Theory]
     [InlineData(true)]
     [InlineData(null)]
-    public void A_book_with_paragraph_numbers_or_not_yet_read_is_still_settling_until_its_paragraph_arrives(
-        bool? hasParagraphNumbers)
+    public void Before_the_anchor_cache_is_built_any_book_is_still_settling(bool? hasParagraphNumbers)
     {
-        // The transient case keeps its refusal: the anchor cache is not built, or the XML not read yet. A page
-        // is resolved here, and must not be used — this book's position is its paragraph.
+        // The transient case keeps its refusal: both readouts are still "*".
         var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers, MyanmarOnly, Pages((PageEdition.Myanmar, "40")));
+            "*", hasParagraphNumbers, MyanmarOnly, Pages());
 
         Assert.Null(paragraph);
+        Assert.Null(page);
+        Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
+    }
+
+    [Theory]
+    [InlineData("0")]      // s0402a-s0404t open with <p n="0">
+    [InlineData("585a")]   // e0814n
+    [InlineData("*")]
+    public void A_paragraph_readout_that_is_not_a_positive_number_falls_back_to_the_page_in_any_book(string readout)
+    {
+        // Reviewer finding on #1193: "0" stuck the Assistant at "still settling" at the opening of six books
+        // until the reader scrolled.
+        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
+            readout, hasParagraphNumbers: true, MyanmarOnly, Pages((PageEdition.Myanmar, "1")));
+
+        Assert.Null(problem);
+        Assert.Null(paragraph);
+        Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 1, 0), page);
+    }
+
+    [Fact]
+    public void A_paragraph_book_with_no_page_breaks_waits_for_its_paragraph_as_before()
+    {
+        var (_, page, problem) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers: true, Array.Empty<PageEdition>(), Pages());
+
         Assert.Null(page);
         Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
     }
@@ -191,15 +215,33 @@ public class ReaderStatePositionTests
             if (ReaderStateService.PageEditionFor(markers.Editions()) is not PageEdition edition) continue;
 
             checkedBooks++;
+            var xml = File.ReadAllText(file, Encoding.Unicode);
+
+            // Every page window opens at a paragraph or a sentence, never mid-sentence, except where neither is
+            // within reach of the break (#1193). [observed, 2026-12-06] Every break in these books sits inside
+            // a paragraph, one word in, so a window from the break alone would always open mid-sentence.
+            foreach (var (volume, number) in markers.Pages(edition))
+            {
+                int pb = markers.PositionOfPage(edition, number, volume);
+                int start = TeiPassageReader.PageWindowStart(xml, pb);
+                bool clean = xml.AsSpan(start).StartsWith("<p") || (start > 0 && xml[start - 1] == '\u0964')
+                             || (start > 0 && xml[start - 1] == '\u0965');
+                if (!clean && start != pb)
+                    failures.Add($"{name} {edition} {volume}.{number}: window opens at neither a paragraph, a sentence nor the break");
+            }
+
             var pages = markers.Pages(edition);
             foreach (var (volume, number) in new[] { pages[0], pages[pages.Count / 2], pages[^1] })
             {
                 var r = await tool.FetchPassageAsync(new PassageRequest(
                     name, new NavigationReference.Page(edition, number, volume), MaxChars: 2400));
 
-                var expected = PassageTool.DescribePages(
-                    edition, new[] { new SnippetPageRef(edition, volume, number) });
-                if (string.IsNullOrWhiteSpace(r.Text) || r.NormalizedReference != expected)
+                // A window of the ordinary size (the page itself can be one printed line), covering the page asked
+                // for, and cited by the pages it covers.
+                bool coversPage = r.Pages.Any(p => p.Edition == edition && p.Volume == volume && p.Number == number);
+                bool shortOfTheEnd = r.Text.Length < 1000 && r.NextCursor is not null;
+                if (string.IsNullOrWhiteSpace(r.Text) || shortOfTheEnd || !coversPage
+                    || r.NormalizedReference != PassageTool.DescribePages(edition, r.Pages))
                     failures.Add($"{name} {edition} {volume}.{number}: '{r.NormalizedReference}', {r.Text.Length} chars");
             }
         }

@@ -315,8 +315,9 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   gathered, so the same position answers differently per task). NOTE the body carries ONLY what a user would
   choose: the book, position and selection come from the LIVE reader, not from you - to preview a specific
   passage, drive the reader with `/v1/navigate` first (which needs the remote-control permission described
-  above), then call this. In a book with no paragraph numbers the window is the printed page on screen, and
-  the normalized reference names that page (e.g. `Myanmar page 23`).
+  above), then call this. Where the reader shows no paragraph number (a book with none), the window is
+  read from the page on screen: it opens at the start of the paragraph that page's break falls in, runs for the
+  normal budget, and the normalized reference names the range of pages it covers (e.g. `Myanmar pages 22-24`).
   REFUSALS: it answers `409 { error, reason }` rather than guess, because a bundle describing a passage the user
   is NOT looking at is worse than no bundle. `reason` is one of: `no-book-open`; `position-unknown` (the reading
   position is derived from scroll and has not settled - transient, retry in a moment); `no-position-markers` (the

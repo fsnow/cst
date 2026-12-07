@@ -360,17 +360,6 @@ namespace CST.Search
             return found;
         }
 
-        /// <summary>
-        /// Where the page in effect at <paramref name="pos"/> ends: the next page break of the same
-        /// <paramref name="edition"/> after it, or the end of the document. (#1193)
-        /// </summary>
-        public int PageEnd(PageEdition edition, int pos)
-        {
-            if (!_pages.TryGetValue(edition, out var list)) return _length;
-            var idx = UpperBound(list.Count, i => list[i].Pos <= pos);
-            return idx < list.Count ? list[idx].Pos : _length;
-        }
-
         /// <summary>The (volume, page) of every page break in one edition, in document order. Empty when the book
         /// has none in that edition.</summary>
         public IReadOnlyList<(int Volume, int Number)> Pages(PageEdition edition) =>

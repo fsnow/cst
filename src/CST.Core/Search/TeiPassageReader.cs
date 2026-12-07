@@ -19,15 +19,10 @@ namespace CST.Search
     {
         public static PassageWindow ReadWindow(
             string xml, int startPos, int maxChars, bool includeVariants, Script outputScript, BookMarkers markers,
-            bool snapStartToSentence = false, bool structuredNotes = false, int? endLimit = null)
+            bool snapStartToSentence = false, bool structuredNotes = false)
         {
             startPos = Math.Clamp(startPos, 0, xml.Length);
             if (maxChars < 1) maxChars = 1;
-
-            // Where the window must stop even with budget left: the end of a printed page, for a book whose
-            // only position is its page (#1193). Unset, the walk may run to the end of the document, which is
-            // what every other caller has always had.
-            int limit = endLimit is int l ? Math.Clamp(l, startPos, xml.Length) : xml.Length;
 
             // A cursor from `occurrences` points at the hit (mid-sentence); pull the start back to the enclosing
             // sentence start so the reader gets the governing clause, not a headless predicate. Bounded by the
@@ -44,7 +39,7 @@ namespace CST.Search
                 var snapNotes = TeiText.NoteRegions(xml, floor, startPos);
                 int candidate = SnapBackToSentenceStart(xml, startPos, floor, snapNotes);
                 if (candidate < startPos
-                    && WalkForward(xml, candidate, maxChars, includeVariants, limit) > startPos)
+                    && WalkForward(xml, candidate, maxChars, includeVariants, xml.Length) > startPos)
                     readStart = candidate;
             }
 
@@ -74,7 +69,7 @@ namespace CST.Search
                 // of malformation as the tail this nudge exists to prevent, mirrored. Requiring the whole
                 // note to fit is narrower than making that check note-aware, which would move where every
                 // window ends. (ultrareview; the check itself is #917)
-                int fromNoteStart = WalkForward(xml, noteStart, maxChars, includeVariants && !structuredNotes, limit);
+                int fromNoteStart = WalkForward(xml, noteStart, maxChars, includeVariants && !structuredNotes, xml.Length);
                 readStart = fromNoteStart > startPos && fromNoteStart >= noteEnd ? noteStart : noteEnd;
                 break;
             }
@@ -82,7 +77,7 @@ namespace CST.Search
             // When returning structured notes, size the window with notes SKIPPED (never entered), so the end
             // (and thus nextCursor) can't land mid-note and leave an unmatched brace / apparatus in the clean
             // base text — even if includeFootnotes is also set. (#267 review, Defect 2)
-            int end = WalkForward(xml, readStart, maxChars, includeNotes: includeVariants && !structuredNotes, limit);
+            int end = WalkForward(xml, readStart, maxChars, includeNotes: includeVariants && !structuredNotes, xml.Length);
 
             return Materialize(xml, readStart, end, maxChars, includeVariants, outputScript, markers, structuredNotes);
         }
@@ -391,6 +386,66 @@ namespace CST.Search
         /// reading intent a passage window is built to serve. (#672)
         /// </summary>
         public const int MaxSelectionChars = 20_000;
+
+        /// <summary>
+        /// How far back, in rendered characters, a page window may open before its page break to start at a
+        /// paragraph or a sentence. A quarter of the Assistant's 2,400-character window, so a long paragraph
+        /// cannot fill the window with the previous page. [suggestion] Chosen, not measured. (#1193)
+        /// </summary>
+        public const int DefaultPageReach = 600;
+
+        /// <summary>
+        /// Where a reading window for a printed page should open, so that it does not open mid-sentence. (#1193)
+        ///
+        /// <para><b>[observed, 2026-12-06] Why not at the page break.</b> In the corpus books placed by page,
+        /// every <c>&lt;pb&gt;</c> sits inside a <c>&lt;p&gt;</c> and never at its start. [fsnow]: <i>"Since page
+        /// markers are in footnote position -- after the first word of the page, and always after headings -- it
+        /// will usually be mid-sentence. Not ideal"</i>.</para>
+        ///
+        /// <para><b>The rule</b>, in order of preference: the start of the paragraph the break falls in; if that is
+        /// more than <paramref name="reach"/> rendered characters back (paragraphs in e1102n run to 26,000
+        /// characters), the start of the sentence the break falls in; if that too is out of reach, the break
+        /// itself. A heading is a paragraph of its own before the one holding the break, so it is never reached.
+        /// A break outside any paragraph is returned unchanged.</para>
+        ///
+        /// <para><b>Only the start.</b> The window then runs on for its ordinary budget and ends at a sentence
+        /// boundary, as any window does. It is not stopped at the next page break: in e0901n-e0907n a page break
+        /// marks each short printed line, so a page is a line or two, and the reader's page readout names the
+        /// marker at the top of the viewport while the text below it is what is on screen.</para>
+        /// </summary>
+        /// <param name="pageStart">The page's own <c>&lt;pb&gt;</c>.</param>
+        public static int PageWindowStart(string xml, int pageStart, int reach = DefaultPageReach)
+        {
+            pageStart = Math.Clamp(pageStart, 0, xml.Length);
+
+            int open = EnclosingParagraphOpen(xml, pageStart);
+            if (open < 0) return pageStart;
+            if (RenderedLength(xml, open, pageStart, includeNotes: false) <= reach) return open;
+
+            var notes = TeiText.NoteRegions(xml, open, pageStart);
+            int sentence = SnapBackToSentenceStart(xml, pageStart, open, notes);
+            return RenderedLength(xml, sentence, pageStart, includeNotes: false) <= reach ? sentence : pageStart;
+        }
+
+        /// <summary>The end of the <c>&lt;p&gt;</c> containing <paramref name="pos"/> (just past its closing
+        /// tag), or <paramref name="pos"/> when it is between paragraphs. (#1193)</summary>
+        public static int EnclosingParagraphEnd(string xml, int pos)
+        {
+            if (EnclosingParagraphOpen(xml, pos) < 0) return pos;
+            int close = xml.IndexOf("</p>", pos, StringComparison.Ordinal);
+            return close < 0 ? xml.Length : close + "</p>".Length;
+        }
+
+        // The position of the opening tag of the <p> that contains pos, or -1 when pos is between paragraphs.
+        private static int EnclosingParagraphOpen(string xml, int pos)
+        {
+            if (pos <= 0) return -1;
+            int close = xml.LastIndexOf("</p>", pos - 1, StringComparison.Ordinal);
+            int open = Math.Max(
+                xml.LastIndexOf("<p ", pos - 1, StringComparison.Ordinal),
+                xml.LastIndexOf("<p>", pos - 1, StringComparison.Ordinal));
+            return open > close ? open : -1;
+        }
 
         /// <summary>
         /// How far one hop may scan for a sentence boundary before concluding it is not looking at a sentence.
