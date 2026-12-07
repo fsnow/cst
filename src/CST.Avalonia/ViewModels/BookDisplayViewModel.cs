@@ -528,14 +528,25 @@ namespace CST.Avalonia.ViewModels
         /// <summary>
         /// The verse at the top of the viewport, in a book with neither paragraph numbers nor page breaks, which
         /// the app numbers (<see cref="GeneratedVerses"/>): <c>"312"</c>, or <c>"2.14"</c> for chapter 2. Always
-        /// <c>"*"</c> in every other book, and in such a book until the view's anchor cache is built. The
-        /// Assistant places the reader by it. (#1193)
+        /// <c>"*"</c> in every other book, and in such a book until the view's anchor cache is built;
+        /// <see cref="GeneratedVerses.BeforeFirstLabel"/> above the first verse. The Assistant places the reader
+        /// by it. (#1193)
         /// </summary>
         public string CurrentVerse
         {
             get => _currentVerse;
             internal set => this.RaiseAndSetIfChanged(ref _currentVerse, value);
         }
+
+        /// <summary>
+        /// Whether the book has anything a position can be given by: paragraph numbers, page breaks, or verses
+        /// the app numbers. Null until the XML has been read. False is not transient: such a book's readouts are
+        /// "*" for good, and the Assistant refuses it as having no position markers rather than as still
+        /// settling, which is how #1193 began. [observed, 2026-12-06] No installed book is false. (#1193)
+        /// </summary>
+        public bool? HasPositionMarkers =>
+            _hasParagraphNumbers is not bool paragraphs ? null
+            : paragraphs || _editions is { Count: > 0 } || _verses is not null;
 
         /// <summary>The verse readout from the view's status tick: a verse label, or <c>"*"</c>. (#1193)</summary>
         public void UpdateCurrentVerse(string verse)
@@ -1360,8 +1371,10 @@ namespace CST.Avalonia.ViewModels
                     // not vary with whether the reader arrived here from a search.
                     var markers = BookMarkers.Build(xmlContent);
                     _editions = markers.Editions();
-                    _hasParagraphNumbers = markers.HasParagraphs;
+                    // Verses before the paragraph flag: HasPositionMarkers reads all three, and is null until
+                    // the flag is set.
                     _verses = markers.Verses;
+                    _hasParagraphNumbers = markers.HasParagraphs;
                     _logger.Debug("Page editions for {FileName}: {Editions}; paragraph numbers: {HasParagraphs}; " +
                         "verses numbered by the app: {Verses}",
                         _book.FileName, string.Join(",", _editions), _hasParagraphNumbers,
@@ -2216,7 +2229,11 @@ namespace CST.Avalonia.ViewModels
                 _ => "*",
             }, CurrentParagraph,
             // Only a book the app numbers shows a verse field (#1193).
-            verse: _verses is null ? null : CurrentVerse,
+            // Above the first verse the readout is "before the first", and the bar shows the first verse.
+            verse: _verses is null ? null
+                : CurrentVerse == GeneratedVerses.BeforeFirstLabel && _verses.Units.Count > 0
+                    ? _verses.Label(_verses.Units[0])
+                    : CurrentVerse,
             passages: _verses is { AllVerse: false });
             var oldText = PageReferencesText;
             PageReferencesText = newText;

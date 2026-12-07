@@ -730,6 +730,11 @@ namespace CST.Avalonia.Services.LocalApi
                         {
                             Services.Ai.ReaderStateProblem.PositionUnknown =>
                                 ("The reading position could not be determined.", "position-unknown"),
+                            // Not transient, so not position-unknown, which tells a caller to retry. No installed
+                            // book reaches it; kept so a future one is refused honestly. (#1193)
+                            Services.Ai.ReaderStateProblem.NoPositionMarkers =>
+                                ("This book has nothing the reader can number, so the passage on screen cannot be " +
+                                 "identified.", "no-position-markers"),
                             Services.Ai.ReaderStateProblem.AmbiguousInMultiBook =>
                                 ("This is a multi-book volume, where a paragraph number needs a sub-book code " +
                                  "the reader does not report — so the passage cannot be identified unambiguously.",

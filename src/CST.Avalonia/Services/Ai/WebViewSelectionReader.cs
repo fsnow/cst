@@ -36,7 +36,8 @@ public static class WebViewSelectionReader
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// The selection and the paragraph it starts in, as JSON: <c>{"t": text, "p": paragraph}</c>.
+    /// The selection, the paragraph it starts in and the verse it starts in, as JSON:
+    /// <c>{"t": text, "p": paragraph, "v": verse}</c>.
     ///
     /// <para><b>The paragraph is found in DOCUMENT ORDER, not by geometry.</b> Comparing the selection's pixel top
     /// with an anchor's was a race between an empty inline <c>&lt;a&gt;</c> box and a text line, with anchor
@@ -44,14 +45,32 @@ public static class WebViewSelectionReader
     /// the previous one, which can be in the previous sutta. Anchor names carry a book-code suffix in Multi
     /// volumes (<c>para548_dn1</c>) and can be a printed range (<c>para548-9</c>). (#649)</para>
     ///
+    /// <para><b>The verse the same way</b>, in a book the app numbers by verse (#1193): the last verse anchor
+    /// before the selection in document order, its label ("312", "2.14"). Not the scroll position: e0608n's
+    /// verses nearly all end with the same half-line, so a search from the verse at the top of the screen found
+    /// the first copy, not the one selected. <c>"0"</c> (<c>GeneratedVerses.BeforeFirstLabel</c>) when the
+    /// selection is above the first verse, in the headings or an unnumbered opening stanza; empty in a book
+    /// with no verse anchors.</para>
+    ///
     /// <para><b>It must end in a top-level <c>return</c></b> — see the class remarks.</para>
     /// </summary>
     public const string Script = @"
         var sel = window.getSelection ? window.getSelection() : null;
         var text = sel ? sel.toString() : '';
         var para = '';
+        var verse = '';
         if (sel && sel.rangeCount > 0 && text.length > 0) {
             var startNode = sel.getRangeAt(0).startContainer;
+            var verses = document.querySelectorAll('a[name^=""cstverse-""]');
+            if (verses.length > 0) {
+                var bestVerse = null;
+                for (var k = 0; k < verses.length; k++) {
+                    var relv = verses[k].compareDocumentPosition(startNode);
+                    if (relv === 0 || (relv & Node.DOCUMENT_POSITION_FOLLOWING)) bestVerse = verses[k];
+                    else break;
+                }
+                verse = bestVerse ? bestVerse.name.substring(9) : '0';
+            }
             var anchors = document.querySelectorAll('a[name]');
             var best = null;
             for (var i = 0; i < anchors.length; i++) {
@@ -78,7 +97,7 @@ public static class WebViewSelectionReader
                 para = t;
             }
         }
-        return JSON.stringify({ t: text, p: para });";
+        return JSON.stringify({ t: text, p: para, v: verse });";
 
     /// <summary>Why a read produced no selection. <see cref="None"/> means it did.</summary>
     public enum Failure
@@ -98,7 +117,10 @@ public static class WebViewSelectionReader
         Stale,
     }
 
-    public readonly record struct Result(string? Text, int? Paragraph, Failure Failure, string? Detail, long ElapsedMs);
+    /// <param name="Verse">The label of the verse the selection starts in, in a book the app numbers by verse;
+    /// null in every other book. (#1193)</param>
+    public readonly record struct Result(
+        string? Text, int? Paragraph, Failure Failure, string? Detail, long ElapsedMs, string? Verse = null);
 
     /// <summary>
     /// Run <see cref="Script"/> through <paramref name="evaluate"/> and decode the answer.
@@ -149,12 +171,13 @@ public static class WebViewSelectionReader
         if (raw is null) return Fail(Failure.ScriptNull, null, watch);
 
         return Parse(raw) is { } selection
-            ? new Result(selection.Text, selection.Paragraph, Failure.None, null, watch.ElapsedMilliseconds)
+            ? new Result(selection.Text, selection.Paragraph, Failure.None, null, watch.ElapsedMilliseconds,
+                selection.Verse)
             : Fail(Failure.Parse, raw.Length > 80 ? raw[..80] + "…" : raw, watch);
     }
 
-    /// <summary>The script's JSON as text and paragraph; null if it is not that JSON.</summary>
-    public static (string Text, int? Paragraph)? Parse(string raw)
+    /// <summary>The script's JSON as text, paragraph and verse; null if it is not that JSON.</summary>
+    public static (string Text, int? Paragraph, string? Verse)? Parse(string raw)
     {
         try
         {
@@ -165,7 +188,10 @@ public static class WebViewSelectionReader
             int? paragraph = doc.RootElement.TryGetProperty("p", out var p)
                              && p.ValueKind == JsonValueKind.String && int.TryParse(p.GetString(), out var n)
                 ? n : null;
-            return (t.GetString()!, paragraph);
+            string? verse = doc.RootElement.TryGetProperty("v", out var v)
+                            && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: > 0 } label
+                ? label : null;
+            return (t.GetString()!, paragraph, verse);
         }
         // Not only JsonException: GetString() throws InvalidOperationException on a lone surrogate, and
         // JSON.stringify writes one for an unpaired half in the page. Any reply that is not the script's JSON is

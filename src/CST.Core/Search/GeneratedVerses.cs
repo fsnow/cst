@@ -65,9 +65,15 @@ namespace CST.Search
 
         private readonly List<GeneratedVerse> _units;
 
-        private GeneratedVerses(List<GeneratedVerse> units, bool printed, bool allVerse, bool chaptered)
+        // Verses the print leaves unnumbered (e0608n's opening stanza and two-verse coda), as (Start, End)
+        // spans: they get no number, but a citation of a window that holds them says so.
+        private readonly List<(int Start, int End)> _unnumbered;
+
+        private GeneratedVerses(List<GeneratedVerse> units, bool printed, bool allVerse, bool chaptered,
+            List<(int Start, int End)>? unnumbered = null)
         {
             _units = units;
+            _unnumbered = unnumbered ?? new List<(int, int)>();
             Printed = printed;
             AllVerse = allVerse;
             Chaptered = chaptered;
@@ -118,9 +124,10 @@ namespace CST.Search
                 chapterOf[i] = chaptered ? Math.Max(1, chapter) : 0;
             }
 
-            var printed = PrintedUnits(lines, chapterOf);
+            var unnumbered = new List<(int Start, int End)>();
+            var printed = PrintedUnits(lines, chapterOf, unnumbered);
             if (printed is not null)
-                return new GeneratedVerses(printed, printed: true, allVerse: true, chaptered);
+                return new GeneratedVerses(printed, printed: true, allVerse: true, chaptered, unnumbered);
 
             var counted = CountedUnits(lines, chapterOf, out bool anyProse);
             return counted.Count == 0
@@ -131,7 +138,8 @@ namespace CST.Search
         // The printed numbering, or null where the book does not print one: fewer than half of its verse
         // endings carry a number, or the numbers do not climb within a chapter.
         private static List<GeneratedVerse>? PrintedUnits(
-            List<(int Index, string Rend, int Start, int End, string Text)> lines, int[] chapterOf)
+            List<(int Index, string Rend, int Start, int End, string Text)> lines, int[] chapterOf,
+            List<(int Start, int End)> unnumbered)
         {
             var units = new List<GeneratedVerse>();
             int endings = 0;
@@ -158,6 +166,10 @@ namespace CST.Search
                     if (last.TryGetValue(ch, out int previous) && number <= previous) return null;
                     last[ch] = number;
                     units.Add(new GeneratedVerse(ch, number, open.Value.Start, line.End, open.Value.Index));
+                }
+                else
+                {
+                    unnumbered.Add((open.Value.Start, line.End));
                 }
                 open = null;
             }
@@ -239,13 +251,22 @@ namespace CST.Search
         public string AnchorName(GeneratedVerse unit) => AnchorPrefix + Label(unit);
 
         /// <summary>
+        /// The readout the page script gives above the first verse anchor: the headings and any unnumbered
+        /// opening stanza. A reading window there opens at the start of the book, not at the first verse, so the
+        /// stanza is in it. The status bar still shows the first verse. (#1193)
+        /// </summary>
+        public const string BeforeFirstLabel = "0";
+
+        /// <summary>
         /// A status-bar label, "312" or "2.14", as a chapter and a number. The chapter is 0 for "312".
+        /// <see cref="BeforeFirstLabel"/> parses as chapter 0, number 0: before the first unit.
         /// </summary>
         public static bool TryParseLabel(string? label, out int chapter, out int number)
         {
             chapter = 0;
             number = 0;
             if (string.IsNullOrEmpty(label) || label == "*") return false;
+            if (label == BeforeFirstLabel) return true;
 
             var dot = label.IndexOf('.');
             if (dot < 0) return int.TryParse(label, out number) && number > 0;
@@ -259,40 +280,67 @@ namespace CST.Search
             Chaptered ? $"chapter {unit.Chapter}, {UnitName} {unit.Number}" : $"{UnitName} {unit.Number}";
 
         /// <summary>
-        /// The citation for the text between two positions: the units it overlaps, or null where it overlaps
-        /// none (it lies wholly in a heading, or in a stanza the print leaves unnumbered).
+        /// The citation for the text between two positions: the units it overlaps. Never null, so a window of
+        /// such a book is never cited as a paragraph or as "start of book". (#1193)
         ///
         /// <para><b>A range only where the numbers run straight through</b>, #914's rule for paragraphs: a range
         /// is a claim about everything between its ends. A window that crosses a chapter, where the count
         /// restarts, names both ends and says it is not a continuous range.</para>
         ///
+        /// <para><b>Unnumbered verses at either edge are counted</b>: "1 unnumbered verse before verses 1-28",
+        /// "verse 1225 and 2 unnumbered verses after it". A window that overlaps no unit is placed by its
+        /// neighbour: "2 unnumbered verses after verse 1225", "before verse 1" (a heading alone).</para>
+        ///
         /// <para>Numbers the app counted carry "(numbered by the app)": they appear nowhere in the text, and a
         /// reader looking for "14" on the page would otherwise conclude the citation is wrong.</para>
         /// </summary>
-        public string? Describe(int start, int end)
+        public string Describe(int start, int end)
         {
-            var covered = _units.Where(u => u.Start < end && u.End > start).ToList();
-            if (covered.Count == 0) return null;
-
-            var first = covered[0];
-            var last = covered[^1];
-            bool contiguous = true;
-            for (int i = 1; i < covered.Count; i++)
-                if (covered[i].Chapter != covered[i - 1].Chapter || covered[i].Number != covered[i - 1].Number + 1)
-                    contiguous = false;
-
+            // Overlap is judged on the text, not on the closing tag: a window paged on past a verse opens just
+            // after its final danda, in front of its </p>, and holds none of it.
+            var covered = _units.Where(u => u.Start < end && TextEnd(u.End) > start).ToList();
             string text;
-            if (covered.Count == 1)
-                text = Name(first);
-            else if (!contiguous)
-                text = $"{Name(first)} through {Name(last)}, not a continuous range";
+
+            if (covered.Count == 0)
+            {
+                int inside = _unnumbered.Count(v => v.Start < end && TextEnd(v.End) > start);
+                var previous = _units.LastOrDefault(u => TextEnd(u.End) <= start);
+                var lead = inside > 0 ? Unnumbered(inside) + " " : "";
+                text = previous is not null
+                    ? $"{lead}after {Name(previous)}"
+                    : $"{lead}before {Name(_units[0])}";
+            }
             else
             {
-                var range = $"{UnitName}s {first.Number}-{last.Number}";
-                text = Chaptered ? $"chapter {first.Chapter}, {range}" : range;
+                var first = covered[0];
+                var last = covered[^1];
+                bool contiguous = true;
+                for (int i = 1; i < covered.Count; i++)
+                    if (covered[i].Chapter != covered[i - 1].Chapter || covered[i].Number != covered[i - 1].Number + 1)
+                        contiguous = false;
+
+                if (covered.Count == 1)
+                    text = Name(first);
+                else if (!contiguous)
+                    text = $"{Name(first)} through {Name(last)}, not a continuous range";
+                else
+                {
+                    var range = $"{UnitName}s {first.Number}-{last.Number}";
+                    text = Chaptered ? $"chapter {first.Chapter}, {range}" : range;
+                }
+
+                int before = _unnumbered.Count(v => v.Start < end && TextEnd(v.End) > start && v.End <= first.Start);
+                int after = _unnumbered.Count(v => v.Start < end && TextEnd(v.End) > start && v.Start >= last.End);
+                if (before > 0) text = $"{Unnumbered(before)} before {text}";
+                if (after > 0) text = $"{text} and {Unnumbered(after)} after {(covered.Count == 1 ? "it" : "them")}";
             }
 
             return Printed ? text : text + " (numbered by the app)";
         }
+
+        // Where a unit's text ends: before the </p> its span closes with.
+        private static int TextEnd(int end) => end - "</p>".Length;
+
+        private static string Unnumbered(int n) => n == 1 ? "1 unnumbered verse" : $"{n} unnumbered verses";
     }
 }

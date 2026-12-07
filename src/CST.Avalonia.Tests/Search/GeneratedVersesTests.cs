@@ -15,9 +15,9 @@ namespace CST.Avalonia.Tests.Search
     public class GeneratedVersesTests
     {
         // Devanagari, escaped as the repo requires: a double danda, the digits 1, 2 and 3, a danda.
-        private const string DD = "॥";
-        private const string D = "।";
-        private static string N(int n) => DD + new string(n.ToString().Select(c => (char)('०' + (c - '0'))).ToArray()) + DD;
+        private const string DD = "\u0965";
+        private const string D = "\u0964";
+        private static string N(int n) => DD + new string(n.ToString().Select(c => (char)('\u0966' + (c - '0'))).ToArray()) + DD;
 
         private static string P(string rend, string text) => $"<p rend=\"{rend}\">{text}</p>\n";
 
@@ -117,7 +117,10 @@ namespace CST.Avalonia.Tests.Search
             Assert.True(GeneratedVerses.TryParseLabel("312", out c, out n));
             Assert.Equal((0, 312), (c, n));
             Assert.False(GeneratedVerses.TryParseLabel("*", out _, out _));
-            Assert.False(GeneratedVerses.TryParseLabel("0", out _, out _));
+            // "0" is the readout above the first verse: before it, number 0.
+            Assert.True(GeneratedVerses.TryParseLabel(GeneratedVerses.BeforeFirstLabel, out c, out n));
+            Assert.Equal((0, 0), (c, n));
+            Assert.False(GeneratedVerses.TryParseLabel("1.0", out _, out _));
             Assert.False(GeneratedVerses.TryParseLabel(null, out _, out _));
         }
 
@@ -133,8 +136,23 @@ namespace CST.Avalonia.Tests.Search
             Assert.Equal(
                 "chapter 1, passage 2 through chapter 2, passage 1, not a continuous range (numbered by the app)",
                 v.Describe(u[1].Start, u[2].End));
-            // A heading alone overlaps no unit.
-            Assert.Null(v.Describe(0, u[0].Start));
+            // A heading alone overlaps no unit, and is placed by its neighbour, never as "start of book".
+            Assert.Equal("before chapter 1, passage 1 (numbered by the app)", v.Describe(0, u[0].Start));
+            Assert.Equal("after chapter 2, passage 3 (numbered by the app)", v.Describe(u[4].End, CountedBook.Length));
+        }
+
+        [Fact]
+        public void Unnumbered_verses_at_the_edges_of_a_window_are_counted()
+        {
+            var v = GeneratedVerses.Build(PrintedBook)!;
+            var u = v.Units;
+
+            Assert.Equal("1 unnumbered verse before verses 1-3 and 1 unnumbered verse after them",
+                v.Describe(0, PrintedBook.Length));
+            Assert.Equal("verse 3 and 1 unnumbered verse after it", v.Describe(u[2].Start, PrintedBook.Length));
+            // A window in the coda alone, and in the headings alone.
+            Assert.Equal("1 unnumbered verse after verse 3", v.Describe(u[2].End, PrintedBook.Length));
+            Assert.Equal("before verse 1", v.Describe(0, PrintedBook.IndexOf("<p rend=\"gatha1\"")));
         }
 
         [Fact]
@@ -155,21 +173,15 @@ namespace CST.Avalonia.Tests.Search
 
         // ---- Against the installed corpus -------------------------------------------------------------
 
-        private static string? Corpus(string book)
-        {
-            var dir = Environment.GetEnvironmentVariable("CST_XML_DIR")
-                      ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "",
-                          "Library/Application Support/CSTReader/xml");
-            var path = Path.Combine(dir, book);
-            return File.Exists(path) ? File.ReadAllText(path, Encoding.Unicode) : null;
-        }
+        private static string Corpus(string book) =>
+            File.ReadAllText(Path.Combine(InstalledCorpus.Directory, book), Encoding.Unicode);
 
-        [Fact]
+        [CorpusFact]
         public void E0608n_is_numbered_by_its_printed_verse_numbers_1_to_1225()
         {
             // [observed, 2026-12-06] Every verse but an opening stanza and a two-verse coda ends on a printed
             // number, 1 to 1225, with none missing.
-            if (Corpus("e0608n.nrf.xml") is not { } xml) return;
+            var xml = Corpus("e0608n.nrf.xml");
             var v = BookMarkers.Build(xml).Verses!;
 
             Assert.True(v.Printed);
@@ -177,10 +189,10 @@ namespace CST.Avalonia.Tests.Search
             Assert.Equal(Enumerable.Range(1, 1225), v.Units.Select(u => u.Number));
         }
 
-        [Fact]
+        [CorpusFact]
         public void E0701n_is_counted_in_passages_across_its_five_chapters()
         {
-            if (Corpus("e0701n.nrf.xml") is not { } xml) return;
+            var xml = Corpus("e0701n.nrf.xml");
             var v = BookMarkers.Build(xml).Verses!;
 
             Assert.False(v.Printed);

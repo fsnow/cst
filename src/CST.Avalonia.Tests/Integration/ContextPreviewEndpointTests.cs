@@ -155,6 +155,23 @@ public class ContextPreviewEndpointTests
     }
 
     [Fact]
+    public async Task A_book_with_nothing_to_place_it_by_is_refused_as_not_worth_retrying()
+    {
+        // No installed book reaches this (#1193); a future one must not be told to retry for good.
+        var bundler = new RecordingBundler();
+        await using var server = await LocalApiTestServer.StartAsync(
+            contextBundler: bundler,
+            readerState: new FakeReaderState(ReaderStateResult.Fail(ReaderStateProblem.NoPositionMarkers)));
+
+        var response = await PreviewAsync(server, new { task = "explain" });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("no-position-markers", body.RootElement.GetProperty("reason").GetString());
+        Assert.Null(bundler.LastRequest);
+    }
+
+    [Fact]
     public async Task An_unknown_task_is_a_bad_request()
     {
         await using var server = await LocalApiTestServer.StartAsync(

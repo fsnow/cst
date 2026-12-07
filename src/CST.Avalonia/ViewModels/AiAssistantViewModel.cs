@@ -2313,7 +2313,8 @@ public class AiAssistantViewModel : ReactiveTool
     ///
     /// <para>"Still settling" promises that trying again will work, so it is only for the transient case. A
     /// book without paragraph numbers no longer reaches it: it is placed by its page, or, with no page breaks
-    /// either, by the verse the app numbers it by. (#1193)</para>
+    /// either, by the verse the app numbers it by. A book with nothing at all to place it by, which no installed
+    /// book is, gets a message that does not promise that waiting helps. (#1193)</para>
     /// </summary>
     internal static string Describe(ReaderStateProblem? problem) => problem switch
     {
@@ -2321,6 +2322,8 @@ public class AiAssistantViewModel : ReactiveTool
         ReaderStateProblem.NoBookInFront => "Bring the book you mean to the front, then ask again.",
         ReaderStateProblem.PositionUnknown =>
             "The reading position is still settling. Try again in a moment.",
+        ReaderStateProblem.NoPositionMarkers =>
+            "This book has nothing the reader can number, so it cannot say which passage you are on.",
         ReaderStateProblem.AmbiguousInMultiBook =>
             "This volume contains several books, and the reader cannot yet say which one this paragraph "
             + "belongs to — so the passage would be ambiguous.",

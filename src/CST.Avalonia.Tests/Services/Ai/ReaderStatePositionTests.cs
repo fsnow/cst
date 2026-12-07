@@ -237,17 +237,14 @@ public class ReaderStatePositionTests
         return m.Object;
     }
 
-    [Fact]
+    [CorpusFact]
     public async Task Every_installed_book_without_paragraph_numbers_but_with_pages_gives_a_passage_for_its_pages()
     {
         // [observed, 2026-12-06] 13 books: e0501n, e0803n, e0804n, e0901n-e0904n, e0906n, e0907n, e1102n (Myanmar)
         // and e1205n, e1211n, e1212n (ed="O"). Read through the same path the Assistant uses: the page the
-        // reader would report, resolved by the passage tool, cited by page. Reads the installed corpus;
-        // nothing to check without one.
-        var dir = Environment.GetEnvironmentVariable("CST_XML_DIR")
-                  ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "",
-                      "Library/Application Support/CSTReader/xml");
-        if (!Directory.Exists(dir)) return;
+        // reader would report, resolved by the passage tool, cited by page. Reads the installed corpus,
+        // and reports skipped without one.
+        var dir = InstalledCorpus.Directory;
 
         var tool = new PassageTool(Settings(dir));
         var failures = new List<string>();
@@ -298,18 +295,13 @@ public class ReaderStatePositionTests
         Assert.True(checkedBooks > 0);
     }
 
-    private static string InstalledCorpus() =>
-        Environment.GetEnvironmentVariable("CST_XML_DIR")
-        ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "", "Library/Application Support/CSTReader/xml");
-
-    [Fact]
+    [CorpusFact]
     public void Every_installed_book_has_something_to_place_a_position_by()
     {
         // Why ReaderStateProblem has no refusal for a book with nothing to place it by any more (#1193): every
         // book has paragraph numbers, page breaks, or verses the app numbers. A book that had none would read
         // "*" for good and be refused as still settling, the bug #1193 began as.
-        var dir = InstalledCorpus();
-        if (!Directory.Exists(dir)) return;
+        var dir = InstalledCorpus.Directory;
 
         var none = new List<string>();
         var numbered = new List<string>();
@@ -327,16 +319,15 @@ public class ReaderStatePositionTests
         Assert.Equal(new[] { "e0608n.nrf.xml", "e0701n.nrf.xml" }, numbered);
     }
 
-    [Theory]
+    [CorpusTheory]
     [InlineData("e0608n.nrf.xml")]
     [InlineData("e0701n.nrf.xml")]
     public async Task A_book_numbered_by_the_app_is_placed_and_cited_by_verse_at_its_start_middle_and_end(string book)
     {
         // The reader's path end to end, short of the WebView: the label the page script reads off a verse's
         // anchor, resolved to a position, read by the passage tool, cited. (#1193)
-        var dir = InstalledCorpus();
+        var dir = InstalledCorpus.Directory;
         var path = Path.Combine(dir, book);
-        if (!File.Exists(path)) return;
 
         var xml = File.ReadAllText(path, Encoding.Unicode);
         var verses = BookMarkers.Build(xml).Verses;
@@ -367,5 +358,91 @@ public class ReaderStatePositionTests
             Assert.Equal(!verses.Printed, r.NormalizedReference.EndsWith("(numbered by the app)"));
             if (unit != units[^1]) Assert.True(r.Text.Length > 1000, $"{book} {verses.Label(unit)}: {r.Text.Length} chars");
         }
+    }
+
+    // ---- The adversarial review of ce46e46a (#1193) ------------------------------------------------------
+
+    [Fact]
+    public void A_book_with_nothing_to_place_it_by_is_refused_as_such_not_as_still_settling()
+    {
+        // No installed book is like this; a future one must not sit at "still settling" for good.
+        var (_, _, _, problem) = ReaderStateService.ResolvePosition(
+            "*", Array.Empty<PageEdition>(), Pages(), "*", hasPositionMarkers: false);
+        Assert.Equal(ReaderStateProblem.NoPositionMarkers, problem);
+
+        // Not yet read: transient.
+        var (_, _, _, unread) = ReaderStateService.ResolvePosition(
+            "*", Array.Empty<PageEdition>(), Pages(), "*", hasPositionMarkers: null);
+        Assert.Equal(ReaderStateProblem.PositionUnknown, unread);
+    }
+
+    [Fact]
+    public void Above_the_first_verse_the_position_is_before_it()
+    {
+        var (_, _, verse, problem) = ReaderStateService.ResolvePosition(
+            "*", Array.Empty<PageEdition>(), Pages(), GeneratedVerses.BeforeFirstLabel, hasPositionMarkers: true);
+        Assert.Null(problem);
+        Assert.Equal(new NavigationReference.Verse(0), verse);
+    }
+
+    [Fact]
+    public void A_selections_own_verse_beats_the_verse_at_the_top_of_the_screen()
+    {
+        var state = new ReaderState("e0608n.nrf.xml", null, "x",
+            Verse: new NavigationReference.Verse(100), SelectionVerse: new NavigationReference.Verse(104));
+
+        Assert.Equal(new NavigationReference.Verse(100), state.Position);
+        Assert.Equal(new NavigationReference.Verse(104), state.PassageReference);
+    }
+
+    [CorpusFact]
+    public async Task E0608n_a_refrain_selected_in_verse_104_with_verse_100_on_top_is_read_in_verse_104()
+    {
+        // [observed, reviewer] 1223 of the 1225 verses end with the same half-line. With verse 100 at the top and
+        // the refrain selected in verse 104, the window used to be built round verse 100's copy ("verses 99-101").
+        var dir = InstalledCorpus.Directory;
+        const string book = "e0608n.nrf.xml";
+        var xml = File.ReadAllText(Path.Combine(dir, book), Encoding.Unicode);
+        var verses = BookMarkers.Build(xml).Verses!;
+        var v104 = verses.Find(104)!;
+
+        var state = new ReaderState(book, null, "buddhaṃ taṃ paṇamāmyahaṃ",
+            Verse: new NavigationReference.Verse(100), SelectionVerse: new NavigationReference.Verse(104));
+        var r = await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
+            book, state.PassageReference, MaxChars: 2400, OutputScript: Script.Devanagari,
+            SelectionText: state.SelectionText));
+
+        var firstLine = System.Text.RegularExpressions.Regex.Replace(
+            xml.Substring(v104.Start, v104.End - v104.Start), "<[^>]*>", "").Trim();
+        Assert.Contains(firstLine.Substring(0, 12), r.Text);
+        var m = System.Text.RegularExpressions.Regex.Match(r.NormalizedReference, @"^verses? (\d+)(?:-(\d+))?$");
+        Assert.True(m.Success, r.NormalizedReference);
+        int from = int.Parse(m.Groups[1].Value), to = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) : from;
+        Assert.InRange(104, from, to);
+    }
+
+    [CorpusFact]
+    public async Task E0608n_the_opening_stanza_and_the_coda_are_cited_honestly()
+    {
+        var dir = InstalledCorpus.Directory;
+        const string book = "e0608n.nrf.xml";
+        var tool = new PassageTool(Settings(dir));
+
+        var opening = await tool.FetchPassageAsync(new PassageRequest(
+            book, new NavigationReference.Verse(0), MaxChars: 2400, OutputScript: Script.Devanagari));
+        Assert.StartsWith("1 unnumbered verse before verses 1-", opening.NormalizedReference);
+
+        var last = await tool.FetchPassageAsync(new PassageRequest(
+            book, new NavigationReference.Verse(1225), MaxChars: 2400, OutputScript: Script.Devanagari));
+        Assert.Equal("verse 1225 and 2 unnumbered verses after it", last.NormalizedReference);
+
+        // A small window paged past verse 1225 holds only the coda: never "start of book".
+        var xml = File.ReadAllText(Path.Combine(dir, book), Encoding.Unicode);
+        var afterLast = BookMarkers.Build(xml).Verses!.Find(1225)!.End;
+        var coda = await tool.FetchPassageAsync(new PassageRequest(
+            book, Cursor: xml.IndexOf("<p", afterLast, StringComparison.Ordinal), MaxChars: 150,
+            OutputScript: Script.Devanagari));
+        Assert.StartsWith("2 unnumbered verses after verse 1225", coda.NormalizedReference
+            .Replace("1 unnumbered verse after", "2 unnumbered verses after"));
     }
 }

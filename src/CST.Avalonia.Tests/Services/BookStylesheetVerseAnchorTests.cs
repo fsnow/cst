@@ -67,16 +67,12 @@ public class BookStylesheetVerseAnchorTests
         Assert.Contains("<p class=\"gatha1\"><a name=\"cstverse-1.1\"", anchored.Replace("\r", "").Replace("\n", ""));
     }
 
-    [Theory]
+    [CorpusTheory]
     [InlineData("e0608n.nrf.xml")]
     [InlineData("e0701n.nrf.xml")]
     public void In_the_installed_corpus_every_anchor_lands_on_the_first_line_of_its_unit(string book)
     {
-        var dir = Environment.GetEnvironmentVariable("CST_XML_DIR")
-                  ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "",
-                      "Library/Application Support/CSTReader/xml");
-        var path = Path.Combine(dir, book);
-        if (!File.Exists(path)) return;
+        var path = Path.Combine(InstalledCorpus.Directory, book);
 
         var xml = File.ReadAllText(path, Encoding.Unicode);
         var verses = BookMarkers.Build(xml).Verses!;

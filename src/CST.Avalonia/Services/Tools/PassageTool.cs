@@ -151,6 +151,28 @@ namespace CST.Avalonia.Services.Tools
                     ?? LocateSelection(xml, opening, markers, request.SelectionText, shownEnd)
                     ?? LocateSelection(xml, startPos, markers, request.SelectionText);
             }
+            else if (request.Cursor is null && request.Reference is NavigationReference.Verse
+                     && markers.Verses is { } numbering && !string.IsNullOrWhiteSpace(request.SelectionText))
+            {
+                // A verse book (#1193), where the bound above does not exist: neither book has a <div>, so the
+                // section is the whole book, and e0608n's verses nearly all end with the same half-line. So
+                // narrowest first, the first to find it winning:
+                //  1. The verse itself. The Assistant asks by the SELECTION's verse where the reader could place
+                //     it (ReaderState.PassageReference), so this is where the words are.
+                //  2. From the verse over the text the window would show: the verse is the one at the top of the
+                //     screen, and the selection is further down it.
+                //  3. From the verse before, over the same text: a verse half above the top of the screen.
+                //  4. The rest of the book, forward and then before.
+                var shown = TeiPassageReader.ReadWindow(xml, startPos, budget, false, Script.Devanagari, markers);
+                int shownEnd = shown.NextCursor ?? xml.Length;
+                int index = verse is null ? -1 : numbering.Units.ToList().IndexOf(verse);
+                int above = index > 0 ? numbering.Units[index - 1].Start : 0;
+                selectionSpan = (verse is null ? null : LocateSelection(xml, verse.Start, markers, request.SelectionText, verse.End))
+                    ?? LocateSelection(xml, startPos, markers, request.SelectionText, shownEnd)
+                    ?? LocateSelection(xml, above, markers, request.SelectionText, shownEnd)
+                    ?? LocateSelection(xml, startPos, markers, request.SelectionText)
+                    ?? LocateSelection(xml, 0, markers, request.SelectionText, above);
+            }
             else
             {
                 selectionSpan = LocateSelection(xml, startPos, markers, request.SelectionText);
@@ -237,6 +259,9 @@ namespace CST.Avalonia.Services.Tools
             NavigationReference.WholeBook => 0,
             NavigationReference.Paragraph p => markers.PositionOfParagraph(p.Number, p.BookCode),
             NavigationReference.Page p => markers.PositionOfPage(p.Edition, p.Number, p.Volume),
+            // Number 0 is before the first verse: the headings and any unnumbered opening stanza, so from the
+            // start of the book. (#1193)
+            NavigationReference.Verse { Number: 0 } when markers.Verses is not null => 0,
             NavigationReference.Verse v => markers.Verses?.Find(v.Number, v.ChapterNumber)?.Start ?? -1,
             _ => -1   // Chapter / RawAnchor: not resolved
         };

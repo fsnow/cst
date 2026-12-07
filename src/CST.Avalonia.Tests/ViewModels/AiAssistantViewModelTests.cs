@@ -149,6 +149,7 @@ public class AiAssistantViewModelTests
     [InlineData(ReaderStateProblem.NoBookOpen)]
     [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
+    [InlineData(ReaderStateProblem.NoPositionMarkers)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
     public void Every_reader_refusal_has_its_own_sentence(ReaderStateProblem problem)
@@ -213,6 +214,7 @@ public class AiAssistantViewModelTests
     [Theory]
     [InlineData(ReaderStateProblem.NoBookInFront)]
     [InlineData(ReaderStateProblem.PositionUnknown)]
+    [InlineData(ReaderStateProblem.NoPositionMarkers)]
     [InlineData(ReaderStateProblem.AmbiguousInMultiBook)]
     [InlineData(ReaderStateProblem.AmbiguousBookWindow)]
     public async Task Ask_still_refuses_when_a_book_is_open_but_its_passage_cannot_be_named(ReaderStateProblem problem)

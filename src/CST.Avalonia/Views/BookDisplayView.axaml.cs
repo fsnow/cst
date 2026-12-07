@@ -273,14 +273,15 @@ public partial class BookDisplayView : UserControl
     /// Text null means the selection could not be read — the browser was not ready, the read timed out, or
     /// the book was reloaded or its browser replaced while it ran — distinct from an empty string, which means
     /// the reader genuinely selected nothing. Paragraph null means no paragraph anchor precedes the selection,
-    /// in which case the caller falls back to the reading position.
+    /// in which case the caller falls back to the reading position. Verse is the label of the verse the
+    /// selection starts in, in a book the app numbers by verse, and null in every other book. (#1193)
     /// </returns>
     /// <remarks>
     /// Read by evaluating a script and taking its return value, not through <c>document.title</c>, whose
     /// 4096-character cap made a medium paragraph too long to read. (#827) See
     /// <see cref="CST.Avalonia.Services.Ai.WebViewSelectionReader"/>.
     /// </remarks>
-    public async Task<(string? Text, int? Paragraph)> GetWebViewSelectionWithParagraphAsync()
+    public async Task<(string? Text, int? Paragraph, string? Verse)> GetWebViewSelectionWithParagraphAsync()
     {
         // EVERY WAY THIS CAN FAIL SAYS WHICH ONE IT WAS — a failure with nowhere to report itself is the
         // shape of #817 and #824.
@@ -291,7 +292,7 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: webView={HasWebView} browserInitialized={Initialized} "
                 + "shutDown={ShutDown} tab={Tab}",
                 webView != null, _isBrowserInitialized, _isShutDown, _tabId);
-            return (null, null);
+            return (null, null, null);
         }
 
         // A read that crosses a reload, a re-script or a rebind to another book is about a document that is
@@ -316,13 +317,13 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: {Failure}{Detail} after {Elapsed}ms, load generation {Before}->{After}, tab={Tab}",
                 result.Failure, result.Detail is { } d ? " (" + d + ")" : "", result.ElapsedMs,
                 loadGeneration, Volatile.Read(ref _loadGeneration), _tabId);
-            return (null, null);
+            return (null, null, null);
         }
 
         _logger.Information(
-            "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph}, tab={Tab}",
-            result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)", _tabId);
-        return (result.Text, result.Paragraph);
+            "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph}, verse {Verse}, tab={Tab}",
+            result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)", result.Verse ?? "(none)", _tabId);
+        return (result.Text, result.Paragraph, result.Verse);
     }
 
     /// <summary>
@@ -2303,15 +2304,18 @@ public partial class BookDisplayView : UserControl
                         // top, with the page readout's small offset rather than the paragraph's +100: a verse is
                         // two lines, and the passage window opens at the verse reported, so it must be the one
                         // the top of the screen is in, not the third one down. Above the first verse anchor (a
-                        // heading, an unnumbered opening stanza), the first verse, as getCurrentParagraph does.
+                        // heading, an unnumbered opening stanza) it is GeneratedVerses.BeforeFirstLabel, so the
+                        // window opens at the start of the book and holds the stanza; the status bar still shows
+                        // the first verse there.
                         getCurrentVerse: function(scrollY) {{
                             var list = this.sortedVerseAnchors;
                             if (!list || list.length === 0) return '*';
                             var docPos = scrollY + 20;
-                            var best = list[0];
+                            var best = null;
                             for (var i = 0; i < list.length; i++) {{
                                 if (list[i].position <= docPos) best = list[i]; else break;
                             }}
+                            if (!best) return '{CST.Search.GeneratedVerses.BeforeFirstLabel}';
                             return best.name.substring({CST.Search.GeneratedVerses.AnchorPrefix.Length});
                         }},
 
