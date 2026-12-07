@@ -44,13 +44,13 @@ Words that match the print are recorded in `hapax/as-printed.md` so they aren't 
 
 ### Who might use it
 
-[fsnow] "CST4 has an installed user base that is somewhere from the hundreds to the low single digit thousands. I have never had a way to track that but it's bigger than you would think. CST4 only added the view source feature in the late 2010s and it was undocumented and limited mostly to [a VRI volunteer]. The fact that CST reader is making the source PDFs available and visible through the interface is itself revolutionary and it is hard to predict how much uptake we would get for an error. Correction feature like this."
+[fsnow] "CST4 has an installed user base that is somewhere from the hundreds to the low single digit thousands. I have never had a way to track that but it's bigger than you would think. CST4 only added the View Source feature in the late 2010s and it was undocumented and limited mostly to [a VRI volunteer]. The fact that CST Reader is making the source PDFs available and visible through the interface is itself revolutionary and it is hard to predict how much uptake we would get for an error correction feature like this."
 
 ## The two ideas [fsnow]
 
-> "That CST reader becomes a full-blown error checking client. One idea is that we have something like control B, but it implements the exact strategies that we have been refining and error, checking including checking, DPD, head words, etc., and that this would integrate with search in the same way that control B did. That is you could navigate from one potential error to the next using the hit highlighting navigation."
+> "That CST Reader becomes a full-blown error checking client. One idea is that we have something like control B, but it implements the exact strategies that we have been refining and error, checking including checking, DPD, head words, etc., and that this would integrate with search in the same way that control B did. That is, you could navigate from one potential error to the next using the hit highlighting navigation."
 
-> "The second idea is that we have a database of potential errors and that CST reader would connect to that database navigate to the word candidate and that a screenshot could be taken there and uploaded the CST reader user could make a judgment about the word and a GitHub issue would be created automatically with the word the potential fix which would be prompted in CST reader and the screenshot. I'm thinking then that CST reader would be sort of like the client interface for project Guttenberg distributed proofreaders a project that I once participated in there are all kinds of questions related about authentication from CST reader to GitHub even from CST reader to the database of potential errors."
+> "The second idea is that we have a database of potential errors and that CST reader would connect to that database navigate to the word candidate and that a screenshot could be taken there and uploaded. The CST Reader user could make a judgment about the word and a GitHub issue would be created automatically with the word, the potential fix which would be typed in CST Reader and the screenshot. I'm thinking then that CST Reader would be sort of like the client interface for Project Gutenberg Distributed Proofreaders, a project that I once participated in. There are all kinds of questions: about authentication from CST Reader to GitHub, even from CST Reader to the database of potential errors."
 
 (fsnow dictated this on a phone; the quotes are as received.)
 
@@ -131,7 +131,7 @@ CST Reader finds the place again in the text it has:
 ### 3b. Which print to compare with
 
 [observed] A book can have up to four sources in `Sources.cs`: the 1957 and 2010 Burmese editions, the Añña scan, and the VRI print (`SourceType.VriPrint`).
-- The VRI print was set from the same 2000-era text as the XML, so it isn't an independent witness. [fsnow, 2026-11-13, on the VRI print] "right, it's of no use to us as a source."
+- The VRI print was set from the same 1990s-era text as the XML, so it isn't an independent witness. [fsnow, 2026-11-13, on the VRI print] "right, it's of no use to us as a source."
 - [suggestion] Review mode opens a Burmese scan, never the VRI print. Each decision records which edition was compared, since the 1957 and 2010 editions can differ.
 - [suggestion] Review mode shows the text in the print's script, Myanmar for the Burmese scans, so the reviewer compares like with like rather than transliterating in their head. The app already renders the text in that script.
 
