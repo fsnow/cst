@@ -110,34 +110,57 @@ namespace CST.Avalonia.Tests.Tools
             Assert.Equal(new[] { 1, 2, 3 }, r.Pages.Select(p => p.Number));
         }
 
-        [Fact]
-        public async Task A_selection_above_the_page_break_is_found()
-        {
-            // The page readout names the break at the top of the viewport, and the words before it in the same
-            // paragraph are on screen too. The search starts where the window opens, not at the break.
-            // "dhamma" occurs twice: above page 2's break, and further down. The selection is the first.
-            const string dhamma = "\u0927\u092E\u094D\u092E";
-            var xml = "<body><p rend=\"bodytext\">aa\u0964 <pb ed=\"M\" n=\"0.0001\"/>bb\u0964</p>" +
-                      $"<p rend=\"bodytext\">{dhamma} cc <pb ed=\"M\" n=\"0.0002\"/>dd\u0964</p>" +
-                      "<p rend=\"bodytext\">s1\u0964 s2\u0964 s3\u0964 s4\u0964 s5\u0964 s6\u0964</p>" +
-                      $"<p rend=\"bodytext\">{dhamma} ff\u0964</p></body>";
+        // "dhamma" in the corpus script, which is what a Latin selection is converted to before it is searched for.
+        private const string Dhamma = "\u0927\u092E\u094D\u092E";
 
+        private static async Task<PassageResult> SelectOnPage2(string xml)
+        {
             var dir = Path.Combine(Path.GetTempPath(), "cst-pass-sel-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             try
             {
                 await File.WriteAllTextAsync(Path.Combine(dir, "e0901n.nrf.xml"), xml, Encoding.Unicode);
-                var r = await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
+                return await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
                     "e0901n.nrf.xml", new NavigationReference.Page(PageEdition.Myanmar, 2, 0),
                     MaxChars: 2400, OutputScript: Script.Devanagari, SelectionText: "dhamma"));
-
-                Assert.Contains("cc", r.Text);         // built around the occurrence above the break
-                Assert.DoesNotContain("ff", r.Text);   // not the one a search from the break would find
             }
             finally
             {
                 Directory.Delete(dir, recursive: true);
             }
+        }
+
+        [Fact]
+        public async Task A_selection_above_the_page_break_is_found()
+        {
+            // The words before the break in its paragraph can be on screen too. Not found from the break over the
+            // text the window shows, the search tries again from where the window opens, before running on down
+            // the section, where a later copy of the words sits beyond the window.
+            var filler = string.Concat(Enumerable.Repeat("filler words\u0964 ", 300));
+            var xml = "<body><p rend=\"bodytext\">aa\u0964 <pb ed=\"M\" n=\"0.0001\"/>bb\u0964</p>" +
+                      $"<p rend=\"bodytext\">{Dhamma} cc <pb ed=\"M\" n=\"0.0002\"/>dd\u0964</p>" +
+                      $"<p rend=\"bodytext\">{filler}</p>" +
+                      $"<p rend=\"bodytext\">{Dhamma} ff\u0964</p></body>";
+
+            var r = await SelectOnPage2(xml);
+
+            Assert.Contains("cc", r.Text);         // built around the occurrence above the break
+            Assert.DoesNotContain("ff", r.Text);
+        }
+
+        [Fact]
+        public async Task A_copy_after_the_page_break_beats_one_in_the_lead_in_above_it()
+        {
+            // The lead-in is usually above the viewport: the page readout is the last break at or before its top.
+            // So where the words occur on both sides of the break, the copy after it is the one on screen.
+            var xml = "<body><p rend=\"bodytext\">zz <pb ed=\"M\" n=\"0.0001\"/>yy\u0964</p>" +
+                      $"<p rend=\"bodytext\">{Dhamma} aa\u0964 b1\u0964 b2\u0964 b3\u0964 b4\u0964 " +
+                      $"<pb ed=\"M\" n=\"0.0002\"/>x1\u0964 x2\u0964 x3\u0964 {Dhamma} ee\u0964</p></body>";
+
+            var r = await SelectOnPage2(xml);
+
+            Assert.Contains("ee", r.Text);
+            Assert.DoesNotContain("aa", r.Text);
         }
 
         [Fact]
@@ -170,6 +193,30 @@ namespace CST.Avalonia.Tests.Tools
             {
                 Directory.Delete(dir, recursive: true);
             }
+        }
+
+        [Fact]
+        public void A_page_citation_with_a_gap_is_not_called_a_range()
+        {
+            // #914's rule, applied to pages: a range is a claim about everything between its ends. A window over
+            // e0907n's extracts covers 1.25, 1.26, 1.30 ... and must not read as every page from 1.25 to 1.30.
+            var pages = new[]
+            {
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 25),
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 26),
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 30),
+            };
+            Assert.Equal("Myanmar page 1.25 through Myanmar page 1.30, not a continuous range",
+                PassageTool.DescribePages(PageEdition.Myanmar, pages));
+
+            // A change of volume is not a straight run either.
+            var acrossVolumes = new[]
+            {
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 1, 300),
+                new CST.Search.SnippetPageRef(PageEdition.Myanmar, 2, 1),
+            };
+            Assert.Equal("Myanmar page 1.300 through Myanmar page 2.1, not a continuous range",
+                PassageTool.DescribePages(PageEdition.Myanmar, acrossVolumes));
         }
 
         [Theory]

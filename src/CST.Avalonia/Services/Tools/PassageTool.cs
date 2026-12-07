@@ -20,8 +20,8 @@ namespace CST.Avalonia.Services.Tools
     /// the XML dir. Chapter and raw-anchor references are not resolved (they return an empty window).
     ///
     /// <para><b>A page reference reads from that page.</b> The Assistant uses one wherever the reader cannot
-    /// report a paragraph: books with no paragraph numbers, and a readout such as the <c>n="0"</c> opening of
-    /// s0402a. The window opens at the start of the paragraph the page break falls in, or of its sentence where
+    /// report a positive paragraph number, which in practice means the books with no paragraph numbers. The
+    /// window opens at the start of the paragraph the page break falls in, or of its sentence where
     /// the paragraph is long (<see cref="TeiPassageReader.PageWindowStart"/>), so it does not open mid-sentence,
     /// and then runs for the ordinary budget. Where the window has no paragraph number it is cited by the range
     /// of pages it covers. (#1193)</para>
@@ -53,7 +53,7 @@ namespace CST.Avalonia.Services.Tools
         /// short needle is exact and cheap; converting the haystack would be neither.
         /// </remarks>
         private static (int Start, int End)? LocateSelection(
-            string xml, int startPos, BookMarkers markers, string? selectionLatin)
+            string xml, int startPos, BookMarkers markers, string? selectionLatin, int? end = null)
         {
             if (string.IsNullOrWhiteSpace(selectionLatin)) return null;
 
@@ -71,7 +71,8 @@ namespace CST.Avalonia.Services.Tools
 
             // The paragraph the anchor named, bounded by its section so the search cannot wander.
             var (_, sectionEnd) = markers.EnclosingDivRange(startPos);
-            return TeiPassageReader.LocateSelection(xml, startPos, sectionEnd, needle);
+            return TeiPassageReader.LocateSelection(
+                xml, startPos, end is int e ? Math.Min(e, sectionEnd) : sectionEnd, needle);
         }
 
         /// <summary>
@@ -123,9 +124,27 @@ namespace CST.Avalonia.Services.Tools
             // pericope-built and formulaic passages repeat verbatim across books, so an unbounded search
             // could centre the window on a different occurrence entirely and caption it confidently.
             //
-            // For a page the search starts where the page window does, not at the break, so a selection above
-            // the break, in the lead-in of the paragraph it falls in, is found. (#1193)
-            var selectionSpan = LocateSelection(xml, pageStart ?? startPos, markers, request.SelectionText);
+            // For a page, three searches in turn, the first to find it winning (#1193):
+            //  1. From the break, over the text the window would show. The page readout is the last break at or
+            //     before the top of the viewport, so this is the text on screen.
+            //  2. From where the window opens, over the same text: a selection in the lead-in above the break, or
+            //     one spanning it. Second, because the lead-in is usually above the viewport, and a copy of the
+            //     words there must not beat the copy the reader is looking at.
+            //  3. From the break to the end of the section, as for a paragraph: text further down the screen than
+            //     the window reaches.
+            (int Start, int End)? selectionSpan;
+            if (pageStart is int opening && !string.IsNullOrWhiteSpace(request.SelectionText))
+            {
+                var shown = TeiPassageReader.ReadWindow(xml, opening, budget, false, Script.Devanagari, markers);
+                int shownEnd = shown.NextCursor ?? xml.Length;
+                selectionSpan = LocateSelection(xml, startPos, markers, request.SelectionText, shownEnd)
+                    ?? LocateSelection(xml, opening, markers, request.SelectionText, shownEnd)
+                    ?? LocateSelection(xml, startPos, markers, request.SelectionText);
+            }
+            else
+            {
+                selectionSpan = LocateSelection(xml, startPos, markers, request.SelectionText);
+            }
 
             if (!string.IsNullOrWhiteSpace(request.SelectionText))
             {
@@ -204,9 +223,19 @@ namespace CST.Avalonia.Services.Tools
 
         /// <summary>
         /// The citation for a window read by page: the pages of <paramref name="edition"/> it covers, "Myanmar
-        /// page 23", or "Myanmar pages 1.23-1.24" where the edition has volumes. A window built around a selection
-        /// can cross a page break, and naming only the first page would understate it, the same reason
-        /// <see cref="Describe"/> names paragraph ranges. (#1193)
+        /// page 23", or "Myanmar pages 1.23-1.24" where the edition has volumes. A window usually crosses page
+        /// breaks, and naming only the first page would understate it, the same reason <see cref="Describe"/>
+        /// names paragraph ranges. (#1193)
+        ///
+        /// <para><b>A range only where the pages run straight through</b>, the rule <see cref="Describe"/> follows
+        /// for paragraphs (#914): a range is a claim about everything between its ends. [observed, 2026-12-06]
+        /// Not every page-placed book's breaks are consecutive: e0907n is a book of extracts, each carrying its
+        /// source's page, so one window at 1.26 holds 27 of the 123 pages its ends would name, and e0902n and
+        /// e0904n have gaps too. Where the window's breaks skip a number or change volume, both ends are named
+        /// and the citation says it is not a continuous range.</para>
+        ///
+        /// <para><paramref name="pages"/> is every break the window covers, in document order
+        /// (<c>BookMarkers.PagesAcross</c>), so a gap in the numbers is a gap in the text's pagination.</para>
         /// </summary>
         internal static string DescribePages(PageEdition edition, IReadOnlyList<SnippetPageRef> pages)
         {
@@ -215,9 +244,16 @@ namespace CST.Avalonia.Services.Tools
             if (mine.Count == 0) return $"{label} page unknown";
 
             static string Number(SnippetPageRef p) => p.Volume > 0 ? $"{p.Volume}.{p.Number}" : $"{p.Number}";
-            return mine.Count == 1
-                ? $"{label} page {Number(mine[0])}"
-                : $"{label} pages {Number(mine[0])}-{Number(mine[^1])}";
+            if (mine.Count == 1) return $"{label} page {Number(mine[0])}";
+
+            bool contiguous = true;
+            for (int i = 1; i < mine.Count; i++)
+                if (mine[i].Volume != mine[i - 1].Volume || mine[i].Number != mine[i - 1].Number + 1)
+                    contiguous = false;
+
+            return contiguous
+                ? $"{label} pages {Number(mine[0])}-{Number(mine[^1])}"
+                : $"{label} page {Number(mine[0])} through {label} page {Number(mine[^1])}, not a continuous range";
         }
 
         // The status bar's names for the editions (PageNumbering), which is what the reader sees beside the page.

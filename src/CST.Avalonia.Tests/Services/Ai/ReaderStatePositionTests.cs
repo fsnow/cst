@@ -56,13 +56,13 @@ public class ReaderStatePositionTests
     }
 
     [Theory]
-    [InlineData("0")]      // s0402a-s0404t open with <p n="0">
-    [InlineData("585a")]   // e0814n
+    [InlineData("0")]
+    [InlineData("585a")]
     [InlineData("*")]
     public void A_paragraph_readout_that_is_not_a_positive_number_falls_back_to_the_page_in_any_book(string readout)
     {
-        // Reviewer finding on #1193: "0" stuck the Assistant at "still settling" at the opening of six books
-        // until the reader scrolled.
+        // The rule, on a hypothetical book that has both paragraph numbers and page breaks. A positive
+        // paragraph number would win; anything else is placed by the page.
         var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
             readout, hasParagraphNumbers: true, MyanmarOnly, Pages((PageEdition.Myanmar, "1")));
 
@@ -71,11 +71,14 @@ public class ReaderStatePositionTests
         Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 1, 0), page);
     }
 
-    [Fact]
-    public void A_paragraph_book_with_no_page_breaks_waits_for_its_paragraph_as_before()
+    [Theory]
+    [InlineData("*")]
+    [InlineData("585a")]   // e0814n's real configuration: paragraph numbers, no page breaks [observed, 2026-12-06]
+    public void A_paragraph_book_with_no_page_breaks_waits_for_its_paragraph_as_before(string readout)
     {
+        // Unchanged by #1193. Whether e0814n's "585a" should be placed some other way is the maintainer's call.
         var (_, page, problem) = ReaderStateService.ResolvePosition(
-            "*", hasParagraphNumbers: true, Array.Empty<PageEdition>(), Pages());
+            readout, hasParagraphNumbers: true, Array.Empty<PageEdition>(), Pages());
 
         Assert.Null(page);
         Assert.Equal(ReaderStateProblem.PositionUnknown, problem);

@@ -2312,7 +2312,7 @@ public class AiAssistantViewModel : ReactiveTool
     /// nothing open yet, a page still settling, a volume whose paragraph numbering needs a sub-book code.
     ///
     /// <para>"Still settling" promises that trying again will work, so it is only for the transient case. A
-    /// book without paragraph numbers, or a non-positive paragraph readout, no longer reaches it (#1193); a book
+    /// book without paragraph numbers no longer reaches it (#1193); a book
     /// with no page numbers either gets a message that does not make that promise.</para>
     /// </summary>
     internal static string Describe(ReaderStateProblem? problem) => problem switch

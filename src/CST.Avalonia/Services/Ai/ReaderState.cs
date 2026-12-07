@@ -33,10 +33,10 @@ public enum ReaderStateProblem
     /// cache has not been built, so the page readout (or, in a book with no page breaks, the paragraph readout)
     /// still reads <c>"*"</c>. Transient: it clears once the cache is built.
     ///
-    /// <para><b>Only for a position that is still to come.</b> A book with no paragraph numbers, or a paragraph
-    /// readout that is not a positive number (the <c>n="0"</c> opening of s0402a), used to land here on every
-    /// request until something changed, and for the first nothing ever did (#1193). Both now report their page
-    /// instead (<see cref="ReaderState.Page"/>), and a book with neither paragraph nor page numbers is
+    /// <para><b>Only for a position that is still to come.</b> A book with no paragraph numbers used to land here
+    /// on every request, and since its paragraph readout never changes, the refusal never cleared (#1193). Any
+    /// readout that is not a positive paragraph number now reports the page instead
+    /// (<see cref="ReaderState.Page"/>), and a book with neither paragraph nor page numbers is
     /// <see cref="NoPositionMarkers"/>.</para>
     /// </summary>
     PositionUnknown,
@@ -108,9 +108,8 @@ public enum ReaderStateProblem
 /// edition (Myanmar where it has one). Null whenever <paramref name="Paragraph"/> is set. (#1193)
 ///
 /// <para>[observed, 2026-12-06] 15 of the 218 corpus books have no <c>&lt;p n=…&gt;</c>; 13 of them carry page
-/// breaks (ten Myanmar, three ed="O"). Six more (s0402a-s0404t) open with <c>&lt;p n="0"&gt;</c>. The page is
-/// cited as printed, rather than numbering the paragraphs by position, because a synthesized number would be
-/// cited and appear nowhere in the text.</para>
+/// breaks (ten Myanmar, three ed="O"). The page is cited as printed, rather than numbering the paragraphs by
+/// position, because a synthesized number would be cited and appear nowhere in the text.</para>
 /// </param>
 public sealed record ReaderState(
     string BookId,
@@ -395,8 +394,9 @@ public sealed class ReaderStateService : IReaderStateService
     /// <item>A positive paragraph number is the position, exactly as before #1193.</item>
     /// <item>Otherwise, in ANY book, the page in <see cref="PageEditionFor"/>'s edition. Waiting for a
     /// paragraph that never comes is what left the Assistant refusing for good: a book with no paragraph
-    /// numbers reads <c>"*"</c> forever, and [observed] s0402a-s0404t open with <c>&lt;p n="0"&gt;</c>, so their
-    /// readout is <c>"0"</c> until the reader scrolls past it.</item>
+    /// numbers reads <c>"*"</c> forever. Applied to every book rather than only those, because it cannot
+    /// misplace one: a positive paragraph number always wins, and a paragraph book reaches this only on a
+    /// readout that is not a number yet, where its window still carries and is cited by its paragraph.</item>
     /// <item>A page readout still <c>"*"</c> is <see cref="ReaderStateProblem.PositionUnknown"/>, the transient
     /// case: the anchor cache is not built yet.</item>
     /// <item>A book with no page editions: <see cref="ReaderStateProblem.NoPositionMarkers"/> if it has no
