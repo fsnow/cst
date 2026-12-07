@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -14,10 +15,14 @@ namespace CST.Avalonia.Services.Tools
 {
     /// <summary>
     /// <see cref="IPassageTool"/> — reads a bounded, paged reading window of a book's text (AI_INTEGRATION.md
-    /// surface C). Resolves a paragraph reference (the ref an occurrence reports) or a page cursor to a start
-    /// position, reads the book XML, and runs <see cref="TeiPassageReader"/>. Headless; needs the XML dir.
-    /// First cut: supports paragraph / whole-book references and cursor paging; page/chapter/anchor references
-    /// are not yet resolved (they return an empty window).
+    /// surface C). Resolves a paragraph reference (the ref an occurrence reports), a page reference or a page
+    /// cursor to a start position, reads the book XML, and runs <see cref="TeiPassageReader"/>. Headless; needs
+    /// the XML dir. Chapter and raw-anchor references are not resolved (they return an empty window).
+    ///
+    /// <para><b>A page reference reads that page and stops at its end.</b> It exists for the books that carry
+    /// no paragraph numbers, where the page is the only position the reader can report: the Assistant asks for
+    /// the page on screen, and a window that ran on into the next one would describe text the reader may not be
+    /// looking at. The window is cited by page, since there is no paragraph number to cite. (#1193)</para>
     /// </summary>
     public sealed class PassageTool : IPassageTool
     {
@@ -120,10 +125,16 @@ namespace CST.Avalonia.Services.Tools
             // wrong in a way that only showed up on this path: it walks with no section bound at all, so a
             // request whose selection opened a sutta grew backwards into the previous one. Not crossing a
             // <div> is a property of the context, not a reward for having found the selection.
+            //
+            // For a page reference the stand-in span is the page, not the paragraph the page break happens to
+            // fall in, which is a fragment of whatever was printed across the break. (#1193)
+            var page = request.Cursor is null ? request.Reference as NavigationReference.Page : null;
             var fallbackSpan = selectionSpan
                 ?? (string.IsNullOrWhiteSpace(request.SelectionText)
                     ? null
-                    : (startPos, ParagraphEnd(xml, startPos, markers)));
+                    : (startPos, page is not null
+                        ? Math.Min(markers.PageEnd(page.Edition, startPos), markers.EnclosingDivRange(startPos).End)
+                        : ParagraphEnd(xml, startPos, markers)));
 
             var w = fallbackSpan is { } span
                 ? TeiPassageReader.ReadWindowAroundSelection(
@@ -137,13 +148,20 @@ namespace CST.Avalonia.Services.Tools
                     xml, startPos, budget,
                     request.IncludeFootnotes, request.OutputScript, markers,
                     snapStartToSentence: request.Cursor.HasValue,
-                    structuredNotes: request.StructuredNotes);
+                    structuredNotes: request.StructuredNotes,
+                    // A page is read to its end and no further. (#1193)
+                    endLimit: page is null ? null : markers.PageEnd(page.Edition, startPos));
 
             return new PassageResult(
                 BookId: request.BookId,
-                NormalizedReference: Describe(
-                    w.ParagraphNumber, w.ParagraphBookCode, w.EndParagraphNumber,
-                    w.EndParagraphBookCode, w.ParagraphsContiguous),
+                // By page where the reader asked by page and the window carries no paragraph number: without
+                // this, every such window would be cited as "start of book" wherever in the book it was. Only
+                // for page references, so a paragraph window keeps the citation it always had. (#1193)
+                NormalizedReference: page is not null && w.ParagraphNumber is null
+                    ? DescribePages(page.Edition, w.Pages)
+                    : Describe(
+                        w.ParagraphNumber, w.ParagraphBookCode, w.EndParagraphNumber,
+                        w.EndParagraphBookCode, w.ParagraphsContiguous),
                 Text: w.Text,
                 Pages: w.Pages,
                 ParagraphNumber: w.ParagraphNumber,
@@ -163,7 +181,36 @@ namespace CST.Avalonia.Services.Tools
             null => 0,
             NavigationReference.WholeBook => 0,
             NavigationReference.Paragraph p => markers.PositionOfParagraph(p.Number, p.BookCode),
-            _ => -1   // Page / Chapter / RawAnchor: not resolved in the first cut
+            NavigationReference.Page p => markers.PositionOfPage(p.Edition, p.Number, p.Volume),
+            _ => -1   // Chapter / RawAnchor: not resolved
+        };
+
+        /// <summary>
+        /// The citation for a window read by page: the pages of <paramref name="edition"/> it covers, "Myanmar
+        /// page 23", or "Myanmar pages 1.23-1.24" where the edition has volumes. A window built around a selection
+        /// can cross a page break, and naming only the first page would understate it, the same reason
+        /// <see cref="Describe"/> names paragraph ranges. (#1193)
+        /// </summary>
+        internal static string DescribePages(PageEdition edition, IReadOnlyList<SnippetPageRef> pages)
+        {
+            var mine = pages.Where(p => p.Edition == edition).ToList();
+            var label = EditionLabel(edition);
+            if (mine.Count == 0) return $"{label} page unknown";
+
+            static string Number(SnippetPageRef p) => p.Volume > 0 ? $"{p.Volume}.{p.Number}" : $"{p.Number}";
+            return mine.Count == 1
+                ? $"{label} page {Number(mine[0])}"
+                : $"{label} pages {Number(mine[0])}-{Number(mine[^1])}";
+        }
+
+        // The status bar's names for the editions (PageNumbering), which is what the reader sees beside the page.
+        private static string EditionLabel(PageEdition edition) => edition switch
+        {
+            PageEdition.Vri => "VRI",
+            PageEdition.Myanmar => "Myanmar",
+            PageEdition.Pts => "PTS",
+            PageEdition.Thai => "Thai",
+            _ => "Other",
         };
 
         /// <summary>

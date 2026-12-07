@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using CST.Avalonia.Models;
+using CST.Avalonia.Services;
+using CST.Avalonia.Services.Ai;
+using CST.Avalonia.Services.Tools;
+using CST.Navigation;
+using CST.Search;
+using CST.Tools;
+using Moq;
+using Xunit;
+
+namespace CST.Avalonia.Tests.Services.Ai;
+
+/// <summary>
+/// Where the reader is, for the Assistant: a paragraph, a page, or a refusal (#1193).
+///
+/// <para>The bug: a book with no paragraph numbers reported <c>"*"</c> for its paragraph for good, and every
+/// request was refused as "still settling". These pin the rules that replaced that, and that a book WITH
+/// paragraph numbers is placed exactly as before.</para>
+/// </summary>
+public class ReaderStatePositionTests
+{
+    private static Func<PageEdition, string?> Pages(params (PageEdition Edition, string Page)[] pages) =>
+        edition => pages.FirstOrDefault(p => p.Edition == edition).Page ?? "*";
+
+    private static readonly PageEdition[] MyanmarOnly = { PageEdition.Myanmar };
+
+    [Fact]
+    public void A_paragraph_number_is_the_position_whatever_else_is_known()
+    {
+        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
+            "12", hasParagraphNumbers: true, MyanmarOnly, Pages((PageEdition.Myanmar, "40")));
+
+        Assert.Equal(12, paragraph);
+        Assert.Null(page);
+        Assert.Null(problem);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void A_book_with_paragraph_numbers_or_not_yet_read_is_still_settling_until_its_paragraph_arrives(
+        bool? hasParagraphNumbers)
+    {
+        // The transient case keeps its refusal: the anchor cache is not built, or the XML not read yet. A page
+        // is resolved here, and must not be used — this book's position is its paragraph.
+        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers, MyanmarOnly, Pages((PageEdition.Myanmar, "40")));
+
+        Assert.Null(paragraph);
+        Assert.Null(page);
+        Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
+    }
+
+    [Fact]
+    public void A_book_without_paragraph_numbers_is_placed_by_its_page()
+    {
+        var (paragraph, page, problem) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers: false, MyanmarOnly, Pages((PageEdition.Myanmar, "23")));
+
+        Assert.Null(problem);
+        Assert.Null(paragraph);
+        Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 23, 0), page);
+    }
+
+    [Fact]
+    public void A_volume_page_is_carried_as_volume_and_page()
+    {
+        var (_, page, _) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers: false, MyanmarOnly, Pages((PageEdition.Myanmar, "2.105")));
+
+        Assert.Equal(new NavigationReference.Page(PageEdition.Myanmar, 105, 2), page);
+    }
+
+    [Fact]
+    public void Myanmar_is_preferred_and_otherwise_the_edition_the_book_has()
+    {
+        Assert.Equal(PageEdition.Myanmar,
+            ReaderStateService.PageEditionFor(new[] { PageEdition.Vri, PageEdition.Myanmar, PageEdition.Pts }));
+        Assert.Equal(PageEdition.Other, ReaderStateService.PageEditionFor(new[] { PageEdition.Other }));
+        Assert.Null(ReaderStateService.PageEditionFor(Array.Empty<PageEdition>()));
+        Assert.Null(ReaderStateService.PageEditionFor(null));
+
+        // The three Sinhala-print books carry only ed="O".
+        var (_, page, _) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers: false, new[] { PageEdition.Other }, Pages((PageEdition.Other, "7")));
+        Assert.Equal(new NavigationReference.Page(PageEdition.Other, 7, 0), page);
+    }
+
+    [Fact]
+    public void A_book_without_paragraph_numbers_whose_page_is_not_resolved_yet_is_still_settling()
+    {
+        // Before the anchor cache is built the page reads "*" too. That one IS transient.
+        var (_, page, problem) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers: false, MyanmarOnly, Pages());
+
+        Assert.Null(page);
+        Assert.Equal(ReaderStateProblem.PositionUnknown, problem);
+    }
+
+    [Fact]
+    public void A_book_with_neither_paragraph_nor_page_numbers_is_refused_as_such_not_as_settling()
+    {
+        var (_, page, problem) = ReaderStateService.ResolvePosition(
+            "*", hasParagraphNumbers: false, Array.Empty<PageEdition>(), Pages());
+
+        Assert.Null(page);
+        Assert.Equal(ReaderStateProblem.NoPositionMarkers, problem);
+    }
+
+    [Theory]
+    [InlineData("23", 0, 23)]
+    [InlineData("1.5", 1, 5)]
+    [InlineData("0.7", 0, 7)]
+    public void The_status_bar_page_form_parses(string text, int volume, int number)
+    {
+        Assert.True(ReaderStateService.TryParsePage(text, out var v, out var n));
+        Assert.Equal(volume, v);
+        Assert.Equal(number, n);
+    }
+
+    [Theory]
+    [InlineData("*")]
+    [InlineData("")]
+    [InlineData(null)]
+    [InlineData("x.3")]
+    [InlineData("0")]
+    public void Anything_else_is_not_a_page(string? text) =>
+        Assert.False(ReaderStateService.TryParsePage(text, out _, out _));
+
+    [Fact]
+    public void Position_and_passage_reference_are_the_paragraph_for_a_paragraph_book()
+    {
+        var state = new ReaderState("s0101m.mul.xml", 12, null);
+        Assert.Equal(new NavigationReference.Paragraph(12), state.Position);
+        Assert.Equal(new NavigationReference.Paragraph(12), state.PassageReference);
+
+        // The selection's own paragraph still wins over the scroll's (#649).
+        var selected = state with { SelectionText = "x", SelectionParagraph = 40 };
+        Assert.Equal(new NavigationReference.Paragraph(40), selected.PassageReference);
+        Assert.Equal(new NavigationReference.Paragraph(12), selected.Position);
+    }
+
+    [Fact]
+    public void Position_and_passage_reference_are_the_page_for_a_book_without_paragraph_numbers()
+    {
+        var page = new NavigationReference.Page(PageEdition.Myanmar, 3, 0);
+        var state = new ReaderState("e0901n.nrf.xml", null, "dhamma", Page: page);
+
+        Assert.Equal(page, state.Position);
+        Assert.Equal(page, state.PassageReference);
+    }
+
+    // ---- Against the installed corpus ----------------------------------------------------------------
+
+    private static ISettingsService Settings(string dir)
+    {
+        var m = new Mock<ISettingsService>();
+        m.SetupGet(s => s.Settings).Returns(new Settings { XmlBooksDirectory = dir });
+        return m.Object;
+    }
+
+    [Fact]
+    public async Task Every_installed_book_without_paragraph_numbers_but_with_pages_gives_a_passage_for_its_pages()
+    {
+        // [observed, 2026-12-06] 13 books: e0501n, e0803n, e0804n, e0901n-e0904n, e0906n, e0907n, e1102n (Myanmar)
+        // and e1205n, e1211n, e1212n (ed="O"). Read through the same path the Assistant uses: the page the
+        // reader would report, resolved by the passage tool, cited by page. Reads the installed corpus;
+        // nothing to check without one.
+        var dir = Environment.GetEnvironmentVariable("CST_XML_DIR")
+                  ?? Path.Combine(Environment.GetEnvironmentVariable("HOME") ?? "",
+                      "Library/Application Support/CSTReader/xml");
+        if (!Directory.Exists(dir)) return;
+
+        var tool = new PassageTool(Settings(dir));
+        var failures = new List<string>();
+        int checkedBooks = 0;
+
+        foreach (var file in Directory.GetFiles(dir, "*.xml").OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var name = Path.GetFileName(file);
+            if (!PassageTool.IsCatalogBook(name)) continue;
+
+            var markers = BookMarkers.Build(File.ReadAllText(file, Encoding.Unicode));
+            if (markers.HasParagraphs) continue;
+            if (ReaderStateService.PageEditionFor(markers.Editions()) is not PageEdition edition) continue;
+
+            checkedBooks++;
+            var pages = markers.Pages(edition);
+            foreach (var (volume, number) in new[] { pages[0], pages[pages.Count / 2], pages[^1] })
+            {
+                var r = await tool.FetchPassageAsync(new PassageRequest(
+                    name, new NavigationReference.Page(edition, number, volume), MaxChars: 2400));
+
+                var expected = PassageTool.DescribePages(
+                    edition, new[] { new SnippetPageRef(edition, volume, number) });
+                if (string.IsNullOrWhiteSpace(r.Text) || r.NormalizedReference != expected)
+                    failures.Add($"{name} {edition} {volume}.{number}: '{r.NormalizedReference}', {r.Text.Length} chars");
+            }
+        }
+
+        Assert.Empty(failures);
+        Assert.True(checkedBooks > 0);
+    }
+}

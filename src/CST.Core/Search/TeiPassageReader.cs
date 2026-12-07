@@ -19,10 +19,15 @@ namespace CST.Search
     {
         public static PassageWindow ReadWindow(
             string xml, int startPos, int maxChars, bool includeVariants, Script outputScript, BookMarkers markers,
-            bool snapStartToSentence = false, bool structuredNotes = false)
+            bool snapStartToSentence = false, bool structuredNotes = false, int? endLimit = null)
         {
             startPos = Math.Clamp(startPos, 0, xml.Length);
             if (maxChars < 1) maxChars = 1;
+
+            // Where the window must stop even with budget left: the end of a printed page, for a book whose
+            // only position is its page (#1193). Unset, the walk may run to the end of the document, which is
+            // what every other caller has always had.
+            int limit = endLimit is int l ? Math.Clamp(l, startPos, xml.Length) : xml.Length;
 
             // A cursor from `occurrences` points at the hit (mid-sentence); pull the start back to the enclosing
             // sentence start so the reader gets the governing clause, not a headless predicate. Bounded by the
@@ -39,7 +44,7 @@ namespace CST.Search
                 var snapNotes = TeiText.NoteRegions(xml, floor, startPos);
                 int candidate = SnapBackToSentenceStart(xml, startPos, floor, snapNotes);
                 if (candidate < startPos
-                    && WalkForward(xml, candidate, maxChars, includeVariants, xml.Length) > startPos)
+                    && WalkForward(xml, candidate, maxChars, includeVariants, limit) > startPos)
                     readStart = candidate;
             }
 
@@ -69,7 +74,7 @@ namespace CST.Search
                 // of malformation as the tail this nudge exists to prevent, mirrored. Requiring the whole
                 // note to fit is narrower than making that check note-aware, which would move where every
                 // window ends. (ultrareview; the check itself is #917)
-                int fromNoteStart = WalkForward(xml, noteStart, maxChars, includeVariants && !structuredNotes, xml.Length);
+                int fromNoteStart = WalkForward(xml, noteStart, maxChars, includeVariants && !structuredNotes, limit);
                 readStart = fromNoteStart > startPos && fromNoteStart >= noteEnd ? noteStart : noteEnd;
                 break;
             }
@@ -77,7 +82,7 @@ namespace CST.Search
             // When returning structured notes, size the window with notes SKIPPED (never entered), so the end
             // (and thus nextCursor) can't land mid-note and leave an unmatched brace / apparatus in the clean
             // base text — even if includeFootnotes is also set. (#267 review, Defect 2)
-            int end = WalkForward(xml, readStart, maxChars, includeNotes: includeVariants && !structuredNotes, xml.Length);
+            int end = WalkForward(xml, readStart, maxChars, includeNotes: includeVariants && !structuredNotes, limit);
 
             return Materialize(xml, readStart, end, maxChars, includeVariants, outputScript, markers, structuredNotes);
         }

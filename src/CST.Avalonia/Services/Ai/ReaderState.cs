@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using CST.Avalonia.Services;
 using CST.Avalonia.ViewModels;
 using CST.Conversion;
+using CST.Navigation;
 using Microsoft.Extensions.Logging;
 
 namespace CST.Avalonia.Services.Ai;
@@ -28,10 +29,23 @@ public enum ReaderStateProblem
     NoBookInFront,
 
     /// <summary>
-    /// A book is open but its position is unknown. The reading position is derived from scroll and reports
-    /// <c>"*"</c> until the page settles — a real transient state, not a defect.
+    /// A book is open but its position is not known YET: the book's XML has not been read, or the view's anchor
+    /// cache has not been built, so the scroll-derived paragraph (or, for a book without paragraph numbers, the
+    /// page) still reads <c>"*"</c>. Transient: it clears once the cache is built.
+    ///
+    /// <para><b>Only for a position that is still to come.</b> A book that carries no paragraph numbers at all
+    /// used to land here on every request, and since nothing ever changed that, the refusal never cleared
+    /// (#1193). Such a book now reports its page instead (<see cref="ReaderState.Page"/>), and one with neither
+    /// paragraph nor page numbers is <see cref="NoPositionMarkers"/>.</para>
     /// </summary>
     PositionUnknown,
+
+    /// <summary>
+    /// The book carries neither paragraph numbers nor page breaks, so there is no position in it that the reader
+    /// could report or a passage could be cited by. Not transient. [observed, 2026-12-06] Two corpus books are
+    /// like this: e0608n and e0701n. (#1193)
+    /// </summary>
+    NoPositionMarkers,
 
     /// <summary>
     /// The book is a Multi volume, where a paragraph number needs a sub-book code to be unambiguous, and the
@@ -45,7 +59,9 @@ public enum ReaderStateProblem
 
 /// <summary>What the user is looking at: the book, where in it, and what (if anything) they have selected.</summary>
 /// <param name="BookId">The open book's file name — what the bundler and the passage tool key on.</param>
-/// <param name="Paragraph">The paragraph the viewport is on.</param>
+/// <param name="Paragraph">The paragraph the viewport is on. Null only for a book that carries no paragraph
+/// numbers, where <paramref name="Page"/> is the position instead. Exactly one of the two is set; read
+/// <see cref="Position"/> rather than either. (#1193)</param>
 /// <param name="SelectionText">The user's selection, already through <c>SelectionPipeline.Normalize</c> —
 /// Latin, composed, whitespace-collapsed. Null means <i>nothing was selected</i>.</param>
 /// <param name="SelectionUnavailable">The selection could not be read at all — the WebView was not ready, the
@@ -82,14 +98,51 @@ public enum ReaderStateProblem
 /// <para>Null before the anchor cache has built - or, for a restored book, its restored anchor until then -
 /// which is the same case the store already documents as "not captured": a turn is worth keeping without
 /// one.</para>
+///
+/// <para>Independent of whether the position is a paragraph or a page: the token is built from whatever anchors
+/// the page carries, and page breaks are anchors. (#1193)</para>
+/// </param>
+/// <param name="Page">
+/// For a book that carries no paragraph numbers, the page the viewport is on, in the book's own page edition
+/// (Myanmar where it has one). Null whenever <paramref name="Paragraph"/> is set. (#1193)
+///
+/// <para>[observed, 2026-12-06] 15 of the 218 corpus books have no <c>&lt;p n=…&gt;</c>; 13 of them carry page
+/// breaks (ten Myanmar, three ed="O"). The page is cited as printed, rather than numbering the paragraphs by
+/// position, because a synthesized number would be cited and appear nowhere in the text.</para>
 /// </param>
 public sealed record ReaderState(
     string BookId,
-    int Paragraph,
+    int? Paragraph,
     string? SelectionText,
     bool SelectionUnavailable = false,
     int? SelectionParagraph = null,
-    Models.ReadingPositionToken? ReadingPosition = null);
+    Models.ReadingPositionToken? ReadingPosition = null,
+    NavigationReference.Page? Page = null)
+{
+    /// <summary>Where the viewport is, as a reference the passage tool resolves: the paragraph, or the page for a
+    /// book without paragraph numbers. (#1193)</summary>
+    public NavigationReference Position =>
+        Paragraph is int paragraph
+            ? new NavigationReference.Paragraph(paragraph)
+            : Page ?? throw new InvalidOperationException("A reader state carries a paragraph or a page.");
+
+    /// <summary>
+    /// The reference a passage should be built from: the SELECTION's paragraph when there is one, otherwise
+    /// <see cref="Position"/>. Building the window around the viewport is what let a selection near the bottom
+    /// of the screen fall outside the window meant to explain it. (#649)
+    ///
+    /// <para>A book without paragraph numbers has no selection paragraph either, so it always gets its page; the
+    /// passage tool then builds the window around the selection, searching from that page's start. (#1193)</para>
+    /// </summary>
+    public NavigationReference PassageReference =>
+        SelectionParagraph is int selected ? new NavigationReference.Paragraph(selected) : Position;
+
+    /// <summary>The position for a log line: "paragraph 12" or "Myanmar page 0.3".</summary>
+    internal string DescribePosition() =>
+        Paragraph is int p ? $"paragraph {p}"
+        : Page is { } pg ? $"{pg.Edition} page {pg.Volume}.{pg.Number}"
+        : "(none)";
+}
 
 /// <summary>
 /// Whether the caller can say which book window the reader means. (#938)
@@ -160,7 +213,8 @@ public interface IReaderStateService
 /// <list type="bullet">
 /// <item><b>Unknown position.</b> <c>AiContextRequest.Reference</c> is nullable and a null reference reads from
 /// the BOOK START, so falling through would answer confidently about the wrong passage, with an app-rendered
-/// citation vouching for it.</item>
+/// citation vouching for it. "Unknown" means not known yet; a book with no paragraph numbers is not that, and
+/// reports its page instead — see <see cref="ResolvePosition"/>. (#1193)</item>
 /// <item><b>Multi volumes.</b> Paragraph numbering restarts per sub-book, so a bare number is ambiguous — and
 /// <c>BookMarkers.PositionOfParagraph(n, null)</c> returns the FIRST match across all of them rather than
 /// reporting the ambiguity. The reader's status pipeline strips the <c>_bookcode</c> suffix before it reaches
@@ -194,9 +248,9 @@ public sealed class ReaderStateService : IReaderStateService
         // a context built from the first is the defect. If they differ and the window still follows the
         // scroll, the anchor is not arriving.
         _logger.LogInformation(
-            "Reader state: scroll paragraph {ScrollPara}, selection paragraph {SelectionPara}, " +
+            "Reader state: scroll position {ScrollPosition}, selection paragraph {SelectionPara}, " +
             "selection {Length} char(s), unavailable {Unavailable}",
-            result.State.Paragraph, selectionParagraph?.ToString() ?? "(none)",
+            result.State.DescribePosition(), selectionParagraph?.ToString() ?? "(none)",
             selection?.Length ?? 0, unavailable);
 
         return ReaderStateResult.Ok(
@@ -294,14 +348,17 @@ public sealed class ReaderStateService : IReaderStateService
             return (ReaderStateResult.Fail(ReaderStateProblem.AmbiguousInMultiBook), null);
         }
 
-        // "*" is the view model's own "not known yet" — the position is derived from scroll and reports that
-        // until the page settles.
-        if (!int.TryParse(document.CurrentParagraph, out var paragraph) || paragraph <= 0)
+        var (paragraph, page, problem) = ResolvePosition(
+            document.CurrentParagraph, document.HasParagraphNumbers, document.Editions, document.PageFor);
+        if (problem is { } refused)
         {
             _logger.LogDebug(
-                "Reader state: {Book} is open but its paragraph is '{Paragraph}'",
-                document.Book.FileName, document.CurrentParagraph);
-            return (ReaderStateResult.Fail(ReaderStateProblem.PositionUnknown), null);
+                "Reader state: {Book} is open but its position cannot be given ({Problem}): paragraph '{Paragraph}', " +
+                "has paragraph numbers {HasParagraphs}, editions {Editions}",
+                document.Book.FileName, refused, document.CurrentParagraph,
+                document.HasParagraphNumbers?.ToString() ?? "(not read yet)",
+                document.Editions is { } eds ? string.Join(",", eds) : "(not read yet)");
+            return (ReaderStateResult.Fail(refused), null);
         }
 
         return (ReaderStateResult.Ok(new ReaderState(
@@ -311,8 +368,70 @@ public sealed class ReaderStateService : IReaderStateService
                     // The rolling #434 token the view pushes here every status tick — the same value the dock
                     // factory persists per book window. Taken on this thread rather than by a fresh WebView
                     // round trip: see the note on the parameter. (#849)
-                    ReadingPosition: document.LastPositionToken)),
+                    ReadingPosition: document.LastPositionToken,
+                    Page: page)),
                 document);
+    }
+
+    /// <summary>
+    /// The edition a page-only position is given in: Myanmar where the book has it, as the source PDFs mostly
+    /// count in it, otherwise the first the book carries. Null when it carries none. (#1193)
+    /// </summary>
+    internal static PageEdition? PageEditionFor(IReadOnlyList<PageEdition>? editions)
+    {
+        if (editions is not { Count: > 0 }) return null;
+        return editions.Contains(PageEdition.Myanmar) ? PageEdition.Myanmar : editions[0];
+    }
+
+    /// <summary>
+    /// Where the reader is, from what the book view model reports: a paragraph, a page, or a named refusal.
+    /// Pure, so the rules are tested without a running reader. (#1193)
+    ///
+    /// <list type="bullet">
+    /// <item>A positive paragraph number is the position, exactly as before #1193.</item>
+    /// <item>Otherwise, a book KNOWN to carry no paragraph numbers (<paramref name="hasParagraphNumbers"/>
+    /// false) is placed by its page in <see cref="PageEditionFor"/>'s edition. Its paragraph reads <c>"*"</c>
+    /// forever, so waiting for it is what left the Assistant refusing on these books for good.</item>
+    /// <item>Such a book with no page breaks either is <see cref="ReaderStateProblem.NoPositionMarkers"/>:
+    /// there is nothing to place it by, and saying "try again" would be untrue.</item>
+    /// <item>Everything else is <see cref="ReaderStateProblem.PositionUnknown"/>, the transient case: the XML
+    /// not read yet (<paramref name="hasParagraphNumbers"/> null), or the anchor cache not built, so the
+    /// paragraph or the page still reads <c>"*"</c>.</item>
+    /// </list>
+    /// </summary>
+    /// <param name="currentParagraph">The view model's paragraph readout; <c>"*"</c> means none.</param>
+    /// <param name="pageFor">The view model's page readout for an edition, as the status bar shows it:
+    /// <c>"23"</c> (volume 0) or <c>"1.23"</c> (volume 1, page 23); <c>"*"</c> means none yet.</param>
+    internal static (int? Paragraph, NavigationReference.Page? Page, ReaderStateProblem? Problem) ResolvePosition(
+        string? currentParagraph, bool? hasParagraphNumbers, IReadOnlyList<PageEdition>? editions,
+        Func<PageEdition, string?> pageFor)
+    {
+        if (int.TryParse(currentParagraph, out var paragraph) && paragraph > 0)
+            return (paragraph, null, null);
+
+        if (hasParagraphNumbers != false)
+            return (null, null, ReaderStateProblem.PositionUnknown);
+
+        if (PageEditionFor(editions) is not PageEdition edition)
+            return (null, null, editions is null ? ReaderStateProblem.PositionUnknown : ReaderStateProblem.NoPositionMarkers);
+
+        return TryParsePage(pageFor(edition), out var volume, out var number)
+            ? (null, new NavigationReference.Page(edition, number, volume), null)
+            : (null, null, ReaderStateProblem.PositionUnknown);
+    }
+
+    /// <summary>The status bar's page form — <c>"23"</c> or <c>"1.23"</c> — as a volume and a page.</summary>
+    internal static bool TryParsePage(string? page, out int volume, out int number)
+    {
+        volume = 0;
+        number = 0;
+        if (string.IsNullOrEmpty(page) || page == "*") return false;
+
+        var dot = page.IndexOf('.');
+        if (dot < 0) return int.TryParse(page, out number) && number > 0;
+
+        return int.TryParse(page[..dot], out volume) && volume >= 0
+            && int.TryParse(page[(dot + 1)..], out number) && number > 0;
     }
 
     /// <summary>

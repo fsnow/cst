@@ -119,6 +119,41 @@ public class ContextPreviewEndpointTests
     }
 
     [Fact]
+    public async Task A_book_without_paragraph_numbers_is_previewed_at_its_page()
+    {
+        // #1193: the reader places such a book by its page, and the preview builds from that page rather than
+        // refusing it as an unknown position for good.
+        var bundler = new RecordingBundler();
+        var page = new CST.Navigation.NavigationReference.Page(CST.Navigation.PageEdition.Myanmar, 23, 0);
+        await using var server = await LocalApiTestServer.StartAsync(
+            contextBundler: bundler,
+            readerState: new FakeReaderState(ReaderStateResult.Ok(
+                new ReaderState("e0901n.nrf.xml", Paragraph: null, SelectionText: null, Page: page))));
+
+        var response = await PreviewAsync(server, new { task = "explain" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(page, bundler.LastRequest!.Reference);
+    }
+
+    [Fact]
+    public async Task A_book_with_no_position_markers_is_refused_as_not_worth_retrying()
+    {
+        var bundler = new RecordingBundler();
+        await using var server = await LocalApiTestServer.StartAsync(
+            contextBundler: bundler,
+            readerState: new FakeReaderState(ReaderStateResult.Fail(ReaderStateProblem.NoPositionMarkers)));
+
+        var response = await PreviewAsync(server, new { task = "explain" });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        // Not position-unknown: llms.txt tells an agent that one alone is worth retrying.
+        Assert.Equal("no-position-markers", body.RootElement.GetProperty("reason").GetString());
+        Assert.Null(bundler.LastRequest);
+    }
+
+    [Fact]
     public async Task An_unknown_task_is_a_bad_request()
     {
         await using var server = await LocalApiTestServer.StartAsync(

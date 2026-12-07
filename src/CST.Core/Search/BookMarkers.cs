@@ -327,6 +327,50 @@ namespace CST.Search
             return false;
         }
 
+        /// <summary>
+        /// Whether the book carries any numbered paragraph (<c>&lt;p n=…&gt;</c>) at all. 15 of the 218 corpus
+        /// books carry none [observed, 2026-12-06]; for them a paragraph number is not a position that is
+        /// still to come, it is one that does not exist. (#1193)
+        /// </summary>
+        public bool HasParagraphs => _paras.Count > 0;
+
+        /// <summary>
+        /// The character position of a page break, or -1. <paramref name="volume"/> null matches the page
+        /// number in any volume, but only where exactly one break carries it: a number that repeats across
+        /// volumes is ambiguous, and the first match would be a confident wrong answer. Where a volume is given
+        /// and the same (volume, page) still occurs twice — a book whose numbering restarts (#546) — the first
+        /// is returned. (#1193)
+        /// </summary>
+        public int PositionOfPage(PageEdition edition, int number, int? volume = null)
+        {
+            if (!_pages.TryGetValue(edition, out var list)) return -1;
+
+            int found = -1;
+            foreach (var p in list)
+            {
+                if (p.Number != number) continue;
+                if (volume is int v)
+                {
+                    if (p.Volume == v) return p.Pos;
+                    continue;
+                }
+                if (found >= 0) return -1;   // the number repeats across volumes: ambiguous
+                found = p.Pos;
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// Where the page in effect at <paramref name="pos"/> ends: the next page break of the same
+        /// <paramref name="edition"/> after it, or the end of the document. (#1193)
+        /// </summary>
+        public int PageEnd(PageEdition edition, int pos)
+        {
+            if (!_pages.TryGetValue(edition, out var list)) return _length;
+            var idx = UpperBound(list.Count, i => list[i].Pos <= pos);
+            return idx < list.Count ? list[idx].Pos : _length;
+        }
+
         /// <summary>The (volume, page) of every page break in one edition, in document order. Empty when the book
         /// has none in that edition.</summary>
         public IReadOnlyList<(int Volume, int Number)> Pages(PageEdition edition) =>
