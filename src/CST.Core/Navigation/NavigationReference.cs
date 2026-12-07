@@ -30,6 +30,15 @@ namespace CST.Navigation
         /// </summary>
         public sealed record Page(PageEdition Edition, int Number, int? Volume = null) : NavigationReference;
 
+        /// <summary>
+        /// A verse (or passage) by the number the app gives it, in a book with neither paragraph numbers nor
+        /// page breaks: <c>CST.Search.GeneratedVerses</c>. <paramref name="ChapterNumber"/> is 0 where the book is
+        /// numbered as one run. <paramref name="Number"/> 0 is before the first verse
+        /// (the headings and any unnumbered opening stanza), which reads from the start of the book. The passage
+        /// tool resolves it; navigation does not. (#1193)
+        /// </summary>
+        public sealed record Verse(int Number, int ChapterNumber = 0) : NavigationReference;
+
         /// <summary>A chapter/division by its id (the div @id, e.g. "dn1", "dn1_1").</summary>
         public sealed record Chapter(string ChapterId) : NavigationReference;
 

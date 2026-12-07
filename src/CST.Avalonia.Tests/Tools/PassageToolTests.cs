@@ -219,6 +219,177 @@ namespace CST.Avalonia.Tests.Tools
                 PassageTool.DescribePages(PageEdition.Myanmar, acrossVolumes));
         }
 
+        // A book with neither paragraph numbers nor page breaks, as e0608n and e0701n are (#1193): the app numbers
+        // its passages, here per chapter and counted, since nothing is printed.
+        private const string VerseOnlyXml =
+            "<body><p rend=\"centre\">namo</p>" +
+            "<p rend=\"chapter\">1. one</p>" +
+            "<p rend=\"gatha1\">alpha bravo\u0964</p><p rend=\"gathalast\">charlie delta\u0965</p>" +
+            "<p rend=\"bodytext\">echo foxtrot\u0964</p>" +
+            "<p rend=\"chapter\">2. two</p>" +
+            "<p rend=\"bodytext\">golf hotel\u0964</p>" +
+            "<p rend=\"gatha1\">india juliet\u0964</p><p rend=\"gathalast\">kilo lima\u0965</p>" +
+            "<p rend=\"bodytext\">mike november\u0964</p>" +
+            "</body>";
+
+        private static async Task<PassageResult> FetchFromVerseOnlyBook(PassageRequest request)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-verse-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(dir, request.BookId), VerseOnlyXml, Encoding.Unicode);
+                return await new PassageTool(Settings(dir)).FetchPassageAsync(request);
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task FetchPassage_by_verse_opens_at_that_verse_and_is_cited_by_the_verses_it_covers()
+        {
+            var r = await FetchFromVerseOnlyBook(new PassageRequest(
+                "e0701n.nrf.xml", new NavigationReference.Verse(2, 2), MaxChars: 2400, OutputScript: Script.Devanagari));
+
+            Assert.StartsWith("india juliet", r.Text);
+            Assert.DoesNotContain("golf", r.Text);
+            Assert.Contains("mike november", r.Text);
+            Assert.Null(r.ParagraphNumber);
+            Assert.Equal("chapter 2, passages 2-3 (numbered by the app)", r.NormalizedReference);
+        }
+
+        [Fact]
+        public async Task A_window_from_the_start_of_a_book_numbered_by_the_app_is_cited_by_its_verses()
+        {
+            // Not "start of book": every window of such a book names what it covers, however it was asked for.
+            var r = await FetchFromVerseOnlyBook(new PassageRequest(
+                "e0701n.nrf.xml", new NavigationReference.WholeBook(), MaxChars: 2400, OutputScript: Script.Devanagari));
+
+            Assert.Equal(
+                "chapter 1, passage 1 through chapter 2, passage 3, not a continuous range (numbered by the app)",
+                r.NormalizedReference);
+        }
+
+        [Fact]
+        public async Task A_verse_the_book_does_not_have_finds_nothing()
+        {
+            var r = await FetchFromVerseOnlyBook(new PassageRequest(
+                "e0701n.nrf.xml", new NavigationReference.Verse(9, 2)));
+
+            Assert.Equal("", r.Text);
+            Assert.Equal("reference not found", r.NormalizedReference);
+        }
+
+        [Fact]
+        public async Task A_selection_in_a_book_numbered_by_the_app_is_found_from_the_verse()
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-verse-sel-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                // The selected words in the verse after the one on screen, and again far beyond it: the window is
+                // built around the first copy from the verse on, the one on screen.
+                var filler = string.Concat(Enumerable.Repeat("filler words\u0964 ", 300));
+                var xml = VerseOnlyXml
+                    .Replace("india juliet", Dhamma + " juliet")
+                    .Replace("</body>", $"<p rend=\"bodytext\">{filler}</p><p rend=\"bodytext\">{Dhamma} oscar\u0964</p></body>");
+                await File.WriteAllTextAsync(Path.Combine(dir, "e0701n.nrf.xml"), xml, Encoding.Unicode);
+                var r = await new PassageTool(Settings(dir)).FetchPassageAsync(new PassageRequest(
+                    "e0701n.nrf.xml", new NavigationReference.Verse(1, 2), MaxChars: 2400,
+                    OutputScript: Script.Devanagari, SelectionText: "dhamma"));
+
+                Assert.Contains(Dhamma + " juliet", r.Text);
+                Assert.DoesNotContain("oscar", r.Text);
+                // The context around a selection runs a few sentences each way, and with no div markup in such a
+                // book nothing stops it at a chapter heading, so here it reaches back into chapter 1. The
+                // citation names what it covers either way.
+                Assert.EndsWith("(numbered by the app)", r.NormalizedReference);
+                Assert.Contains("chapter 2, passage", r.NormalizedReference);
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
+        // e0608n's shape (#1193): an unnumbered opening stanza, printed verse numbers, every verse ending with
+        // the same refrain, an unnumbered coda.
+        private static string PrintedVerseBook()
+        {
+            static string Num(int n) => "\u0965" + string.Concat(n.ToString().Select(c => (char)('\u0966' + (c - '0')))) + "\u0965";
+            var sb = new StringBuilder("<body><p rend=\"chapter\">title</p>");
+            sb.Append($"<p rend=\"gatha1\">opening stanza {Dhamma}\u0964</p><p rend=\"gathalast\">opening close\u0965</p>");
+            for (int i = 1; i <= 12; i++)
+                sb.Append($"<p rend=\"gatha1\">line{i} words\u0964</p><p rend=\"gathalast\">{Dhamma} refrain{Num(i)}</p>");
+            sb.Append("<p rend=\"gatha1\">coda first\u0964</p><p rend=\"gathalast\">coda last\u0965</p></body>");
+            return sb.ToString();
+        }
+
+        private static async Task<PassageResult> FetchFromPrintedVerseBook(PassageRequest request)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cst-pass-printed-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            try
+            {
+                await File.WriteAllTextAsync(Path.Combine(dir, request.BookId), PrintedVerseBook(), Encoding.Unicode);
+                return await new PassageTool(Settings(dir)).FetchPassageAsync(request);
+            }
+            finally
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task A_refrain_selected_in_one_verse_is_read_in_that_verse_not_the_first_copy()
+        {
+            // The adversarial review's case: every verse ends with the same words, so a search from any earlier
+            // verse finds an earlier copy. Asked by the selection's own verse, the window holds that verse.
+            var r = await FetchFromPrintedVerseBook(new PassageRequest(
+                "e0608n.nrf.xml", new NavigationReference.Verse(9), MaxChars: 300,
+                OutputScript: Script.Devanagari, SelectionText: "dhamma"));
+
+            Assert.Contains("line9 words", r.Text);
+            Assert.DoesNotContain("line2 ", r.Text);
+            var m = System.Text.RegularExpressions.Regex.Match(r.NormalizedReference, @"^verses? (\d+)(?:-(\d+))?$");
+            Assert.True(m.Success, r.NormalizedReference);
+            int from = int.Parse(m.Groups[1].Value), to = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) : from;
+            Assert.InRange(9, from, to);
+        }
+
+        [Fact]
+        public async Task Above_the_first_verse_the_window_opens_at_the_start_and_holds_the_opening_stanza()
+        {
+            var r = await FetchFromPrintedVerseBook(new PassageRequest(
+                "e0608n.nrf.xml", new NavigationReference.Verse(0), MaxChars: 300, OutputScript: Script.Devanagari));
+
+            Assert.StartsWith("title", r.Text);
+            Assert.Contains("opening stanza", r.Text);
+            Assert.StartsWith("1 unnumbered verse before verse", r.NormalizedReference);
+
+            // And a selection in the stanza is found there.
+            var s = await FetchFromPrintedVerseBook(new PassageRequest(
+                "e0608n.nrf.xml", new NavigationReference.Verse(0), MaxChars: 300,
+                OutputScript: Script.Devanagari, SelectionText: "dhamma"));
+            Assert.Contains("opening stanza", s.Text);
+        }
+
+        [Fact]
+        public async Task The_coda_after_the_last_verse_is_cited_as_unnumbered_verses_never_as_the_start_of_the_book()
+        {
+            var last = await FetchFromPrintedVerseBook(new PassageRequest(
+                "e0608n.nrf.xml", new NavigationReference.Verse(12), MaxChars: 2400, OutputScript: Script.Devanagari));
+            Assert.Equal("verse 12 and 1 unnumbered verse after it", last.NormalizedReference);
+
+            // Paging on past the last verse: the window holds only the coda.
+            var coda = await FetchFromPrintedVerseBook(new PassageRequest(
+                "e0608n.nrf.xml", Cursor: PrintedVerseBook().IndexOf("coda first"), MaxChars: 2400,
+                OutputScript: Script.Devanagari));
+            Assert.Equal("1 unnumbered verse after verse 12", coda.NormalizedReference);
+        }
+
         [Theory]
         [InlineData(0, 23, 0, 23, "Myanmar page 23")]
         [InlineData(2, 105, 2, 106, "Myanmar pages 2.105-2.106")]

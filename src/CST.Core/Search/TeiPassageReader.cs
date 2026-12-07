@@ -145,7 +145,7 @@ namespace CST.Search
             bool contiguous = markers.ParagraphsRunContiguously(readStart, Math.Max(readStart, end - 1));
 
             return new PassageWindow(text, prev, next, num, code, pages, noteCount, notes, endNum, endCode,
-                selectionTruncated, contiguous);
+                selectionTruncated, contiguous, readStart, end);
         }
 
         /// <summary>
@@ -912,7 +912,12 @@ namespace CST.Search
         /// range describes what is actually in it. False where the window crosses a numbering restart or a
         /// sub-book boundary, and a range would name paragraphs the window does not contain — the citation
         /// says so in words, and this says so to a caller reading the structured fields. (#914)</summary>
-        bool ParagraphsContiguous = true);
+        bool ParagraphsContiguous = true,
+        /// <summary>Where the window starts in the raw XML: the citation of a book numbered by
+        /// <see cref="GeneratedVerses"/> is the units between this and <see cref="ReadEnd"/>. (#1193)</summary>
+        int ReadStart = 0,
+        /// <summary>Where the window ends in the raw XML, exclusive.</summary>
+        int ReadEnd = 0);
 
     /// <summary>One apparatus note (a digitized print footnote — usually a variant reading) as structured data:
     /// its character <paramref name="Offset"/> into the returned brace-free <c>Text</c>, its full converted

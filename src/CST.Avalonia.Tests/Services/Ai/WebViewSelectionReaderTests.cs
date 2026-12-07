@@ -48,6 +48,27 @@ public class WebViewSelectionReaderTests
     }
 
     [Fact]
+    public async Task In_a_book_the_app_numbers_the_selections_own_verse_comes_back()
+    {
+        // #1193: the verse the selection starts in, not the one at the top of the screen.
+        var r = await Read(Answers("{\"t\":\"x\",\"p\":\"\",\"v\":\"104\"}"));
+        Assert.Equal("104", r.Verse);
+
+        Assert.Null((await Read(Answers("{\"t\":\"x\",\"p\":\"5\",\"v\":\"\"}"))).Verse);   // any other book
+        Assert.Null((await Read(Answers("{\"t\":\"x\",\"p\":\"5\"}"))).Verse);
+    }
+
+    [Fact]
+    public void The_script_reads_the_verse_anchors_the_reader_writes()
+    {
+        // The script is a plain string, so it spells the prefix and its length out; they must match.
+        Assert.Contains($"a[name^=\"\"{CST.Search.GeneratedVerses.AnchorPrefix}\"\"]".Replace("\"\"", "\""),
+            WebViewSelectionReader.Script);
+        Assert.Contains($"substring({CST.Search.GeneratedVerses.AnchorPrefix.Length})", WebViewSelectionReader.Script);
+        Assert.Contains($"'{CST.Search.GeneratedVerses.BeforeFirstLabel}'", WebViewSelectionReader.Script);
+    }
+
+    [Fact]
     public async Task A_paragraph_that_is_not_a_number_is_no_paragraph()
     {
         var r = await Read(Answers("{\"t\":\"x\",\"p\":\"\"}"));
@@ -182,7 +203,7 @@ public class WebViewSelectionReaderTests
     [Fact]
     public void The_script_ends_in_a_top_level_return()
     {
-        Assert.Matches(new Regex(@"\breturn JSON\.stringify\(\{ t: text, p: para \}\);\s*$"), WebViewSelectionReader.Script);
+        Assert.Matches(new Regex(@"\breturn JSON\.stringify\(\{ t: text, p: para, v: verse \}\);\s*$"), WebViewSelectionReader.Script);
         Assert.DoesNotMatch(new Regex(@"^\s*\(function"), WebViewSelectionReader.Script);
     }
 

@@ -181,6 +181,18 @@ public class PageNumberingTests
         Assert.Equal("VRI: 1.0023   Myanmar: *   Para: *", text);
     }
 
+    /// <summary>A book the app numbers (#1193) shows its verse, or passage, after the paragraph field, which
+    /// stays; every other book shows no such field.</summary>
+    [Fact]
+    public void ComposeStatus_ShowsTheVerseOnlyForABookTheAppNumbers()
+    {
+        Assert.Equal("Para: *   Verse: 312",
+            PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "*", verse: "312"));
+        Assert.Equal("Para: *   Passage: 2.14",
+            PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "*", verse: "2.14", passages: true));
+        Assert.Equal("Para: 42", PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "42"));
+    }
+
     /// <summary>Fields appear in a fixed order regardless of how the book lists its editions, so the bar
     /// does not reorder itself between books.</summary>
     [Fact]

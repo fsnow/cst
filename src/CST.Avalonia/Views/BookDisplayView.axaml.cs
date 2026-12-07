@@ -273,14 +273,15 @@ public partial class BookDisplayView : UserControl
     /// Text null means the selection could not be read — the browser was not ready, the read timed out, or
     /// the book was reloaded or its browser replaced while it ran — distinct from an empty string, which means
     /// the reader genuinely selected nothing. Paragraph null means no paragraph anchor precedes the selection,
-    /// in which case the caller falls back to the reading position.
+    /// in which case the caller falls back to the reading position. Verse is the label of the verse the
+    /// selection starts in, in a book the app numbers by verse, and null in every other book. (#1193)
     /// </returns>
     /// <remarks>
     /// Read by evaluating a script and taking its return value, not through <c>document.title</c>, whose
     /// 4096-character cap made a medium paragraph too long to read. (#827) See
     /// <see cref="CST.Avalonia.Services.Ai.WebViewSelectionReader"/>.
     /// </remarks>
-    public async Task<(string? Text, int? Paragraph)> GetWebViewSelectionWithParagraphAsync()
+    public async Task<(string? Text, int? Paragraph, string? Verse)> GetWebViewSelectionWithParagraphAsync()
     {
         // EVERY WAY THIS CAN FAIL SAYS WHICH ONE IT WAS — a failure with nowhere to report itself is the
         // shape of #817 and #824.
@@ -291,7 +292,7 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: webView={HasWebView} browserInitialized={Initialized} "
                 + "shutDown={ShutDown} tab={Tab}",
                 webView != null, _isBrowserInitialized, _isShutDown, _tabId);
-            return (null, null);
+            return (null, null, null);
         }
 
         // A read that crosses a reload, a re-script or a rebind to another book is about a document that is
@@ -316,13 +317,13 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: {Failure}{Detail} after {Elapsed}ms, load generation {Before}->{After}, tab={Tab}",
                 result.Failure, result.Detail is { } d ? " (" + d + ")" : "", result.ElapsedMs,
                 loadGeneration, Volatile.Read(ref _loadGeneration), _tabId);
-            return (null, null);
+            return (null, null, null);
         }
 
         _logger.Information(
-            "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph}, tab={Tab}",
-            result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)", _tabId);
-        return (result.Text, result.Paragraph);
+            "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph}, verse {Verse}, tab={Tab}",
+            result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)", result.Verse ?? "(none)", _tabId);
+        return (result.Text, result.Paragraph, result.Verse);
     }
 
     /// <summary>
@@ -1689,7 +1690,16 @@ public partial class BookDisplayView : UserControl
                         }}
                     }} catch(paraError) {{
                     }}
-                    
+
+                    // The verse, in a book the app numbers; '*' in every other book. (#1193)
+                    var verse = '*';
+                    try {{
+                        if (window.cstAnchorCache.getCurrentVerse) {{
+                            verse = window.cstAnchorCache.getCurrentVerse(scrollY);
+                        }}
+                    }} catch(verseError) {{
+                    }}
+
                     // FALLBACK: If we're at the top (scroll=0) and don't have values, find the first anchors
                     if (scrollY < 50 && (vri === '*' || para === '*')) {{
                         try {{
@@ -1818,7 +1828,7 @@ public partial class BookDisplayView : UserControl
                         }}
                     }} catch(hvErr) {{ }}
 
-                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|PARA=' + para + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
+                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|PARA=' + para + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
                 }} catch(e) {{
                     // Emit nothing on error — an all-'*' title would clobber a good readout (#432
                     // constraint). The next scroll tick retries. (#423)
@@ -1925,6 +1935,9 @@ public partial class BookDisplayView : UserControl
                         sortedParagraphAnchors: [],
                         sortedChapterAnchors: [],
                         sortedAllAnchors: [],   // merged page+para+chapter, position-sorted (#434 token bracket lookup)
+                        // The verses the app numbers, in a book with neither paragraph numbers nor page breaks
+                        // (GeneratedVerses, #1193). Empty in every other book.
+                        sortedVerseAnchors: [],
                         // False until build() has actually populated the anchors. The status-update
                         // script gates on this so a defined-but-empty cache (script injected, build
                         // still deferred behind a paint) can never emit an all-'*' readout that
@@ -1939,6 +1952,7 @@ public partial class BookDisplayView : UserControl
                             this.sortedParagraphAnchors = [];
                             this.sortedChapterAnchors = [];
                             this.sortedAllAnchors = [];
+                            this.sortedVerseAnchors = [];
 
                             // Force a full synchronous layout so getBoundingClientRect() returns correct
                             // absolute values. One reflow computes layout for the whole document — the old
@@ -2014,6 +2028,16 @@ public partial class BookDisplayView : UserControl
                             for (var pn in this.pageAnchors) this.sortedAllAnchors.push({{ name: pn, position: this.pageAnchors[pn] }});
                             for (var qn in this.paragraphAnchors) this.sortedAllAnchors.push({{ name: qn, position: this.paragraphAnchors[qn] }});
                             for (var cn in this.chapterAnchors) this.sortedAllAnchors.push({{ name: cn, position: this.chapterAnchors[cn] }});
+
+                            // Verse anchors (#1193): only a book the app numbers has any, and they are its only
+                            // anchors, so they are also what its reading-position token is built from.
+                            document.querySelectorAll('a[name^=""{CST.Search.GeneratedVerses.AnchorPrefix}""]').forEach(function(anchor) {{
+                                var position = Math.round(anchor.getBoundingClientRect().top + window.pageYOffset);
+                                this.sortedVerseAnchors.push({{ name: anchor.name, position: position }});
+                                this.sortedAllAnchors.push({{ name: anchor.name, position: position }});
+                            }}.bind(this));
+                            this.sortedVerseAnchors.sort(function(a, b) {{ return a.position - b.position; }});
+
                             this.sortedAllAnchors.sort(function(a, b) {{ return a.position - b.position; }});
 
                             // #542: resolve each heading region's pages now that every anchor list is built
@@ -2273,6 +2297,26 @@ public partial class BookDisplayView : UserControl
                             }}
                             
                             return ""*"";
+                        }},
+
+                        // The verse at the top of the viewport, in a book the app numbers (#1193): its label,
+                        // ""312"" or ""2.14"", or '*' in any other book. The last verse anchor at or before the
+                        // top, with the page readout's small offset rather than the paragraph's +100: a verse is
+                        // two lines, and the passage window opens at the verse reported, so it must be the one
+                        // the top of the screen is in, not the third one down. Above the first verse anchor (a
+                        // heading, an unnumbered opening stanza) it is GeneratedVerses.BeforeFirstLabel, so the
+                        // window opens at the start of the book and holds the stanza; the status bar still shows
+                        // the first verse there.
+                        getCurrentVerse: function(scrollY) {{
+                            var list = this.sortedVerseAnchors;
+                            if (!list || list.length === 0) return '*';
+                            var docPos = scrollY + 20;
+                            var best = null;
+                            for (var i = 0; i < list.length; i++) {{
+                                if (list[i].position <= docPos) best = list[i]; else break;
+                            }}
+                            if (!best) return '{CST.Search.GeneratedVerses.BeforeFirstLabel}';
+                            return best.name.substring({CST.Search.GeneratedVerses.AnchorPrefix.Length});
                         }},
 
                         getCurrentAnchor: function(scrollY) {{
@@ -2829,6 +2873,7 @@ public partial class BookDisplayView : UserControl
 
                 // Parse message components
                 string vri = "*", myanmar = "*", pts = "*", thai = "*", other = "*", para = "*", chapter = "*", anchor = "*";
+                string verse = "*";   // #1193: only a book the app numbers reports one
                 string ptA = "", ptAP = "", ptB = "", ptBP = "";   // #434 rolling reading-position bracket
                 int scrollY = 0;
                 bool isCacheBuilt = false;
@@ -2841,6 +2886,7 @@ public partial class BookDisplayView : UserControl
                     else if (part.StartsWith("THAI=")) thai = part.Substring(5);
                     else if (part.StartsWith("OTHER=")) other = part.Substring(6);
                     else if (part.StartsWith("PARA=")) para = part.Substring(5);
+                    else if (part.StartsWith("VERSE=")) verse = part.Substring(6);
                     else if (part.StartsWith("CHAPTER=")) chapter = part.Substring(8);
                     else if (part.StartsWith("ANCHOR=")) anchor = part.Substring(7);
                     else if (part.StartsWith("PTAP=")) ptAP = part.Substring(5);
@@ -2965,7 +3011,8 @@ public partial class BookDisplayView : UserControl
                             _logger.Debug("Updating ViewModel on UI thread");
                             _viewModel.UpdatePageReferences(vri, myanmar, pts, thai, other);
                             _viewModel.UpdateCurrentParagraph($"para{para}");
-                            
+                            _viewModel.UpdateCurrentVerse(verse);   // a no-op in a book the app does not number
+
                             // Update current chapter if we have a valid chapter ID
                             if (chapter != "*")
                             {

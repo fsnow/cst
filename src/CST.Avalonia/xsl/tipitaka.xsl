@@ -377,6 +377,17 @@ p {
 </p>
 </xsl:template>
 
+<!-- A verse the app numbers, in a book with neither paragraph numbers nor page breaks (#1193). The element is
+     never in the corpus: BookDisplayViewModel.AddVerseAnchors adds it to the document before this transform.
+     An empty anchor, so the text renders exactly as before; the page script reads the verse on screen from it. -->
+<xsl:template match="cstverse">
+<a>
+<xsl:attribute name="name">
+<xsl:value-of select="@name"/>
+</xsl:attribute>
+</a>
+</xsl:template>
+
 <xsl:template match="pb">
 <a>
 <xsl:attribute name="name">

@@ -137,8 +137,27 @@ public class ContextPreviewEndpointTests
     }
 
     [Fact]
-    public async Task A_book_with_no_position_markers_is_refused_as_not_worth_retrying()
+    public async Task A_book_with_neither_paragraph_numbers_nor_page_breaks_is_previewed_at_its_verse()
     {
+        // #1193: such a book used to be refused as having no position markers; the reader now places it by
+        // the verse the app numbers it by, and the preview builds from that verse.
+        var bundler = new RecordingBundler();
+        var verse = new CST.Navigation.NavigationReference.Verse(14, 2);
+        await using var server = await LocalApiTestServer.StartAsync(
+            contextBundler: bundler,
+            readerState: new FakeReaderState(ReaderStateResult.Ok(
+                new ReaderState("e0701n.nrf.xml", Paragraph: null, SelectionText: null, Verse: verse))));
+
+        var response = await PreviewAsync(server, new { task = "explain" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(verse, bundler.LastRequest!.Reference);
+    }
+
+    [Fact]
+    public async Task A_book_with_nothing_to_place_it_by_is_refused_as_not_worth_retrying()
+    {
+        // No installed book reaches this (#1193); a future one must not be told to retry for good.
         var bundler = new RecordingBundler();
         await using var server = await LocalApiTestServer.StartAsync(
             contextBundler: bundler,
@@ -148,7 +167,6 @@ public class ContextPreviewEndpointTests
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        // Not position-unknown: llms.txt tells an agent that one alone is worth retrying.
         Assert.Equal("no-position-markers", body.RootElement.GetProperty("reason").GetString());
         Assert.Null(bundler.LastRequest);
     }

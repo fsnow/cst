@@ -98,8 +98,20 @@ namespace CST.Search
                 m._divs.Add((open.Start, xml.Length));
 
             m._divs.Sort((a, b) => a.Start.CompareTo(b.Start));
+
+            // A book with neither paragraph numbers nor page breaks has nothing else to place a position by.
+            // (#1193)
+            if (m._paras.Count == 0 && m._pages.Count == 0)
+                m.Verses = GeneratedVerses.Build(xml);
             return m;
         }
+
+        /// <summary>
+        /// The app's verse numbering, for a book with neither paragraph numbers nor page breaks; null for every
+        /// other book, and for one with nothing to number. [observed, 2026-12-06] Two corpus books have it:
+        /// e0608n and e0701n. See <see cref="GeneratedVerses"/>. (#1193)
+        /// </summary>
+        public GeneratedVerses? Verses { get; private set; }
 
         /// <summary>
         /// The span of the INNERMOST <c>&lt;div&gt;</c> containing <paramref name="pos"/>, or the whole
