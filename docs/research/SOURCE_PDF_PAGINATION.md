@@ -184,6 +184,7 @@ rather than storing both, should this ever be built.
 
 ## Related
 
+- [SOURCE_PDF_CONTENT_MAP.md](SOURCE_PDF_CONTENT_MAP.md) — every PDF page of every mapped source PDF, book or non-book, checked against the scans (December 2026). Records, per PDF hash, the blank pages still lacking placeholders, text pages awaiting a rescan, duplicate scans, two wrongly linked PDFs (`e0813n`, `e1201n`), and books whose page markers follow another edition (`e0501n`, `e0809n`, `e1203n`, `e1205n`, `e1209n`)
 - #1099 — the 1957 Sagāthāvagga-Nidānavagga scan holds only 6 pages of the Nidānavagga
 - #1100 — the Sīhaḷa books are mapped by O page; e1201 and e1209 drift, pending Myanmar markers
 
