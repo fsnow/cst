@@ -159,9 +159,9 @@ HELPER_EOF
     <key>CFBundleDisplayName</key>
     <string>$HELPER_NAME</string>
     <key>CFBundleVersion</key>
-    <string>5.0.0-beta.10</string>
+    <string>5.0.0-beta.11</string>
     <key>CFBundleShortVersionString</key>
-    <string>5.0.0-beta.10</string>
+    <string>5.0.0-beta.11</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>LSBackgroundOnly</key>
@@ -407,5 +407,5 @@ else
 fi
 echo ""
 echo "To build for other architectures:"
-echo "  ./package-macos.sh arm64  # Apple Silicon (M1 - M4)"
+echo "  ./package-macos.sh arm64  # Apple Silicon (M1 - M5)"
 echo "  ./package-macos.sh x64    # Intel Macs"

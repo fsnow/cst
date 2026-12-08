@@ -2,7 +2,7 @@
 
 CST Reader is a cross-platform application for reading and searching the Pāli Tipiṭaka. CST Reader 5 is a ground-up rewrite of the Windows-only CST4, built on .NET 10 and Avalonia UI.
 
-**Status: 5.0.0-beta.9 (November 2026).** CST 5 matches or exceeds CST4 in features, apart from interface localization (see [Known Gaps](#known-gaps)). It adds an AI Assistant you can ask about the text you are reading, with your choice of AI provider. Beta 9 displays Sanskrit letters in every script and adds Odia.
+**Status: 5.0.0-beta.10 (December 2026).** CST 5 matches or exceeds CST4 in features, apart from interface localization (see [Known Gaps](#known-gaps)). It adds an AI Assistant you can ask about the text you are reading, with your choice of AI provider. Beta 10 opens the printed edition's scan at the right page in many more books, and adds the Suttamālā.
 
 CST Reader presents the Tipiṭaka **in Pāli**, rendered in 15 scripts. It does not include translations of the texts; the built-in dictionaries give the meaning of individual words. If you connect an AI model, the optional [AI Assistant](#ai) can translate a passage you select — a translation written by that model on request, not one supplied with the app.
 

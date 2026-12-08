@@ -10,15 +10,15 @@
     <CFBundleName>CST Reader</CFBundleName>
     <CFBundleDisplayName>CST Reader</CFBundleDisplayName>
     <CFBundleIdentifier>com.cst.avalonia</CFBundleIdentifier>
-    <CFBundleVersion>5.0.0-beta.10</CFBundleVersion>
-    <CFBundleShortVersionString>5.0.0-beta.10</CFBundleShortVersionString>
+    <CFBundleVersion>5.0.0-beta.11</CFBundleVersion>
+    <CFBundleShortVersionString>5.0.0-beta.11</CFBundleShortVersionString>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <!-- .NET Assembly Version Properties -->
-    <Version>5.0.0-beta.10</Version>
-    <AssemblyVersion>5.0.0.10</AssemblyVersion>
-    <FileVersion>5.0.0.10</FileVersion>
-    <InformationalVersion>5.0.0-beta.10</InformationalVersion>
+    <Version>5.0.0-beta.11</Version>
+    <AssemblyVersion>5.0.0.11</AssemblyVersion>
+    <FileVersion>5.0.0.11</FileVersion>
+    <InformationalVersion>5.0.0-beta.11</InformationalVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
