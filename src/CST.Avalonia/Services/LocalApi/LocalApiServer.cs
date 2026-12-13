@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
@@ -190,6 +191,7 @@ namespace CST.Avalonia.Services.LocalApi
             // registers SIGTERM, SIGINT and SIGQUIT handlers that cancel process termination and stop only this
             // host: a SIGTERM shut the local API down and left the app running, with no API. The app handles
             // SIGTERM itself and quits through the same path as Cmd+Q (App.RegisterTerminationSignals). (#1138)
+            builder.Services.RemoveAll<IHostLifetime>();
             builder.Services.AddSingleton<IHostLifetime, EmbeddedHostLifetime>();
             // Fixed loopback port when configured (so a client config stays valid), else ephemeral. (#275)
             builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, _port > 0 ? _port : 0));

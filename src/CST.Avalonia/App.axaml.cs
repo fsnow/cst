@@ -1796,27 +1796,24 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Listen for "another launch happened - come forward" requests. (#568)
-    ///
-    /// <para>Windows only for now. macOS activates through LaunchServices and needs nothing here; Linux would
-    /// need a way to raise a window that does not exist yet, and shipping a listener whose request could not be
-    /// honoured would only move the silence somewhere else.</para>
-    /// </summary>
-    /// <summary>
-    /// Kept so the registrations stay rooted: a <see cref="PosixSignalRegistration"/> that is collected stops
+    /// Kept so the registration stays rooted: a <see cref="PosixSignalRegistration"/> that is collected stops
     /// handling its signal.
     /// </summary>
-    private readonly List<PosixSignalRegistration> _terminationSignals = new();
+    private PosixSignalRegistration? _sigtermRegistration;
 
     /// <summary>
-    /// SIGTERM, and SIGINT (Ctrl+C in the terminal that launched the app), quit the app the way Cmd+Q does:
-    /// through <c>TryShutdown</c>, so the ShutdownRequested handler saves state and disposes the services, and
-    /// the CEF helpers exit with the app. (#1138)
+    /// SIGTERM quits the app the way Cmd+Q does: through <c>TryShutdown</c>, so the ShutdownRequested handler
+    /// saves state and disposes the services, and the CEF helpers exit with the app. (#1138)
     ///
-    /// <para>Before this, the local API's web host took both signals for itself and stopped only the API, so the
-    /// app kept running. With no local API running, the runtime's default ended the process at once, and skipped
-    /// the state save. Cancelling the default here leaves a hung app to SIGKILL, which is what that signal is
-    /// for.</para>
+    /// <para>Before this, the local API's web host took SIGTERM for itself and stopped only the API, so the app
+    /// kept running. With no local API running, the runtime's default ended the process at once, and skipped
+    /// the state save.</para>
+    ///
+    /// <para>Once shutdown has begun, a further SIGTERM is not cancelled: the runtime's default ends the process,
+    /// so a teardown that hangs can still be stopped with SIGTERM.</para>
+    ///
+    /// <para>SIGTERM only. Ctrl+C in a terminal sends SIGINT to the whole process group, CEF helpers included,
+    /// which die before a graceful save could use them.</para>
     ///
     /// <para>Not on Windows: a GUI process there gets no console signals, and quits through the window or
     /// File &gt; Exit.</para>
@@ -1825,17 +1822,26 @@ public partial class App : Application
     {
         if (OperatingSystem.IsWindows()) return;
 
-        foreach (var signal in new[] { PosixSignal.SIGTERM, PosixSignal.SIGINT })
+        _sigtermRegistration = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
         {
-            _terminationSignals.Add(PosixSignalRegistration.Create(signal, context =>
+            if (Volatile.Read(ref _shutdownState) != 0)
             {
-                context.Cancel = true;
-                Log.Information("SHUTDOWN: {Signal} received; quitting as Cmd+Q does", context.Signal);
-                Dispatcher.UIThread.Post(() => desktop.TryShutdown());
-            }));
-        }
+                Log.Information("SHUTDOWN: SIGTERM received during shutdown; letting it end the process");
+                return;
+            }
+            context.Cancel = true;
+            Log.Information("SHUTDOWN: SIGTERM received; quitting as Cmd+Q does");
+            Dispatcher.UIThread.Post(() => desktop.TryShutdown());
+        });
     }
 
+    /// <summary>
+    /// Listen for "another launch happened - come forward" requests. (#568)
+    ///
+    /// <para>Windows only for now. macOS activates through LaunchServices and needs nothing here; Linux would
+    /// need a way to raise a window that does not exist yet, and shipping a listener whose request could not be
+    /// honoured would only move the silence somewhere else.</para>
+    /// </summary>
     private void StartInstanceActivationListener()
     {
         if (!OperatingSystem.IsWindows()) return;
