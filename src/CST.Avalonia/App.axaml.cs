@@ -451,6 +451,8 @@ public partial class App : Application
                     desktop.Shutdown(cleanupFailed ? 1 : 0);
                 }
             };
+
+            RegisterTerminationSignals(desktop);
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -1791,6 +1793,46 @@ public partial class App : Application
             sp.GetService<Services.Ai.IAiSessionStore>(),
             sp.GetService<IApplicationStateService>()));
         // services.AddTransient<MainWindowViewModel>();
+    }
+
+    /// <summary>
+    /// Kept so the registration stays rooted: a <see cref="PosixSignalRegistration"/> that is collected stops
+    /// handling its signal.
+    /// </summary>
+    private PosixSignalRegistration? _sigtermRegistration;
+
+    /// <summary>
+    /// SIGTERM quits the app the way Cmd+Q does: through <c>TryShutdown</c>, so the ShutdownRequested handler
+    /// saves state and disposes the services, and the CEF helpers exit with the app. (#1138)
+    ///
+    /// <para>Before this, the local API's web host took SIGTERM for itself and stopped only the API, so the app
+    /// kept running. With no local API running, the runtime's default ended the process at once, and skipped
+    /// the state save.</para>
+    ///
+    /// <para>Once shutdown has begun, a further SIGTERM is not cancelled: the runtime's default ends the process,
+    /// so a teardown that hangs can still be stopped with SIGTERM.</para>
+    ///
+    /// <para>SIGTERM only. Ctrl+C in a terminal sends SIGINT to the whole process group, CEF helpers included,
+    /// which die before a graceful save could use them.</para>
+    ///
+    /// <para>Not on Windows: a GUI process there gets no console signals, and quits through the window or
+    /// File &gt; Exit.</para>
+    /// </summary>
+    private void RegisterTerminationSignals(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        if (OperatingSystem.IsWindows()) return;
+
+        _sigtermRegistration = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+        {
+            if (Volatile.Read(ref _shutdownState) != 0)
+            {
+                Log.Information("SHUTDOWN: SIGTERM received during shutdown; letting it end the process");
+                return;
+            }
+            context.Cancel = true;
+            Log.Information("SHUTDOWN: SIGTERM received; quitting as Cmd+Q does");
+            Dispatcher.UIThread.Post(() => desktop.TryShutdown());
+        });
     }
 
     /// <summary>

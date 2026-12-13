@@ -15,6 +15,8 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -81,6 +83,9 @@ namespace CST.Avalonia.Services.LocalApi
         public string? Token { get; private set; }
 
         public bool IsRunning => _app != null;
+
+        /// <summary>The running host's lifetime, so a test can check it is not one that takes the process's signals. (#1138)</summary>
+        internal IHostLifetime? HostLifetime => _app?.Services.GetService<IHostLifetime>();
 
         public LocalApiServer(
             string appVersion, string handshakeDirectory, Serilog.ILogger logger,
@@ -182,6 +187,12 @@ namespace CST.Avalonia.Services.LocalApi
             // failure isn't silently swallowed. (#306 A1-7)
             builder.Logging.AddSerilog(Serilog.Log.Logger, dispose: false);
             builder.Logging.SetMinimumLevel(LogLevel.Warning);
+            // THIS HOST MUST NOT OWN THE PROCESS'S SIGNALS. WebApplication's default lifetime (ConsoleLifetime)
+            // registers SIGTERM, SIGINT and SIGQUIT handlers that cancel process termination and stop only this
+            // host: a SIGTERM shut the local API down and left the app running, with no API. The app handles
+            // SIGTERM itself and quits through the same path as Cmd+Q (App.RegisterTerminationSignals). (#1138)
+            builder.Services.RemoveAll<IHostLifetime>();
+            builder.Services.AddSingleton<IHostLifetime, EmbeddedHostLifetime>();
             // Fixed loopback port when configured (so a client config stays valid), else ephemeral. (#275)
             builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, _port > 0 ? _port : 0));
             builder.Services.ConfigureHttpJsonOptions(o =>
