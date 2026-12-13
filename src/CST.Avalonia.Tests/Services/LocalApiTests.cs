@@ -72,6 +72,14 @@ namespace CST.Avalonia.Tests.Services
         }
 
         [Fact]
+        public void The_embedded_host_does_not_take_the_process_signals()
+        {
+            // #1138: with WebApplication's default ConsoleLifetime, a SIGTERM stopped only this host and the app
+            // kept running. The lifetime must be one that registers no signal handlers.
+            Assert.IsType<EmbeddedHostLifetime>(_server.HostLifetime);
+        }
+
+        [Fact]
         public async Task Status_is_public_discovery_without_a_token()
         {
             // #306 A1-4: the unauthenticated root advertises /v1/status, so it must itself be reachable without a
