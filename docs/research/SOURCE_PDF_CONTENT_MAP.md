@@ -1467,7 +1467,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 116–555 | s0514a1 print 114–553 |
 | 556–679 | non-book: back matter |
 
-- **Print 5.76–5.77 are missing from this scan** (found 2026-12-13); both carry text. PDF 79 is print 75 and PDF 80 is print 78. The mapping lists them as missing. A repaired copy with placeholders (hash `ZuEK6c72G7PQ4v3c7lVVQGK4XsM=`, 681 pages) is built and awaiting upload; it needs a rescan of the two pages. On it s0514a1 starts two pages later (print 114 at PDF 118), and Sources.cs has a version entry for that.
+- **Print 5.76–5.77 are missing from this scan** (found 2026-12-13); both carry text. PDF 79 is print 75 and PDF 80 is print 78. The mapping lists them as missing. A repaired copy with placeholders (hash `ZuEK6c72G7PQ4v3c7lVVQGK4XsM=`, 681 pages) was uploaded to SharePoint 2026-12-14; it needs a rescan of the two pages. On it s0514a1 starts two pages later (print 114 at PDF 118), and Sources.cs has a version entry for that.
 
 ### 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-6.pdf
 
@@ -1539,8 +1539,8 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 96–327 | s0517a print 2.92–2.323 |
 | 328–396 | non-book: back matter (index), from print 325 |
 
-- **Print 2.90–2.91 are missing from this scan** (found 2026-12-13); both carry text. PDF 95 is print 89 and PDF 96 is print 92. The mapping lists them as missing. A repaired copy with placeholders (hash `NWYENH4ylTvJgz1j43fqKuqsbuI=`, 399 pages) is built and awaiting upload; it needs a rescan of the two pages.
-- Print 324, in the back-matter index, is missing too: PDF 327 is print 323, the last page of the book, and PDF 328 is print 325. It may be a blank page rather than a lost one (egret-cst, 2026-12-13: print 323 ends the book with half the page empty, and 325 opens the index on a right-hand page).
+- **Print 2.90–2.91 are missing from this scan** (found 2026-12-13); both carry text. PDF 95 is print 89 and PDF 96 is print 92. The mapping lists them as missing. A repaired copy with placeholders (hash `NWYENH4ylTvJgz1j43fqKuqsbuI=`, 399 pages) was uploaded to SharePoint 2026-12-14. A rebuild with 324 as a blank page (`h7mUuoUgYcdUtCYGuHHbEgSJNNU=`, same pages) is not uploaded yet; it needs a rescan of the two pages.
+- Print 324 is missing too: PDF 327 is print 323, the last page of the book, and PDF 328 is print 325, where the index opens. It is taken to be blank: [fsnow, 2026-12-14] "print 324 is probably blank. The index usually follows the last text page (niṭṭhitā) so a one-page back matter page of some different type is unlikely. Let's assume blank"
 
 ### 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-1.pdf
 
@@ -1885,7 +1885,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 285–336 | vin07t print 2.271–2.322 |
 | 337–361 | non-book: back matter (index from PDF 339) |
 
-- **The blank print pages 2.66, 2.82 and 2.270 were not scanned** (found 2026-12-13) and have no placeholders. The mapping lists them as missing. A repaired copy with placeholders (hash `7UqmyPPp5l8YD8RCkYRcloZWy98=`, 364 pages) is built and awaiting upload.
+- **The blank print pages 2.66, 2.82 and 2.270 were not scanned** (found 2026-12-13) and have no placeholders. The mapping lists them as missing. A repaired copy with placeholders (hash `7UqmyPPp5l8YD8RCkYRcloZWy98=`, 364 pages) was uploaded to SharePoint 2026-12-14.
 
 ### 1957 edition/5 - Tika_/Vinayalankara Tika Part - 1.pdf
 
@@ -1909,7 +1909,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 1–5 | non-book: front matter |
 | 6– | vin08t volume 2, two printed pages to a PDF page; print 2.1 is the right half of PDF 6 |
 
-- Two printed pages on each PDF page, like volume 1 (#1167), so only print 1 opens right. A split copy (hash `IoC48HLEn/VIX/lGXDuNWHQh5Nc=`, 458 pages, print 1 at PDF 12) is built and awaiting upload; Sources.cs maps it.
+- Two printed pages on each PDF page, like volume 1 (#1167), so only print 1 opens right. A split copy (hash `IoC48HLEn/VIX/lGXDuNWHQh5Nc=`, 458 pages, print 1 at PDF 12) was uploaded to SharePoint 2026-12-14; Sources.cs maps it.
 
 ### 1957 edition/5 - Tika_/Kaṅkhāvitaraṇī purāṇa-abhinava-ṭīkā.pdf
 
@@ -2175,7 +2175,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 272–274 | non-book: Burmese text from print 261, not in the book |
 | 275 | non-book: back cover |
 
-- **Print 2.144 is missing from this scan** (found 2026-12-13): PDF 155 is print 143 and PDF 156 is print 145, which starts a new section of alternating Pāli and Burmese. 144 is probably a blank page. The mapping lists it as missing. A repaired copy with a placeholder (hash `InYBTdB36+cKnaAmYcmwP+KQxVU=`, 276 pages) is built and awaiting upload.
+- **Print 2.144 is missing from this scan** (found 2026-12-13): PDF 155 is print 143 and PDF 156 is print 145, which starts a new section of alternating Pāli and Burmese. 144 is probably a blank page. The mapping lists it as missing. A repaired copy with a placeholder (hash `InYBTdB36+cKnaAmYcmwP+KQxVU=`, 276 pages) was uploaded to SharePoint 2026-12-14.
 
 ### Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 1.pdf
 
@@ -2229,7 +2229,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 282 | non-book: back matter |
 | 283 | non-book: back cover |
 
-- **Print 2.36–2.37 and 2.136–2.137 are missing from this scan** (found 2026-12-13): PDF 43 is print 35, PDF 44 is print 38, PDF 141 is print 135 and PDF 142 is print 138. 37 and 137 carry text (they have page markers); the others may too. The mapping lists them as missing. A repaired copy with placeholders (hash `QC8p4z6BcIlASSnhYTxYhm/FCcw=`, 287 pages) is built and awaiting upload; it needs a rescan of the four pages.
+- **Print 2.36–2.37 and 2.136–2.137 are missing from this scan** (found 2026-12-13): PDF 43 is print 35, PDF 44 is print 38, PDF 141 is print 135 and PDF 142 is print 138. 37 and 137 carry text (they have page markers); the others may too. The mapping lists them as missing. A repaired copy with placeholders (hash `QC8p4z6BcIlASSnhYTxYhm/FCcw=`, 287 pages) was uploaded to SharePoint 2026-12-14; it needs a rescan of the four pages.
 
 ### Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 1.pdf
 

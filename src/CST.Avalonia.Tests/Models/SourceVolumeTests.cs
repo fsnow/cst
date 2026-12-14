@@ -109,6 +109,7 @@ namespace CST.Avalonia.Tests.Models
         // [observed] Repaired copies built 2026-12-13 with placeholders in the gaps; print 1 does not move.
         [Theory]
         [InlineData("s0513a4.att.xml", 5, "r8SQYHu0zMVrBYdTgZWvsIpFo5w=", "ZuEK6c72G7PQ4v3c7lVVQGK4XsM=", 113, 115, 117)]
+        [InlineData("s0517a.att.xml", 2, "5UAL9wz5KEYHbAGYSnqg58PAzuc=", "h7mUuoUgYcdUtCYGuHHbEgSJNNU=", 323, 327, 329)]
         [InlineData("s0517a.att.xml", 2, "5UAL9wz5KEYHbAGYSnqg58PAzuc=", "NWYENH4ylTvJgz1j43fqKuqsbuI=", 323, 327, 329)]
         [InlineData("vin07t.nrf.xml", 2, "8cRar8An2c2428Me63y0ykY6XZE=", "7UqmyPPp5l8YD8RCkYRcloZWy98=", 322, 336, 339)]
         public void A_repaired_volume_PDF_has_its_own_mapping(string book, int volume, string original, string repaired,
