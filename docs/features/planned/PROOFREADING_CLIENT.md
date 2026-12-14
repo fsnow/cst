@@ -112,7 +112,7 @@ CST Reader finds the place again in the text it has:
 - The scanned page opens beside the book. Today that is the PDF pane; [suggestion] for review it should be a page image in the #1106 viewer, so the word can be marked on it (§6).
 - [observed] The page comes from the book's page markers and the start pages, missing pages and extra pages in `Sources.cs` (`Source.PdfPageFor`).
 - [observed] The page is not right everywhere yet, and review mode inherits that:
-  - In the three books whose Myanmar page numbering restarts inside one volume (abh02t, abh06t, abh09t), each text is a book div with its own mapping (#1205); abh06t's three later texts are not mapped yet, so a page in them opens the wrong PDF page. Books that restart per volume open each volume's own PDF (#546); e1007n's part 2 has no scan.
+  - In the three books whose Myanmar page numbering restarts inside one volume (abh02t, abh06t, abh09t), each text is a book div with its own mapping (#1205). Books that restart per volume open each volume's own PDF (#546); e1007n's part 2 has no scan.
   - Four books are scanned two printed pages to a PDF page (vin08t, vin12t, abh06t, abh07t). Each starts at the PDF page holding print 1, so print 1 opens right, but every later page opens twice as far past the start page as it should, until the scans are split (#1167). An image survey (2026-11) found seven 1957 ṭīkā PDFs scanned two pages across, about 8000–8600 px wide, among them both parts of the Vinayavinicchaya-ṭīkā.
   - A book with no page markers opens its PDF at the start page (#1179).
   - [observed] Further failures, from a check of every book's last page against its PDF (2026-11-30), which found the mapped page right for 213 of 253 book and edition pairs:
