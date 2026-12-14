@@ -725,7 +725,8 @@ public class Sources
 		addSource("e1004n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaNiti}/4. Mahārahanīti.pdf");
 		addSource("e1007n.nrf.xml", SourceType.BurmeseAnya, 10, $"{BurmeseAnyaNiti}/3. Sūrassatinīti.pdf", new[] { 5, 20, 21, 25, 26 }, extraPagesAfter: new[] { 11, 11, 11, 103, 103 });
 		// The PDF holds part 1 only; no scan of part 2 has been found (2026-12-13). In part 2 View Source opens a
-		// placeholder page: [fsnow, 2026-12-13] "We should open to the placeholder page, not grey out the button."
+		// placeholder page. [suggestion] That was an agent's choice, not a requirement; asked whether to grey the
+		// button out instead: [fsnow, 2026-12-13] "Let's leave it. I don't have a strong feeling about it."
 		addVolumeWithoutScan("e1007n.nrf.xml", SourceType.BurmeseAnya, 2);
 		addSource("e1008n.nrf.xml", SourceType.BurmeseAnya, 5, $"{BurmeseAnyaNiti}/10. Cāṇakyanīti.pdf", extraPagesAfter: new[] { 19, 19, 25, 25, 29, 29, 43, 43, 47, 47 });
 		addSource("e1009n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaNiti}/8. Naradakkhadīpanī.pdf");

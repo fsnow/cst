@@ -151,7 +151,7 @@ public class SourceServiceTests
     [Fact]
     public async Task A_volume_with_no_scan_opens_the_placeholder_page_and_names_no_PDF()
     {
-        // e1007n: no scan of part 2 has been found (2026-12-13). [fsnow, 2026-12-13] "We should open to the placeholder page, not grey out the button."
+        // e1007n: no scan of part 2 has been found (2026-12-13).
         _presenter.Result = new SourcePresentResult(true, LoadFinished: true, PdfPage: null);
         var (outcome, response) = await Open(new SourceRequest("e1007n", Page: "2.0010"));
         Assert.Equal(SourceOutcome.Presented, outcome);
