@@ -1668,7 +1668,7 @@ public partial class BookDisplayView : UserControl
                     // 200ms scroll tick simply retries. (#423)
                     if (!window.cstAnchorCache || !window.cstAnchorCache.isBuilt) {{ return; }}
 
-                    var vri = '*', myanmar = '*', pts = '*', thai = '*', other = '*', para = '*';
+                    var vri = '*', myanmar = '*', pts = '*', thai = '*', other = '*', para = '*', divs = ',,,,';
                     
                     // Try to get page references
                     try {{
@@ -1679,6 +1679,7 @@ public partial class BookDisplayView : UserControl
                             pts = refs.pts || '*';
                             thai = refs.thai || '*';
                             other = refs.other || '*';
+                            divs = refs.divs || ',,,,';
                         }}
                     }} catch(pageError) {{
                     }}
@@ -1717,6 +1718,12 @@ public partial class BookDisplayView : UserControl
                                 if (window.cstAnchorCache.sortedPageAnchors.T && window.cstAnchorCache.sortedPageAnchors.T.length > 0) {{
                                     thai = window.cstAnchorCache.sortedPageAnchors.T[0].name;
                                 }}
+                                // Each edition's div goes with the page just chosen for it; 'other' keeps both.
+                                var fsp = window.cstAnchorCache.sortedPageAnchors, fd = divs.split(',');
+                                var firsts = window.cstPageRefs(fsp.V && fsp.V[0], fsp.M && fsp.M[0], fsp.P && fsp.P[0],
+                                    fsp.T && fsp.T[0], null).divs.split(',');
+                                for (var fi = 0; fi < 4; fi++) fd[fi] = firsts[fi];
+                                divs = fd.join(',');
                             }}
                             
                             // Find first paragraph if we're at the top
@@ -1828,7 +1835,7 @@ public partial class BookDisplayView : UserControl
                         }}
                     }} catch(hvErr) {{ }}
 
-                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|PARA=' + para + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
+                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|DIVS=' + divs + '|PARA=' + para + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
                 }} catch(e) {{
                     // Emit nothing on error — an all-'*' title would clobber a good readout (#432
                     // constraint). The next scroll tick retries. (#423)
@@ -1924,6 +1931,15 @@ public partial class BookDisplayView : UserControl
                 // Store anchor positions directly in JavaScript  
                 var script = $@"
                 (function() {{
+                    // The page readout for one marker per edition: each marker's name, and the div of the text it is
+                    // in, which tells apart texts in one book that each number their pages from 1 (#1205).
+                    window.cstPageRefs = function(v, m, p, t, o) {{
+                        function nm(a) {{ return a ? a.name : '*'; }}
+                        function dv(a) {{ return a && a.div ? a.div : ''; }}
+                        return {{ vri: nm(v), myanmar: nm(m), pts: nm(p), thai: nm(t), other: nm(o),
+                                 divs: [dv(v), dv(m), dv(p), dv(t), dv(o)].join(',') }};
+                    }};
+
                     // Store anchor positions in the window object for C# queries
                     window.cstAnchorCache = {{
                         pageAnchors: {{}},
@@ -1966,7 +1982,15 @@ public partial class BookDisplayView : UserControl
                                     var rect = anchor.getBoundingClientRect();
                                     // THE FIX: Add window.pageYOffset to get the absolute document position.
                                     var position = Math.round(rect.top + window.pageYOffset);
-                                    this.pageAnchors[anchor.name] = position;
+                                    // A book that holds several texts may number each from page 1, so a name can
+                                    // occur more than once (#1205). Every marker goes in the sorted list, with the
+                                    // div of the text it is in; the by-name map keeps the first, which is the one
+                                    // a lookup by name finds.
+                                    if (!(anchor.name in this.pageAnchors)) this.pageAnchors[anchor.name] = position;
+                                    if (this.sortedPageAnchors[prefix]) {{
+                                        this.sortedPageAnchors[prefix].push({{ name: anchor.name, position: position,
+                                            div: anchor.getAttribute('data-div') || '' }});
+                                    }}
                                 }}.bind(this));
                             }}.bind(this));
 
@@ -1996,15 +2020,18 @@ public partial class BookDisplayView : UserControl
                             }}.bind(this));
 
                             // Pre-sort page anchors
-                            for (var name in this.pageAnchors) {{
-                                var prefix = name.charAt(0);
-                                if (this.sortedPageAnchors[prefix]) {{
-                                    this.sortedPageAnchors[prefix].push({{ name: name, position: this.pageAnchors[name] }});
-                                }}
-                            }}
                             Object.keys(this.sortedPageAnchors).forEach(function(type) {{
                                 this.sortedPageAnchors[type].sort(function(a, b) {{ return a.position - b.position; }});
                             }}.bind(this));
+
+                            // The start of each text (a book div), in document order. Their ids need not look
+                            // like chapter ids ('abh2a', 'abh06t_2' do not), so they are collected here. (#1205)
+                            this.sortedBookAnchors = [];
+                            document.querySelectorAll('a[data-book]').forEach(function(anchor) {{
+                                this.sortedBookAnchors.push({{ name: anchor.name,
+                                    position: Math.round(anchor.getBoundingClientRect().top + window.pageYOffset) }});
+                            }}.bind(this));
+                            this.sortedBookAnchors.sort(function(a, b) {{ return a.position - b.position; }});
 
                             // Pre-sort paragraph anchors
                             for (var name in this.paragraphAnchors) {{
@@ -2129,6 +2156,13 @@ public partial class BookDisplayView : UserControl
                                     // anchor cut the heading run in two.
                                     if (dp > reg.start && dp <= reg.paraStart && divs[d].name.indexOf('_') === -1) lastDiv = dp;
                                 }}
+                                // A text's start splits the run too, whatever its id looks like: the closing lines
+                                // of one text belong to its last page, not to the next text's page 1. (#1205)
+                                var books = this.sortedBookAnchors || [];
+                                for (var bk = 0; bk < books.length; bk++) {{
+                                    var bpos = books[bk].position;
+                                    if (bpos > reg.start && bpos <= reg.paraStart && bpos > lastDiv) lastDiv = bpos;
+                                }}
                                 if (lastDiv > reg.start) {{
                                     this.headingPages.push(this.resolveRegion(reg.start, lastDiv, -1, markerFor));
                                     this.headingPages.push(this.resolveRegion(lastDiv, reg.paraStart, reg.paraStart, markerFor));
@@ -2141,14 +2175,10 @@ public partial class BookDisplayView : UserControl
 
                         resolveRegion: function(start, end, paraStart, markerFor) {{
                             var sp = this.sortedPageAnchors;
-                            function nm(a) {{ return a ? a.name : '*'; }}
-                            return {{ start: start, end: end, pages: {{
-                                vri:     nm(markerFor(sp.V, start, paraStart)),
-                                myanmar: nm(markerFor(sp.M, start, paraStart)),
-                                pts:     nm(markerFor(sp.P, start, paraStart)),
-                                thai:    nm(markerFor(sp.T, start, paraStart)),
-                                other:   nm(markerFor(sp.O, start, paraStart))
-                            }} }};
+                            var v = markerFor(sp.V, start, paraStart), m = markerFor(sp.M, start, paraStart),
+                                p = markerFor(sp.P, start, paraStart), t = markerFor(sp.T, start, paraStart),
+                                o = markerFor(sp.O, start, paraStart);
+                            return {{ start: start, end: end, pages: window.cstPageRefs(v, m, p, t, o) }};
                         }},
 
                         headingPageAt: function(docPos) {{
@@ -2162,7 +2192,6 @@ public partial class BookDisplayView : UserControl
                         }},
 
                         getPageReferences: function(scrollY) {{
-                            var result = {{ vri: '*', myanmar: '*', pts: '*', thai: '*', other: '*' }};
                             var docPos = scrollY + 20; // CST4 algorithm offset
 
                             // #542: inside a heading the governing marker may be the next one rather than the
@@ -2248,13 +2277,7 @@ public partial class BookDisplayView : UserControl
                             var thaiAnchor = findBestAnchor(this.sortedPageAnchors.T);
                             var otherAnchor = findBestAnchor(this.sortedPageAnchors.O);
 
-                            result.vri = vriAnchor ? vriAnchor.name : '*';
-                            result.myanmar = myanmarAnchor ? myanmarAnchor.name : '*';
-                            result.pts = ptsAnchor ? ptsAnchor.name : '*';
-                            result.thai = thaiAnchor ? thaiAnchor.name : '*';
-                            result.other = otherAnchor ? otherAnchor.name : '*';
-
-                            return result;
+                            return window.cstPageRefs(vriAnchor, myanmarAnchor, ptsAnchor, thaiAnchor, otherAnchor);
                         }},
                         
                         getCurrentParagraph: function(scrollY) {{
@@ -2874,6 +2897,7 @@ public partial class BookDisplayView : UserControl
                 // Parse message components
                 string vri = "*", myanmar = "*", pts = "*", thai = "*", other = "*", para = "*", chapter = "*", anchor = "*";
                 string verse = "*";   // #1193: only a book the app numbers reports one
+                string? divs = null;  // #1205: the div of each edition's page, "vri,myanmar,pts,thai,other"
                 string ptA = "", ptAP = "", ptB = "", ptBP = "";   // #434 rolling reading-position bracket
                 int scrollY = 0;
                 bool isCacheBuilt = false;
@@ -2885,6 +2909,7 @@ public partial class BookDisplayView : UserControl
                     else if (part.StartsWith("PTS=")) pts = part.Substring(4);
                     else if (part.StartsWith("THAI=")) thai = part.Substring(5);
                     else if (part.StartsWith("OTHER=")) other = part.Substring(6);
+                    else if (part.StartsWith("DIVS=")) divs = part.Substring(5);
                     else if (part.StartsWith("PARA=")) para = part.Substring(5);
                     else if (part.StartsWith("VERSE=")) verse = part.Substring(6);
                     else if (part.StartsWith("CHAPTER=")) chapter = part.Substring(8);
@@ -3009,7 +3034,7 @@ public partial class BookDisplayView : UserControl
                         Dispatcher.UIThread.Post(() =>
                         {
                             _logger.Debug("Updating ViewModel on UI thread");
-                            _viewModel.UpdatePageReferences(vri, myanmar, pts, thai, other);
+                            _viewModel.UpdatePageReferences(vri, myanmar, pts, thai, other, divs);
                             _viewModel.UpdateCurrentParagraph($"para{para}");
                             _viewModel.UpdateCurrentVerse(verse);   // a no-op in a book the app does not number
 

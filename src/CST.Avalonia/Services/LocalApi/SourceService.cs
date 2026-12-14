@@ -90,11 +90,14 @@ namespace CST.Avalonia.Services.LocalApi
 
             if (req.Page is not null && req.PdfPage is not null)
                 return (SourceOutcome.InvalidRequest, Refused("Give 'page' or 'pdfPage', not both."));
+            if (req.PdfPage is not null && !string.IsNullOrWhiteSpace(req.Text))
+                return (SourceOutcome.InvalidRequest, Refused("'text' goes with 'page', not 'pdfPage'."));
             if (req.PdfPage is < 1)
                 return (SourceOutcome.InvalidRequest, Refused($"'pdfPage' must be 1 or more (got {req.PdfPage})."));
 
             int printPage = 1;
             int? volume = null;
+            string? division = null;
             bool noScan = false;
             string? bookPage = null;
             string? note = null;
@@ -102,22 +105,24 @@ namespace CST.Avalonia.Services.LocalApi
             {
                 var pages = await ReadPagesAsync(book.FileName, source.PageEdition, ct);
                 var resolved = ResolvePage(req.Page, source.PageEdition, pages,
-                    v => source.ForVolume(v) != null);
-                noScan = resolved.Error is null && source.ForVolume(resolved.Volume) is null;
+                    v => source.ForVolume(v) != null, req.Text, textMapped: source.Divisions.ContainsKey);
+                noScan = resolved.Error is null && source.ForPage(resolved.Volume, resolved.Division) is null;
                 if (resolved.Error is { } error)
                     return (SourceOutcome.InvalidRequest, Refused(error));
                 printPage = resolved.PrintPage;
                 volume = resolved.Volume;
+                division = resolved.Division;
                 bookPage = resolved.BookPage;
                 note = resolved.Note;
                 if (noScan)
                 {
                     // The pane opens on a placeholder page, as View Source does (#546). There is no PDF to name.
-                    note = Combine(note, $"No scan of {source.PageEdition} volume {volume} has been found, so the pane " +
-                                         "shows a placeholder page.");
+                    string what = division != null && source.Divisions.ContainsKey(division)
+                        ? $"text {division}" : $"{source.PageEdition} volume {volume}";
+                    note = Combine(note, $"No scan of {what} has been found, so the pane shows a placeholder page.");
                     booksInPdf = Array.Empty<string>();
                 }
-                else if (source.ForVolume(volume) is { } volumePdf && !ReferenceEquals(volumePdf, source))
+                else if (source.ForPage(volume, division) is { } volumePdf && !ReferenceEquals(volumePdf, source))
                 {
                     pdf = volumePdf;
                     booksInPdf = Sources.Inst.BooksWithPdf(pdf.Path);
@@ -127,8 +132,8 @@ namespace CST.Avalonia.Services.LocalApi
                 note = $"'pdfPage' opens the book's first PDF. To open a later volume's PDF at a PDF page, give its " +
                        "path as 'pdf'.";
 
-            var result = await _presenter.OpenAsync(book.FileName, sourceType, volume, printPage, req.PdfPage, null,
-                WindowIdOf(req), ct);
+            var result = await _presenter.OpenAsync(book.FileName, sourceType, volume, division, printPage, req.PdfPage,
+                null, WindowIdOf(req), ct);
             if (!result.Presented)
                 return (result.BadRequest ? SourceOutcome.InvalidRequest : SourceOutcome.NotPresented,
                     Refused(result.Error ?? "The PDF was not opened."));
@@ -140,7 +145,7 @@ namespace CST.Avalonia.Services.LocalApi
                     book.FileName, sourceType, volume);
                 return (SourceOutcome.Presented,
                     new SourceResponse(true, null, bookId, Label(sourceType), null, booksInPdf, null, bookPage, note,
-                        result.WindowId));
+                        result.WindowId, division));
             }
             if (result.Overtaken)
                 note = Combine(note, OvertakenNote);
@@ -160,7 +165,7 @@ namespace CST.Avalonia.Services.LocalApi
                 book.FileName, sourceType, bookPage ?? "-", result.PdfPage);
             return (SourceOutcome.Presented,
                 new SourceResponse(true, null, bookId, Label(sourceType), pdf.Path, booksInPdf,
-                    result.PdfPage, bookPage, note, result.WindowId));
+                    result.PdfPage, bookPage, note, result.WindowId, division));
         }
 
         /// <summary>
@@ -202,7 +207,7 @@ namespace CST.Avalonia.Services.LocalApi
             var booksInPdf = Sources.Inst.BooksWithPdf(path);
             // The caller's page as given: the pane opens a path at page 1 when there is none, and counts the PDF's
             // pages only when a page was asked for.
-            var result = await _presenter.OpenAsync(string.Empty, Sources.SourceType.BurmeseAnya, null, 1,
+            var result = await _presenter.OpenAsync(string.Empty, Sources.SourceType.BurmeseAnya, null, null, 1,
                 req.PdfPage, path, WindowIdOf(req), ct);
             if (!result.Presented)
                 return (result.BadRequest ? SourceOutcome.InvalidRequest : SourceOutcome.NotPresented,
@@ -275,12 +280,14 @@ namespace CST.Avalonia.Services.LocalApi
 
         private static readonly Regex PageRx = new(@"^([VMPTOvmpto])?(?:(\d+)\.)?(\d+)$", RegexOptions.Compiled);
 
-        internal readonly record struct ResolvedPage(int? Volume, int PrintPage, string? BookPage, string? Note, string? Error);
+        internal readonly record struct ResolvedPage(int? Volume, int PrintPage, string? BookPage, string? Note,
+            string? Error, string? Division = null);
 
         /// <summary>
         /// Check a requested book page against the book's page breaks in the numbering the PDF counts in, and
-        /// return the volume and printed page to open. <paramref name="pages"/> is the book's (volume, page) breaks
-        /// in that numbering in document order, or null when the book could not be read.
+        /// return the volume, text and printed page to open. <paramref name="pages"/> is the book's page breaks in
+        /// that numbering in document order, each with the id of the book div it is in, or null when the book could
+        /// not be read.
         ///
         /// <para><b>A doubtful page still opens, with a note; only a page that can't be read is refused.</b>
         /// [fsnow, 2026-12-05] "We are adding this feature so that you can prompt me to look at a PDF page as we
@@ -290,26 +297,44 @@ namespace CST.Avalonia.Services.LocalApi
         ///
         /// <para><b>The volume picks the PDF.</b> Where the numbering starts over at a new volume, each volume has
         /// its own mapping (#546), so a page is found by volume and number. A page given without a volume opens in
-        /// the first volume that has it, with a note when another volume has it too. Where the numbering starts over
-        /// inside one volume (abh02t, abh06t, abh09t, which hold several texts each, #1205), the mapping fits only
-        /// that volume's first run of pages: a run ends at the first page break that goes backwards.</para>
+        /// the first volume that has it, with a note when another volume has it too.</para>
+        ///
+        /// <para><b>The text picks the mapping within a volume.</b> Where the numbering starts over inside one volume
+        /// (abh02t, abh06t, abh09t, which hold several texts each, #1205), each text is a book div, and
+        /// <paramref name="text"/> names the one to look in. A page given without one opens in the first text that
+        /// has it, with a note naming the others. A text listed in Sources.cs (<paramref name="textMapped"/>) opens
+        /// through its entry. A page after a restart in a text that is not listed opens where it falls by number
+        /// alone, with a note that it is probably the wrong page: abh06t's later texts, until they are measured.</para>
         /// </summary>
         internal static ResolvedPage ResolvePage(string? page, PageEdition edition,
-            IReadOnlyList<(int Volume, int Number)>? pages, Func<int, bool>? hasScan = null)
+            IReadOnlyList<(int Volume, int Number, string? Div)>? pages, Func<int, bool>? hasScan = null,
+            string? text = null, Func<string, bool>? textMapped = null)
         {
             char letter = Letter(edition);
+            text = string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+            if (text != null && pages is { Count: > 0 } && !pages.Any(p => p.Div == text))
+            {
+                var texts = pages.Select(p => p.Div).OfType<string>().Distinct().ToList();
+                return Error(texts.Count == 0
+                    ? $"The book is not divided into texts, so it has no text '{text}'."
+                    : $"The book has no text '{text}'. Its texts: {string.Join(", ", texts)}.");
+            }
+            // The page breaks of the text asked for, or of the whole book.
+            var scoped = text == null ? pages : pages?.Where(p => p.Div == text).ToList();
 
             if (string.IsNullOrWhiteSpace(page))
             {
-                // The book's start: its first page, or print page 1 when it has no page breaks to say otherwise.
-                if (pages is null)
+                // The book's (or text's) start: its first page, or print page 1 when it has no page breaks to say
+                // otherwise.
+                if (scoped is null)
                     return new ResolvedPage(null, 1, null,
-                        "The book's text could not be read, so the PDF opens at print page 1.", null);
-                if (pages.Count == 0)
+                        "The book's text could not be read, so the PDF opens at print page 1.", null, text);
+                if (scoped.Count == 0)
                     return new ResolvedPage(null, 1, null,
-                        $"The book has no {edition} page breaks, so the PDF opens at its start page.", null);
-                return new ResolvedPage(pages[0].Volume, pages[0].Number,
-                    Spell(letter, pages[0].Volume, pages[0].Number), null, null);
+                        $"The book has no {edition} page breaks, so the PDF opens at its start page.", null, text);
+                return new ResolvedPage(scoped[0].Volume, scoped[0].Number,
+                    Spell(letter, scoped[0].Volume, scoped[0].Number), null, null, scoped[0].Div);
             }
 
             var m = PageRx.Match(page.Trim());
@@ -321,65 +346,76 @@ namespace CST.Avalonia.Services.LocalApi
                 return Error($"'{page}' is not a page number this book can have.");
             int? volume = m.Groups[2].Success && int.TryParse(m.Groups[2].Value, out int v) ? v : null;
 
-            if (pages is null)
+            if (scoped is null)
                 return new ResolvedPage(volume, number, null,
-                    "The page was not checked (the book's text could not be read).", null);
-            if (pages.Count == 0)
+                    "The page was not checked (the book's text could not be read).", null, text);
+            if (scoped.Count == 0)
                 return new ResolvedPage(volume, number, null,
-                    $"The book has no {edition} page breaks, so the page was not checked against it.", null);
+                    $"The book has no {edition} page breaks, so the page was not checked against it.", null, text);
 
-            var volumes = pages.Select(p => p.Volume).Distinct().ToList();
+            var volumes = scoped.Select(p => p.Volume).Distinct().ToList();
             if (volume is int missingVol && !volumes.Contains(missingVol))
                 return new ResolvedPage(null, number, null,
                     $"The book has no {edition} volume {missingVol} (its volumes: {string.Join(", ", volumes)}); the " +
-                    $"PDF opens where page {number} falls by number alone.", null);
+                    $"PDF opens where page {number} falls by number alone.", null, text);
 
-            var matches = pages.Where(p => p.Number == number && (volume is null || p.Volume == volume)).ToList();
+            // Indexes into the whole book's breaks, so a restart is found where it is even when one text is asked for.
+            var matches = Enumerable.Range(0, pages!.Count)
+                .Where(i => pages[i].Number == number && (volume is null || pages[i].Volume == volume)
+                            && (text is null || pages[i].Div == text))
+                .ToList();
             if (matches.Count > 0)
             {
-                var hit = matches[0];
+                var hit = pages[matches[0]];
                 string spelled = Spell(letter, hit.Volume, hit.Number);
                 string? note = null;
                 // Only volumes that have a scan are worth suggesting (e1007n's part 2 has none).
-                var otherVolumes = matches.Select(p => p.Volume).Distinct()
+                var otherVolumes = matches.Select(i => pages[i].Volume).Distinct()
                     .Where(x => x != hit.Volume && (hasScan is null || hasScan(x))).ToList();
                 if (otherVolumes.Count > 0)
                     note = $"Page {number} is in more than one {edition} volume; the PDF opens at {spelled}, the first. " +
                            "For another, give its volume: " +
                            string.Join(", ", otherVolumes.Select(x => $"'{Spell(letter, x, number)}'")) + ".";
 
-                // A restart inside the hit's volume (#1205): only that volume's first run is mapped.
-                var inVolume = pages.Where(p => p.Volume == hit.Volume).ToList();
-                int runEnd = inVolume.Count, maxSeen = 0;
-                for (int i = 0; i < inVolume.Count; i++)
+                // A restart inside the hit's volume (#1205): where the numbering first goes backwards.
+                int restartAt = int.MaxValue, maxSeen = 0;
+                for (int i = 0; i < pages.Count; i++)
                 {
-                    if (inVolume[i].Number < maxSeen) { runEnd = i; break; }
-                    maxSeen = inVolume[i].Number;
+                    if (pages[i].Volume != hit.Volume) continue;
+                    if (pages[i].Number < maxSeen) { restartAt = i; break; }
+                    maxSeen = pages[i].Number;
                 }
-                bool inFirstRun = inVolume.Take(runEnd).Any(p => p.Number == number);
-                bool afterRestart = inVolume.Skip(runEnd).Any(p => p.Number == number);
-                if (inFirstRun && afterRestart)
-                    note = Combine(note, $"The book's {edition} page numbering starts over within volume {hit.Volume}, " +
-                        $"and page {number} occurs again later. The PDF opens where the first one falls; the later one " +
-                        "is not mapped to its PDF yet.");
-                else if (!inFirstRun)
+                if (matches[0] >= restartAt && !(hit.Div != null && textMapped?.Invoke(hit.Div) == true))
                     return new ResolvedPage(hit.Volume, number, null, Combine(note,
                         $"{spelled} comes after the point where the book's {edition} page numbering starts over within " +
                         "its volume, which is not mapped to its PDF yet. The PDF opens where the page falls by number " +
-                        "alone, as View Source does, so it is probably the wrong page."), null);
-                return new ResolvedPage(hit.Volume, number, spelled, note, null);
+                        "alone, as View Source does, so it is probably the wrong page."), null, hit.Div);
+
+                // The same page again later in the volume: in another text, or after a restart in this one.
+                var again = matches.Skip(1).Where(i => pages[i].Volume == hit.Volume).ToList();
+                var otherTexts = again.Select(i => pages[i].Div).OfType<string>().Where(d => d != hit.Div)
+                    .Distinct().ToList();
+                if (otherTexts.Count > 0)
+                    note = Combine(note, $"Page {number} is in more than one text of this book; this opens the one " +
+                        $"in {hit.Div ?? "the book's start"}. For another, give its text: " +
+                        string.Join(", ", otherTexts.Select(d => $"'{d}'")) + ".");
+                else if (again.Count > 0)
+                    note = Combine(note, $"The book's {edition} page numbering starts over within volume {hit.Volume}, " +
+                        $"and page {number} occurs again later. The PDF opens where the first one falls; the later one " +
+                        "is not mapped to its PDF yet.");
+                return new ResolvedPage(hit.Volume, number, spelled, note, null, hit.Div);
             }
 
-            var scope = volume is int given ? pages.Where(p => p.Volume == given).ToList() : pages.ToList();
+            var scope = volume is int given ? scoped.Where(p => p.Volume == given).ToList() : scoped.ToList();
             int first = scope.Min(p => p.Number), last = scope.Max(p => p.Number);
-            string where = volume is int gv ? $" in volume {gv}" : "";
+            string where = (volume is int gv ? $" in volume {gv}" : "") + (text != null ? $" of text {text}" : "");
             if (number < first || number > last)
                 return new ResolvedPage(volume, number, null,
-                    $"The book's {edition} pages{where} run from {first} to {last}, so page {number} is outside the book; " +
-                    "the PDF opens where it falls by number.", null);
+                    $"The book's {edition} pages{where} run from {first} to {last}, so page {number} is outside the " +
+                    (text != null ? "text" : "book") + "; the PDF opens where it falls by number.", null, text);
             return new ResolvedPage(volume, number, null,
                 $"No page break in the book marks {edition} page {number}{where}" +
-                " (often a blank page); the PDF opens where that page falls.", null);
+                " (often a blank page); the PDF opens where that page falls.", null, text);
 
             static ResolvedPage Error(string message) => new(null, 0, null, null, message);
             static string Spell(char l, int vol, int num) => $"{l}{vol}.{num:D4}";
@@ -394,7 +430,7 @@ namespace CST.Avalonia.Services.LocalApi
             _ => 'O'
         };
 
-        private async Task<IReadOnlyList<(int Volume, int Number)>?> ReadPagesAsync(
+        private async Task<IReadOnlyList<(int Volume, int Number, string? Div)>?> ReadPagesAsync(
             string bookFileName, PageEdition edition, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(_xmlBooksDirectory))
@@ -402,7 +438,7 @@ namespace CST.Avalonia.Services.LocalApi
             try
             {
                 var markers = (await BookTextCache.GetAsync(Path.Combine(_xmlBooksDirectory!, bookFileName), ct)).Markers;
-                return markers.Pages(edition);
+                return markers.PagesWithDivisions(edition);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

@@ -32,7 +32,7 @@ public class ViewSourceWithoutPageMarkersTests
         var vm = Suttamala();
         var can = CanShowSource(vm);
         var opened = new List<int>();
-        vm.OpenPdfRequested += (_, _, _, page) => opened.Add(page);
+        vm.OpenPdfRequested += (_, _, _, _, page) => opened.Add(page);
 
         Assert.False(can());              // not read yet: the page may still resolve
 
@@ -49,7 +49,7 @@ public class ViewSourceWithoutPageMarkersTests
         var vm = Suttamala();
         var can = CanShowSource(vm);
         var opened = new List<int>();
-        vm.OpenPdfRequested += (_, _, _, page) => opened.Add(page);
+        vm.OpenPdfRequested += (_, _, _, _, page) => opened.Add(page);
 
         vm.EditionsRead(new[] { PageEdition.Myanmar });   // markers, page not resolved yet
         vm.RequestShowSource(secondary: false);

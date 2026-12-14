@@ -17,17 +17,19 @@ public class SourceServiceTests
         public readonly List<(string Book, Sources.SourceType Type, int PrintPage, int? PdfPage)> Opened = new();
         public readonly List<string?> Paths = new();
         public readonly List<int?> Volumes = new();
+        public readonly List<string?> Divisions = new();
         public readonly List<string?> WindowIds = new();
         public IReadOnlyList<WindowInfo>? Windows = new List<WindowInfo>();
 
         public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
         public SourcePresentResult Result = new(true, LoadFinished: true, PdfPage: 42, PageCount: 100);
 
-        public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume, int printPage,
-            int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
+        public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume,
+            string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
         {
             Opened.Add((bookFileName, sourceType, printPage, pdfPage));
             Volumes.Add(volume);
+            Divisions.Add(division);
             Paths.Add(sharePointPath);
             WindowIds.Add(windowId);
             return Task.FromResult(Result);

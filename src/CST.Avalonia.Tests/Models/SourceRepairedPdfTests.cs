@@ -157,7 +157,7 @@ namespace CST.Avalonia.Tests.Models
                 Assert.Empty(s.Latest.PageOverrides);
                 Assert.Empty(s.Latest.ExtraPagesAfter);
             }
-            Assert.Equal(93, repaired);
+            Assert.Equal(94, repaired);   // 94 with abh02t's second text (#1205)
         }
 
         [Fact]

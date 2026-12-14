@@ -602,6 +602,11 @@ public class Sources
 		// --- Abhidhamma Tika ---
 		addSource("abh01t.tik.xml", SourceType.Burmese1957, 16, $"{Burmese1957Tika}/{Tik_Abh_Dhammasangani_1957}");
 		addSource("abh02t.tik.xml", SourceType.Burmese1957, 9, $"{Burmese1957Tika}/{Tik_Abh_Vibhanga_1957}");
+		// abh02t's second text, the Vibhaṅga-anuṭīkā (div abh2a), numbers its pages from 1 again (#1205). The original
+		// scan holds its print 2-3 twice, at PDF 265-266 and 267-268; the repaired copy (2026-12-06) drops the repeat.
+		addDivision("abh02t.tik.xml", SourceType.Burmese1957, "abh2a", 264, extraPagesAfter: new[] { 3, 3 });
+		addDivisionSourceVersions("abh02t.tik.xml", SourceType.Burmese1957, "abh2a", "l5Sldb6kUSnwmD6RVtJiWj6oidk=");
+		addDivisionVersion("abh02t.tik.xml", SourceType.Burmese1957, "abh2a", new[] { "ubEpFTBoHU6S1R4pP1WKmeeh8Rs=" }, 264);
 		addSource("abh03t.tik.xml", SourceType.Burmese1957, 20, $"{Burmese1957Tika}/{Tik_Abh_Pancappakarana_1957}", new[] { 46 });
 
 		// --- Ṭīkā-folder books first mapped 2026-11-10 ---
@@ -613,11 +618,9 @@ public class Sources
 		//    print 1 (the right half of PDF 7, 11, 4 and 12; PDF 6 in vin08t's volume 2), so print 1 opens right, but PdfPageFor counts
 		//    one printed page per PDF page, so every later page opens twice as far past the start page as
 		//    it should. vin11t's two PDFs were split this way on SharePoint on 2026-11-14, so they map normally.
-		//  - abh06t holds four texts, each numbered from 1 (pages 1-186, 1-160, 1-100, 1-34); abh09t
-		//    holds the Abhidhammamātikā (1-95) and then the Mohavicchedanī (1-488). Only the first
-		//    text of each can be reached until a source can tell those runs apart.
-		//  - abh09t's 1957 scan, though, numbers one run, print 1 at PDF 16 through 476 at PDF 491, so
-		//    which of the two texts that run belongs to is not yet checked.
+		//  - abh06t holds four texts, each numbered from 1 (pages 1-186, 1-160, 1-100, 1-34), in the divs
+		//    abh06t_1 to abh06t_4 (#1205). Only the first maps so far: the other three are measured once the
+		//    split copy (#1167) is on SharePoint.
 		addSource("abh04t.nrf.xml", SourceType.Burmese1957, 239, $"{Burmese1957Tika}/{Tik_Abh_Dhammasangani_1957}");
 		addSource("abh05t.nrf.xml", SourceType.Burmese1957, 287, $"{Burmese1957Tika}/{Tik_Abh_Pancappakarana_1957}", new[] { 34, 56, 158 });
 		addSource("abh06t.nrf.xml", SourceType.Burmese1957, 7, $"{Burmese1957Tika}/{Tik_Abh_Abhidhammavatara_1957}"); // two pages per PDF page (#1167)
@@ -625,6 +628,10 @@ public class Sources
 		addSource("abh08t.nrf.xml", SourceType.Burmese1957, 10, $"{Burmese1957Tika}/{Tik_Abh_AbhidhammavataraTika1_1957}");
 		addVolume("abh08t.nrf.xml", SourceType.Burmese1957, 2, 6, $"{Burmese1957Tika}/{Tik_Abh_AbhidhammavataraTika2_1957}"); // volumes 0 and 1 are both in the first PDF
 		addSource("abh09t.nrf.xml", SourceType.Burmese1957, 16, $"{Burmese1957Tika}/{Tik_Abh_Mohavicchedani_1957}", new[] { 388, 389 }, extraPagesAfter: new[] { 87, 87 });
+		// abh09t holds the Abhidhammamātikāpāḷi (div abh09t_1, pages 1-95) and then the Mohavicchedanī (abh09t_2,
+		// pages 1-488). The 1957 scan holds only the Mohavicchedanī, which the mapping above fits. (#1205)
+		addDivisionWithoutScan("abh09t.nrf.xml", SourceType.Burmese1957, "abh09t_1");
+		addDivisionUsingBookMapping("abh09t.nrf.xml", SourceType.Burmese1957, "abh09t_2");
 		addSource("s0104t.nrf.xml", SourceType.Burmese1957, 5, $"{Burmese1957Tika}/{Tik_DN_SilakkhandhaAbhinava1_1957}");
 		addSource("s0105t.nrf.xml", SourceType.Burmese1957, 8, $"{Burmese1957Tika}/{Tik_DN_SilakkhandhaAbhinava2_1957}");
 		// The pātimokkha texts end at print 81 and the Kaṅkhāvitaraṇī starts at 83; the scan lacks the blank print 82.
@@ -1148,6 +1155,69 @@ public class Sources
 			? vol
 			: throw new InvalidOperationException($"No addVolume for {filename} {sourceType} volume {volume}");
 
+	/// <summary>
+	/// A text inside a book, held in a <c>&lt;div type="book"&gt;</c> with this id, whose page numbers start over at 1
+	/// within the volume, with its own mapping. The book's PDF unless <paramref name="path"/> names another. The
+	/// reader's page markers say which div each page is in, so View Source opens this mapping for pages in this text;
+	/// a text with no entry gets its volume's mapping. Call after the book's addSource. (#1205)
+	/// </summary>
+	private void addDivision(string filename, SourceType sourceType, string division, int pageStart, string? path = null,
+		int[]? missingPages = null, int[]? extraPagesAfter = null, Dictionary<int, int>? pageOverrides = null)
+	{
+		var main = GetSource(filename, sourceType)
+			?? throw new InvalidOperationException($"addDivision for {filename} {sourceType} before its addSource");
+		main.AddDivision(division,
+			new Source(sourceType, pageStart, path ?? main.Path, missingPages, main.PageEdition, extraPagesAfter, pageOverrides));
+	}
+
+	/// <summary>
+	/// A text inside a book (<see cref="addDivision"/>) that has no scan: View Source opens a placeholder page while
+	/// the reader is in it, rather than another text's page with the same number. (#1205)
+	/// </summary>
+	private void addDivisionWithoutScan(string filename, SourceType sourceType, string division)
+	{
+		var main = GetSource(filename, sourceType)
+			?? throw new InvalidOperationException($"addDivisionWithoutScan for {filename} {sourceType} before its addSource");
+		main.AddDivision(division, null);
+	}
+
+	/// <summary>
+	/// A text inside a book (<see cref="addDivision"/>) that the book's own mapping fits, as abh09t's second text, the
+	/// one its scan holds. Listing it says the mapping was checked for it; a later text with no entry at all gets the
+	/// book's mapping too, but the local API warns that the page shown is probably wrong. (#1205)
+	/// </summary>
+	private void addDivisionUsingBookMapping(string filename, SourceType sourceType, string division)
+	{
+		var main = GetSource(filename, sourceType)
+			?? throw new InvalidOperationException($"addDivisionUsingBookMapping for {filename} {sourceType} before its addSource");
+		main.AddDivision(division, main);
+	}
+
+	/// <summary><see cref="addSourceVersions"/> for a text's mapping (<see cref="addDivision"/>). Call after the addDivision.</summary>
+	private void addDivisionSourceVersions(string filename, SourceType sourceType, string division, params string[] quickXorHashes)
+	{
+		var div = DivisionSource(filename, sourceType, division);
+		div.AddVersion(quickXorHashes, div, latest: false);
+	}
+
+	/// <summary>
+	/// <see cref="addVersion"/> for a text's mapping (<see cref="addDivision"/>). Call after the addDivision and its
+	/// addDivisionSourceVersions, oldest version first.
+	/// </summary>
+	private void addDivisionVersion(string filename, SourceType sourceType, string division, string[] quickXorHashes,
+		int pageStart, int[]? missingPages = null, int[]? extraPagesAfter = null, Dictionary<int, int>? pageOverrides = null)
+	{
+		var div = DivisionSource(filename, sourceType, division);
+		div.AddVersion(quickXorHashes,
+			new Source(sourceType, pageStart, div.Path, missingPages, div.PageEdition, extraPagesAfter, pageOverrides),
+			latest: true);
+	}
+
+	private Source DivisionSource(string filename, SourceType sourceType, string division) =>
+		GetSource(filename, sourceType) is { } main && main.Divisions.TryGetValue(division, out var div) && div != null
+			? div
+			: throw new InvalidOperationException($"No addDivision for {filename} {sourceType} division {division}");
+
 	public Source? GetSource(string filename, SourceType sourceType)
 	{
 		if (sourcesMap.TryGetValue(filename, out var d) && d.TryGetValue(sourceType, out var source))
@@ -1317,13 +1387,38 @@ public class Sources
 		public Source? ForVolume(int? volume) =>
 			volume is int v && volumes.TryGetValue(v, out var mapping) ? mapping : this;
 
-		/// <summary>This mapping and each volume's, one per PDF the book is mapped to.</summary>
-		public IEnumerable<Source> AllPdfs => volumes.Values.OfType<Source>().Prepend(this);
+		private readonly Dictionary<string, Source?> divisions = new();
+
+		/// <summary>
+		/// The texts of the book whose mapping has been checked, by the id of the <c>&lt;div type="book"&gt;</c> that
+		/// holds each (#1205): a text whose page numbers start over inside one volume, as abh02t's second text does. An
+		/// entry is the text's own mapping, this one (the book's mapping fits it), or null (no scan). A text not listed
+		/// uses the mapping for its volume. Only the book's own Source has divisions.
+		/// </summary>
+		public IReadOnlyDictionary<string, Source?> Divisions => divisions;
+
+		/// <summary>
+		/// The mapping for a page: its text's own (<see cref="Divisions"/>), if it has one, otherwise its volume's
+		/// (<see cref="ForVolume"/>). Null when that text or volume has no scan. (#1205)
+		/// </summary>
+		public Source? ForPage(int? volume, string? division) =>
+			division != null && divisions.TryGetValue(division, out var mapping) ? mapping : ForVolume(volume);
+
+		/// <summary>This mapping and each volume's and text's, one per mapping of a PDF the book has.</summary>
+		public IEnumerable<Source> AllPdfs =>
+			volumes.Values.OfType<Source>().Concat(divisions.Values.OfType<Source>())
+				.Where(s => !ReferenceEquals(s, this)).Prepend(this);
 
 		internal void AddVolume(int volume, Source? mapping)
 		{
 			if (!volumes.TryAdd(volume, mapping))
 				throw new InvalidOperationException($"Two mappings for volume {volume} of {Path}");
+		}
+
+		internal void AddDivision(string division, Source? mapping)
+		{
+			if (!divisions.TryAdd(division, mapping))
+				throw new InvalidOperationException($"Two mappings for division {division} of {Path}");
 		}
 
 		internal void AddVersion(IEnumerable<string> quickXorHashes, Source mapping, bool latest)

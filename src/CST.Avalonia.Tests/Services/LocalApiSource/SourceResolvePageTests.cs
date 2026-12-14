@@ -13,13 +13,14 @@ namespace CST.Avalonia.Tests.Services.LocalApiSource;
 /// </summary>
 public class SourceResolvePageTests
 {
-    private static IReadOnlyList<(int, int)> Run(int volume, int from, int to) =>
-        Enumerable.Range(from, to - from + 1).Select(n => (volume, n)).ToList();
+    // A run of page breaks, in the book div 'div' (#1205), or outside any.
+    private static IReadOnlyList<(int, int, string?)> Run(int volume, int from, int to, string? div = null) =>
+        Enumerable.Range(from, to - from + 1).Select(n => (volume, n, div)).ToList();
 
-    private static IReadOnlyList<(int, int)> Concat(params IReadOnlyList<(int, int)>[] runs) =>
+    private static IReadOnlyList<(int, int, string?)> Concat(params IReadOnlyList<(int, int, string?)>[] runs) =>
         runs.SelectMany(r => r).ToList();
 
-    private static SourceService.ResolvedPage Resolve(string? page, IReadOnlyList<(int, int)>? pages,
+    private static SourceService.ResolvedPage Resolve(string? page, IReadOnlyList<(int, int, string?)>? pages,
         PageEdition edition = PageEdition.Myanmar) => SourceService.ResolvePage(page, edition, pages);
 
     [Theory]
@@ -47,7 +48,7 @@ public class SourceResolvePageTests
 
     [Fact]
     public void No_page_in_a_book_without_page_breaks_opens_print_page_1() =>
-        Assert.Equal(1, Resolve(null, new List<(int, int)>()).PrintPage);
+        Assert.Equal(1, Resolve(null, new List<(int, int, string?)>()).PrintPage);
 
     [Theory]
     [InlineData("x")]
@@ -174,14 +175,14 @@ public class SourceResolvePageTests
     public void No_page_in_an_unreadable_or_markerless_book_opens_with_a_note()
     {
         Assert.Contains("could not be read", Resolve(null, null).Note);
-        Assert.Contains("no Myanmar page breaks", Resolve(null, new List<(int, int)>()).Note);
+        Assert.Contains("no Myanmar page breaks", Resolve(null, new List<(int, int, string?)>()).Note);
     }
 
     [Fact]
     public void Unreadable_or_markerless_books_open_the_number_with_a_note()
     {
         Assert.Contains("not checked", Resolve("12", null).Note);
-        Assert.Contains("no Myanmar page breaks", Resolve("12", new List<(int, int)>()).Note);
+        Assert.Contains("no Myanmar page breaks", Resolve("12", new List<(int, int, string?)>()).Note);
         Assert.Equal(12, Resolve("12", null).PrintPage);
     }
 }

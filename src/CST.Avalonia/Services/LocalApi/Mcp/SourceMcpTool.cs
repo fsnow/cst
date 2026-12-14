@@ -36,10 +36,14 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             [Description("A PDF tab's windowId, from an earlier response or the 'windows' tool, to load this into "
                 + "instead of opening a new tab. The tab keeps its windowId.")]
             string? windowId = null,
+            [Description("With 'page', in a book that holds several texts each numbered from page 1 (abh02t, abh06t, "
+                + "abh09t): the text to find the page in, by the id of its book div, e.g. 'abh2a'. Omit for the first "
+                + "text that has the page; 'note' names the others and 'text' says which one opened.")]
+            string? text = null,
             CancellationToken cancellationToken = default)
         {
             var (_, response) = await service.OpenAsync(
-                new SourceRequest(bookId, source, page, pdfPage, pdf, windowId), cancellationToken);
+                new SourceRequest(bookId, source, page, pdfPage, pdf, windowId, text), cancellationToken);
             return response;
         }
 
