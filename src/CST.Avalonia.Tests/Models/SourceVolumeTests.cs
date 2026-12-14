@@ -142,6 +142,21 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(445, v.ForVersion("IoC48HLEn/VIX/lGXDuNWHQh5Nc=").PdfPageFor(434));
         }
 
+        // [observed] egret-cst, 2026-12-14: split copies of the last four two-page scans (#1167).
+        [Theory]
+        [InlineData("vin08t.nrf.xml", "6ypvPvopxAvmpi5DhNe0rqD/I4c=", 4, "74TyBRFMgakRf6dZE0kQNpv91pk=", 7)]
+        [InlineData("vin12t.nrf.xml", "tVT47LilktY/UrgqGmjISdt3GD4=", 12, "LpAWPeBo26IIBxJtVpLxFud59cY=", 23)]
+        [InlineData("abh06t.nrf.xml", "siTuduhn/+cRuzlhbIo+o1wHx+g=", 7, "aaUK7dwc8gBaXa34l4K0T9+inQQ=", 13)]
+        [InlineData("abh07t.nrf.xml", "dSTfpiHAXHXdk6YqjwqTDB7gr00=", 11, "uIYQWGI7EEe50iU6s783Brg1sQ4=", 21)]
+        public void A_split_two_page_scan_has_its_own_start_page(string book, string original, int originalStart,
+            string split, int splitStart)
+        {
+            var s = Sources.Inst.GetSource(book, Sources.SourceType.Burmese1957)!;
+            Assert.Equal(originalStart, s.ForVersion(original).PdfPageFor(1));
+            Assert.Equal(splitStart, s.ForVersion(split).PdfPageFor(1));
+            Assert.Equal(splitStart + 99, s.ForVersion(split).PdfPageFor(100));
+        }
+
         [Fact]
         public void The_book_after_the_repaired_Jataka_5_gaps_moves_two_pages()
         {

@@ -1033,6 +1033,22 @@ public class Sources
 		// print 1 at PDF 12. The two-up original keeps print 1 at the right half of PDF 6.
 		addVolumeSourceVersions("vin08t.nrf.xml", SourceType.Burmese1957, 2, "GxjwE4+pLej0tF9yKqCKGqKBJDI=");
 		addVolumeVersion("vin08t.nrf.xml", SourceType.Burmese1957, 2, new[] { "IoC48HLEn/VIX/lGXDuNWHQh5Nc=" }, 12);
+		// The last four 1957 two-page scans, split 2026-12-14 into one printed page per PDF page (#1167). The start page
+		// is the right half of the spread holding print 1 [fsnow, 2026-12-01]; later folios are not checked yet. A few
+		// single pages near the front of vin12t, abh06t and abh07t stayed whole. The originals keep their two-up mappings.
+		// vin08t vol. 1, Vinayalankara Tika Part - 1.pdf: 438 pages; the blank first and last halves were dropped.
+		addSourceVersions("vin08t.nrf.xml", SourceType.Burmese1957, "6ypvPvopxAvmpi5DhNe0rqD/I4c=");
+		addVersion("vin08t.nrf.xml", SourceType.Burmese1957, new[] { "74TyBRFMgakRf6dZE0kQNpv91pk=" }, 7);
+		// Pacityadiyojanapali-1-2.pdf: 786 pages. [suggestion] Print 408 and 546 stay listed as missing, as on the
+		// original; whether the split copy has them is not checked.
+		addSourceVersions("vin12t.nrf.xml", SourceType.Burmese1957, "tVT47LilktY/UrgqGmjISdt3GD4=");
+		addVersion("vin12t.nrf.xml", SourceType.Burmese1957, new[] { "LpAWPeBo26IIBxJtVpLxFud59cY=" }, 23, missingPages: new[] { 408, 546 });
+		// Abhidhammavatara etc..pdf: 499 pages. Only abh06t's first text maps (#1205).
+		addSourceVersions("abh06t.nrf.xml", SourceType.Burmese1957, "siTuduhn/+cRuzlhbIo+o1wHx+g=");
+		addVersion("abh06t.nrf.xml", SourceType.Burmese1957, new[] { "aaUK7dwc8gBaXa34l4K0T9+inQQ=" }, 13);
+		// Tika-Abhidhammatthasangaho.pdf: 325 pages.
+		addSourceVersions("abh07t.nrf.xml", SourceType.Burmese1957, "dSTfpiHAXHXdk6YqjwqTDB7gr00=");
+		addVersion("abh07t.nrf.xml", SourceType.Burmese1957, new[] { "uIYQWGI7EEe50iU6s783Brg1sQ4=" }, 21);
 	}
 
 	private void addSource(string filename, SourceType sourceType, int pageStart, string path,
