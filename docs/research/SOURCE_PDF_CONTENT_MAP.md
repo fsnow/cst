@@ -2040,7 +2040,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 193–250 | non-book: back matter |
 
 - abh06t: two printed pages per PDF page (#1167); the ranges below are not valid until the scan is split
-- abh06t: four texts, each numbering its pages from 0.1 (divs `abh06t_1` to `abh06t_4`, tipitaka-xml #3412). [observed] Only the first maps; the other three get their mappings (#1205) once the split copy (#1167) is on SharePoint and measured.
+- abh06t: four texts, each numbering its pages from 0.1 (divs `abh06t_1` to `abh06t_4`, tipitaka-xml #3412). [observed, fsnow checking each start and end on screen, 2026-12-14] On the split copy (hash `aaUK7dwc8gBaXa34l4K0T9+inQQ=`, 499 pages) each runs straight through, the later three after two contents pages each: print 1–186 at PDF 13–198, 1–160 at 201–360, 1–100 at 363–462, 1–34 at 465–498. `Sources.cs` maps the later three by div (#1205).
 
 ### 1957 edition/5 - Tika_/Tika-Abhidhammatthasangaho.pdf
 

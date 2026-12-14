@@ -619,8 +619,7 @@ public class Sources
 		//    one printed page per PDF page, so every later page opens twice as far past the start page as
 		//    it should. vin11t's two PDFs were split this way on SharePoint on 2026-11-14, so they map normally.
 		//  - abh06t holds four texts, each numbered from 1 (pages 1-186, 1-160, 1-100, 1-34), in the divs
-		//    abh06t_1 to abh06t_4 (#1205). Only the first maps so far: the other three are measured once the
-		//    split copy (#1167) is on SharePoint.
+		//    abh06t_1 to abh06t_4 (#1205); the later three are mapped below, on the split copy.
 		addSource("abh04t.nrf.xml", SourceType.Burmese1957, 239, $"{Burmese1957Tika}/{Tik_Abh_Dhammasangani_1957}");
 		addSource("abh05t.nrf.xml", SourceType.Burmese1957, 287, $"{Burmese1957Tika}/{Tik_Abh_Pancappakarana_1957}", new[] { 34, 56, 158 });
 		addSource("abh06t.nrf.xml", SourceType.Burmese1957, 7, $"{Burmese1957Tika}/{Tik_Abh_Abhidhammavatara_1957}"); // two pages per PDF page (#1167)
@@ -1050,9 +1049,15 @@ public class Sources
 		// original; whether the split copy has them is not checked.
 		addSourceVersions("vin12t.nrf.xml", SourceType.Burmese1957, "tVT47LilktY/UrgqGmjISdt3GD4=");
 		addVersion("vin12t.nrf.xml", SourceType.Burmese1957, new[] { "LpAWPeBo26IIBxJtVpLxFud59cY=" }, 23, missingPages: new[] { 408, 546 });
-		// Abhidhammavatara etc..pdf: 499 pages. Only abh06t's first text maps (#1205).
+		// Abhidhammavatara etc..pdf: 499 pages. Each of abh06t's four texts runs straight through, the later three
+		// each after two contents pages (#1205): print 1-186 at PDF 13-198, 1-160 at 201-360, 1-100 at 363-462 and
+		// 1-34 at 465-498 [observed, fsnow checking each start and end on screen, 2026-12-14]. The two-up original
+		// has no per-text mapping: only print 1 of the first text opens right on it.
 		addSourceVersions("abh06t.nrf.xml", SourceType.Burmese1957, "siTuduhn/+cRuzlhbIo+o1wHx+g=");
 		addVersion("abh06t.nrf.xml", SourceType.Burmese1957, new[] { "aaUK7dwc8gBaXa34l4K0T9+inQQ=" }, 13);
+		addDivision("abh06t.nrf.xml", SourceType.Burmese1957, "abh06t_2", 201);
+		addDivision("abh06t.nrf.xml", SourceType.Burmese1957, "abh06t_3", 363);
+		addDivision("abh06t.nrf.xml", SourceType.Burmese1957, "abh06t_4", 465);
 		// Tika-Abhidhammatthasangaho.pdf: 325 pages.
 		addSourceVersions("abh07t.nrf.xml", SourceType.Burmese1957, "dSTfpiHAXHXdk6YqjwqTDB7gr00=");
 		addVersion("abh07t.nrf.xml", SourceType.Burmese1957, new[] { "uIYQWGI7EEe50iU6s783Brg1sQ4=" }, 21);

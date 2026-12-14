@@ -197,7 +197,7 @@ rather than storing both, should this ever be built.
 
 - #540 — missing pages (this fix)
 - #546 — books whose Myanmar numbering restarts per volume: each later volume has its own PDF and mapping (`addVolume`), and in a volume with no scan View Source opens a placeholder page (`addVolumeWithoutScan`).
-- #1205 — books holding several texts that each number their pages from 1 inside one volume (abh02t, abh06t, abh09t). Each text is a `<div type="book">`; the rendered page marker carries its div id (`data-div`), the page readout reports it, and View Source looks the div up in `Sources.cs` (`addDivision`, `addDivisionWithoutScan`, with hash-keyed versions like a volume's). A text with no entry uses its volume's mapping. abh02t's second text (`abh2a`) and abh09t's first (`abh09t_1`, no scan) are mapped; abh06t's later texts wait for its split copy (#1167).
+- #1205 — books holding several texts that each number their pages from 1 inside one volume (abh02t, abh06t, abh09t). Each text is a `<div type="book">`; the rendered page marker carries its div id (`data-div`), the page readout reports it, and View Source looks the div up in `Sources.cs` (`addDivision`, `addDivisionWithoutScan`, with hash-keyed versions like a volume's). A text with no entry uses its volume's mapping. All three books are mapped: abh02t's second text (`abh2a`), abh09t's first (`abh09t_1`, no scan), and abh06t's later three on its split copy (#1167).
 - #76 — one-to-many / many-to-many source model. **Its upstream blocker is resolved**: it was deferred
   waiting on VRI to guarantee page-complete scans, and recording the skips on our side removes that
   dependency.

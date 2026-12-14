@@ -61,6 +61,23 @@ public class SourceDivisionTests
         Assert.Equal(9, Abh02t.ForVersion(hash).PdfPageFor(1));
     }
 
+    [Theory]
+    // abh06t on its split copy, each start and end checked on screen 2026-12-14.
+    [InlineData(null, 1, 13)]
+    [InlineData(null, 186, 198)]
+    [InlineData("abh06t_1", 186, 198)]
+    [InlineData("abh06t_2", 1, 201)]
+    [InlineData("abh06t_2", 160, 360)]
+    [InlineData("abh06t_3", 1, 363)]
+    [InlineData("abh06t_3", 100, 462)]
+    [InlineData("abh06t_4", 1, 465)]
+    [InlineData("abh06t_4", 34, 498)]
+    public void Each_of_abh06ts_texts_opens_its_own_pages(string? division, int print, int pdf)
+    {
+        var abh06t = Sources.Inst.GetSource("abh06t.nrf.xml", Sources.SourceType.Burmese1957)!;
+        Assert.Equal(pdf, abh06t.ForPage(null, division)!.ForVersion("aaUK7dwc8gBaXa34l4K0T9+inQQ=").PdfPageFor(print));
+    }
+
     [Fact]
     public void Abh09ts_first_text_has_no_scan_and_its_second_uses_the_books_mapping()
     {
