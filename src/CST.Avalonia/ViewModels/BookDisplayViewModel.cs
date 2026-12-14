@@ -75,7 +75,8 @@ namespace CST.Avalonia.ViewModels
 
         // Event for requesting PDF source display (will be handled by SimpleTabbedWindow)
         /// <summary>A source PDF to open: the book, the edition, and the printed page (not the PDF page).</summary>
-        public event Action<string, Sources.SourceType, int>? OpenPdfRequested;
+        /// <summary>Book file, source, volume (null when the page has none) and printed page to open. (#546)</summary>
+        public event Action<string, Sources.SourceType, int?, int>? OpenPdfRequested;
 
         // Protected methods to invoke events (allows external classes to trigger events)
         internal void InvokeOpenGoToDialog()
@@ -1976,7 +1977,8 @@ namespace CST.Avalonia.ViewModels
 
         private static bool IsResolved(string page) => !string.IsNullOrEmpty(page) && page != "*";
 
-        // True when every one of these sources has a print page to open at.
+        // True when every one of these sources has a print page to open at. A volume with no scan has one too: its
+        // tab shows a placeholder page (#546).
         private bool SourcePagesKnown(IEnumerable<Sources.SourceType> sourceTypes) =>
             sourceTypes.All(st =>
                 Sources.Inst.GetSource(_book.FileName, st) is { } src
@@ -1984,7 +1986,7 @@ namespace CST.Avalonia.ViewModels
 
         /// <summary>
         /// The print page View Source opens a PDF at, or null if there is none yet: the current page in the
-        /// numbering the PDF counts in ("123", or "3.10", volume 3 page 10, of which only the page is used).
+        /// numbering the PDF counts in ("123", or "3.10", volume 3 page 10, whose volume is <see cref="SourceVolume"/>).
         /// A book with no page markers at all opens at print page 1, the PDF's start page, rather than leaving
         /// the button greyed out for good: [fsnow, 2026-12-03] "View Source opens the PDF at its start page
         /// instead of greying out". Only once the book has been read (<paramref name="editions"/> not null);
@@ -1998,6 +2000,17 @@ namespace CST.Avalonia.ViewModels
                 return editions != null && editions.Count == 0 ? 1 : null;
             var number = page.Contains('.') ? page.Split('.')[1] : page;
             return int.TryParse(number, out int printPage) ? printPage : null;
+        }
+
+        /// <summary>
+        /// The volume of a page, "3.10" → 3, or null when the page has no volume number or has not resolved. Books
+        /// whose page numbers start over in each volume have a PDF and mapping for each volume (#546).
+        /// </summary>
+        internal static int? SourceVolume(string page)
+        {
+            if (!IsResolved(page) || !page.Contains('.'))
+                return null;
+            return int.TryParse(page.Split('.')[0], out int volume) ? volume : null;
         }
 
         private void ShowSource(Sources.SourceType sourceType)
@@ -2024,6 +2037,8 @@ namespace CST.Avalonia.ViewModels
             if (!IsResolved(page))
                 _logger.Information("{Book} has no page markers; opening its source PDF at the start page (#1179)",
                     _book.FileName);
+            // The volume picks the PDF (#546); a volume with no scan opens on a placeholder page.
+            var volume = SourceVolume(page);
 
             // The printed page goes to the PDF pane, which turns it into a PDF page once it knows which version
             // of the PDF it has: the mapping (#540) can differ between versions of a scan. (#1136)
@@ -2031,7 +2046,7 @@ namespace CST.Avalonia.ViewModels
                 sourceType, _book.FileName, source.PageEdition, currentPage);
 
             // Request PDF window to be opened
-            OpenPdfRequested?.Invoke(_book.FileName, sourceType, currentPage);
+            OpenPdfRequested?.Invoke(_book.FileName, sourceType, volume, currentPage);
         }
 
         private void UpdateHitStatusText()

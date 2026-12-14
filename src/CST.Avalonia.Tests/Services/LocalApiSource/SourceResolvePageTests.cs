@@ -68,26 +68,50 @@ public class SourceResolvePageTests
         Assert.Equal("O1.0040", Resolve("O1.0040", Run(1, 1, 90), PageEdition.Other).BookPage);
 
     [Fact]
-    public void A_page_past_a_volume_restart_opens_by_number_with_a_note()
+    public void A_page_in_a_later_volume_opens_in_that_volume()
     {
-        // vin01a's shape: volume 1 runs from 1, volume 2 starts over at 1.
+        // vin01a's shape: volume 1 runs from 1, volume 2 starts over at 1, in a PDF of its own (#546).
         var pages = Concat(Run(1, 1, 400), Run(2, 1, 300));
         var r = Resolve("2.0050", pages);
         Assert.Null(r.Error);
+        Assert.Null(r.Note);
+        Assert.Equal(2, r.Volume);
         Assert.Equal(50, r.PrintPage);
-        Assert.Null(r.BookPage);                 // the PDF page was not worked out from M2.0050
-        Assert.Contains("M2.0050", r.Note);
-        Assert.Contains("probably the wrong page", r.Note);
+        Assert.Equal("M2.0050", r.BookPage);
     }
 
     [Fact]
     public void A_bare_page_in_a_restarting_book_opens_the_first_one_and_names_the_other()
     {
         var r = Resolve("50", Concat(Run(1, 1, 400), Run(2, 1, 300)));
+        Assert.Equal(1, r.Volume);
         Assert.Equal(50, r.PrintPage);
         Assert.Equal("M1.0050", r.BookPage);
         Assert.Contains("M2.0050", r.Note);
     }
+
+    [Fact]
+    public void A_bare_page_does_not_suggest_a_volume_with_no_scan()
+    {
+        // e1007n's shape: part 2 has no scan, so 'M2.0010' would only open a placeholder page.
+        var r = SourceService.ResolvePage("10", PageEdition.Myanmar, Concat(Run(1, 1, 196), Run(2, 1, 184)),
+            hasScan: v => v != 2);
+        Assert.Equal(1, r.Volume);
+        Assert.Null(r.Note);
+    }
+
+    [Fact]
+    public void A_bare_page_only_a_later_volume_has_opens_in_it()
+    {
+        var r = Resolve("350", Concat(Run(1, 1, 300), Run(2, 1, 400)));
+        Assert.Equal(2, r.Volume);
+        Assert.Equal("M2.0350", r.BookPage);
+        Assert.Null(r.Note);
+    }
+
+    [Fact]
+    public void No_page_opens_the_first_pages_volume() =>
+        Assert.Equal(5, Resolve(null, Run(5, 114, 300)).Volume);
 
     [Fact]
     public void A_restart_inside_one_volume_is_found()
@@ -103,14 +127,17 @@ public class SourceResolvePageTests
     [Fact]
     public void A_volume_that_continues_the_numbering_is_part_of_the_first_run()
     {
-        // abh08t's shape: volume 0 1-138, volume 1 139-360 continue it; volume 2 starts over.
+        // abh08t's shape: volume 0 1-138, volume 1 139-360 continue it; volume 2 starts over in its own PDF.
         var pages = Concat(Run(0, 1, 138), Run(1, 139, 360), Run(2, 1, 378));
         Assert.Null(Resolve("1.0300", pages).Note);
         var bare = Resolve("200", pages);
         Assert.Equal("M1.0200", bare.BookPage);  // volume 1, not volume 0, which ends at 138
+        Assert.Equal(1, bare.Volume);
         Assert.Contains("M2.0200", bare.Note);
-        Assert.Contains("probably the wrong page", Resolve("2.0370", pages).Note);
-        Assert.Contains("probably the wrong page", Resolve("370", pages).Note);
+        Assert.Null(Resolve("2.0370", pages).Note);
+        var only2 = Resolve("370", pages);         // only volume 2 has it
+        Assert.Equal((2, "M2.0370"), (only2.Volume, only2.BookPage));
+        Assert.Null(only2.Note);
     }
 
     [Fact]
@@ -140,6 +167,7 @@ public class SourceResolvePageTests
         Assert.Null(r.Error);
         Assert.Equal(10, r.PrintPage);
         Assert.Contains("no Myanmar volume 3", r.Note);
+        Assert.Null(r.Volume);                   // the book's own PDF
     }
 
     [Fact]

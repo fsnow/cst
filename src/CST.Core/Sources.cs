@@ -123,7 +123,7 @@ public class Sources
 
 	// Vinaya Atthakatha
 	private const string Att_Vin_Parajika1_1957 = "Pārājikakaṇḍa-aṭṭhakathā-1.pdf";
-	private const string Att_Vin_Parajika2_1957 = "Pārājikakaṇḍa-aṭṭhakathā-2.pdf"; // vin01a vol. 2 (M 2.0001-2.0312) starts on PDF page 6 (verified by hand, 2026-11-09). Unmapped until #546: the multi-volume book currently opens vol. 1
+	private const string Att_Vin_Parajika2_1957 = "Pārājikakaṇḍa-aṭṭhakathā-2.pdf"; // vin01a vol. 2 (#546)
 	private const string Att_Vin_Pacittiyadi_1957 = "Pācityādi-aṭṭhakathā.pdf";
 	private const string Att_Vin_Culavagga_1957 = "Cūḷavaggādi-aṭṭhakathā.pdf";
 
@@ -134,7 +134,7 @@ public class Sources
 
 	// MN Atthakatha
 	private const string Att_MN_Mulapannasa1_1957 = "Mūlapaṇṇāsa-aṭṭhakathā -1.pdf";
-	private const string Att_MN_Mulapannasa2_1957 = "Mūlapaṇṇāsa-aṭṭhakathā -2.pdf"; // TODO(#76): vol-2 mapping pending upstream pagination redesign; the multi-volume book currently opens vol.1
+	private const string Att_MN_Mulapannasa2_1957 = "Mūlapaṇṇāsa-aṭṭhakathā -2.pdf"; // volume 2 (#546)
 	private const string Att_MN_Majjhimapannasa_1957 = "Majjhimapaṇṇāsa-aṭṭhakathā.pdf";
 	private const string Att_MN_Uparipannasa_1957 = "Uparipaṇṇāsa-aṭṭhakathā.pdf";
 
@@ -151,18 +151,18 @@ public class Sources
 	// KN Atthakatha
 	private const string Att_KN_Khuddakapatha_1957 = "Khuddakapāṭha-aṭṭhakathā.pdf";
 	private const string Att_KN_Dhammapada1_1957 = "Dhammapada-aṭṭhakathā-1.pdf";
-	private const string Att_KN_Dhammapada2_1957 = "Dhammapada-aṭṭhakathā-2.pdf"; // TODO(#76): vol-2 mapping pending upstream pagination redesign; the multi-volume book currently opens vol.1
+	private const string Att_KN_Dhammapada2_1957 = "Dhammapada-aṭṭhakathā-2.pdf"; // volume 2 (#546)
 	private const string Att_KN_Udana_1957 = "Udāna-aṭṭhakathā.pdf";
 	private const string Att_KN_Itivuttaka_1957 = "Itivuttaka-aṭṭhakathā.pdf";
 	private const string Att_KN_Suttanipata1_1957 = "Suttanipāta-aṭṭhakathā - 1.pdf";
-	private const string Att_KN_Suttanipata2_1957 = "Suttanipāta-aṭṭhakathā - 2.pdf"; // TODO(#76): vol-2 mapping pending upstream pagination redesign; the multi-volume book currently opens vol.1
+	private const string Att_KN_Suttanipata2_1957 = "Suttanipāta-aṭṭhakathā - 2.pdf"; // volume 2 (#546)
 	private const string Att_KN_Vimanavatthu_1957 = "Vimānavatthu-aṭṭhakathā.pdf";
 	private const string Att_KN_Petavatthu_1957 = "Petavatthu-aṭṭhakathā.pdf";
 	private const string Att_KN_Theragatha1_1957 = "Theragāthā-aṭṭhakathā-1.pdf";
 	private const string Att_KN_Theragatha2_1957 = "Theragāthā-aṭṭhakathā-2.pdf";
 	private const string Att_KN_Therigatha_1957 = "Therīgāthā-aṭṭhakathā.pdf";
 	private const string Att_KN_Apadana1_1957 = "Apadāna-aṭṭhakathā-1.pdf";
-	private const string Att_KN_Apadana2_1957 = "Apadāna-aṭṭhakathā-2.pdf"; // TODO(#76): vol-2 mapping pending upstream pagination redesign; the multi-volume book currently opens vol.1
+	private const string Att_KN_Apadana2_1957 = "Apadāna-aṭṭhakathā-2.pdf"; // volume 2 (#546)
 	private const string Att_KN_Buddhavamsa_1957 = "Buddhavaṃsa-aṭṭhakathā.pdf";
 	private const string Att_KN_Cariyapitaka_1957 = "Cariyāpiṭaka-aṭṭhakathā.pdf";
 	private const string Att_KN_Jataka1_1957 = "Jātaka-aṭṭhakathā-1.pdf";
@@ -175,7 +175,7 @@ public class Sources
 	private const string Att_KN_Mahaniddesa_1957 = "Mahāniddesa-aṭṭhakathā.pdf";
 	private const string Att_KN_CulaniddesaNetti_1957 = "Cūḷaniddesa-aṭṭhakathā Netti-aṭṭhakathā.pdf";
 	private const string Att_KN_Patisambhida1_1957 = "Paṭisambhidāmagga-aṭṭhakathā-1.pdf";
-	private const string Att_KN_Patisambhida2_1957 = "Paṭisambhidāmagga-aṭṭhakathā-2.pdf"; // TODO(#76): vol-2 mapping pending upstream pagination redesign; the multi-volume book currently opens vol.1
+	private const string Att_KN_Patisambhida2_1957 = "Paṭisambhidāmagga-aṭṭhakathā-2.pdf"; // volume 2 (#546)
 
 	// Abhidhamma Atthakatha
 	private const string Att_Abh_Dhammasangani_1957 = "Dhammasaṅgaṇī-aṭṭhakathā.pdf";
@@ -226,19 +226,19 @@ public class Sources
 	private const string Tik_Vin_Vinayasangaha_1957 = "Vinayasaṅgahaṭṭhakathā.pdf";
 	private const string Tik_Vin_Vajirabuddhi_1957 = "Vajirabuddhi-ṭīkā.pdf";
 	private const string Tik_Vin_Vimativinodani1_1957 = "Vimativinodanī-ṭīkā-1.pdf";
-	private const string Tik_Vin_Vimativinodani2_1957 = "Vimativinodanī-ṭīkā-2.pdf"; // vin07t vol. 2, unmapped until #546
+	private const string Tik_Vin_Vimativinodani2_1957 = "Vimativinodanī-ṭīkā-2.pdf"; // vin07t vol. 2 (#546)
 	private const string Tik_Vin_Vinayalankara1_1957 = "Vinayalankara Tika Part - 1.pdf";
-	private const string Tik_Vin_Vinayalankara2_1957 = "Vinayalankara Tika - 2.pdf"; // vin08t vol. 2, unmapped until #546
+	private const string Tik_Vin_Vinayalankara2_1957 = "Vinayalankara Tika - 2.pdf"; // vin08t vol. 2 (#546)
 	private const string Tik_Vin_KankhaPurana_1957 = "Kaṅkhāvitaraṇī purāṇa-abhinava-ṭīkā.pdf";
 	private const string Tik_Vin_Vinayavinicchaya_1957 = "Vinayavinicchayo-uttaravinicchayo.pdf";
 	private const string Tik_Vin_VinayavinicchayaTika1_1957 = "Vinayavinicchaya Tika Part 1.pdf";
-	private const string Tik_Vin_VinayavinicchayaTika2_1957 = "Vinayavinicchaya Tika Part 2.pdf"; // vin11t vol. 2, unmapped until #546. Starts at PDF page 9; print 500-501 are placeholder pages, so no MissingPages.
+	private const string Tik_Vin_VinayavinicchayaTika2_1957 = "Vinayavinicchaya Tika Part 2.pdf"; // vin11t vol. 2 (#546). Print 500-501 are placeholder pages, so no MissingPages.
 	private const string Tik_Vin_Pacityadiyojana_1957 = "Pacityadiyojanapali-1-2.pdf";
 	private const string Tik_Vin_Khuddasikkha_1957 = "Khuddasikkhā-mūlasikkhā.pdf";
 	private const string Tik_Abh_Abhidhammavatara_1957 = "Abhidhammavatara etc..pdf";
 	private const string Tik_Abh_AbhidhammatthaSangaha_1957 = "Tika-Abhidhammatthasangaho.pdf";
 	private const string Tik_Abh_AbhidhammavataraTika1_1957 = "Abhidhammāvatāra purāṇa-abhinava-ṭīkā-1.pdf";
-	private const string Tik_Abh_AbhidhammavataraTika2_1957 = "Abhidhammavatara Abhinava Tika-2.pdf"; // abh08t vol. 2, unmapped until #546
+	private const string Tik_Abh_AbhidhammavataraTika2_1957 = "Abhidhammavatara Abhinava Tika-2.pdf"; // abh08t vol. 2 (#546)
 	private const string Tik_Abh_Mohavicchedani_1957 = "Mohavicchedanī (abhidhammamātikā).pdf";
 
 	// ===========================================
@@ -491,6 +491,7 @@ public class Sources
 
 		// --- Vinaya Atthakatha ---
 		addSource("vin01a.att.xml", SourceType.Burmese1957, 15, $"{Burmese1957Atthakatha}/{Att_Vin_Parajika1_1957}", new[] { 258, 259 }, extraPagesAfter: new[] { 135, 135 });
+		addVolume("vin01a.att.xml", SourceType.Burmese1957, 2, 6, $"{Burmese1957Atthakatha}/{Att_Vin_Parajika2_1957}");
 		addSource("vin02a1.att.xml", SourceType.Burmese1957, 11, $"{Burmese1957Atthakatha}/{Att_Vin_Pacittiyadi_1957}");
 		addSource("vin02a2.att.xml", SourceType.Burmese1957, 10, $"{Burmese1957Atthakatha}/{Att_Vin_Pacittiyadi_1957}"); // the Mahāvagga-aṭṭhakathā continues vin02a1 in the Pācityādi volume: its title page (print 233) is PDF 242; the scan lacks the blank print 232 between the two books
 		addSource("vin02a3.att.xml", SourceType.Burmese1957, 12, $"{Burmese1957Atthakatha}/{Att_Vin_Culavagga_1957}");
@@ -503,6 +504,7 @@ public class Sources
 
 		// --- MN Atthakatha ---
 		addSource("s0201a.att.xml", SourceType.Burmese1957, 16, $"{Burmese1957Atthakatha}/{Att_MN_Mulapannasa1_1957}");
+		addVolume("s0201a.att.xml", SourceType.Burmese1957, 2, 4, $"{Burmese1957Atthakatha}/{Att_MN_Mulapannasa2_1957}");
 		addSource("s0202a.att.xml", SourceType.Burmese1957, 6, $"{Burmese1957Atthakatha}/{Att_MN_Majjhimapannasa_1957}");
 		addSource("s0203a.att.xml", SourceType.Burmese1957, 6, $"{Burmese1957Atthakatha}/{Att_MN_Uparipannasa_1957}", new[] { 64, 65, 142, 143 });
 
@@ -522,27 +524,34 @@ public class Sources
 		// --- KN Atthakatha ---
 		addSource("s0501a.att.xml", SourceType.Burmese1957, 17, $"{Burmese1957Atthakatha}/{Att_KN_Khuddakapatha_1957}");
 		addSource("s0502a.att.xml", SourceType.Burmese1957, 8, $"{Burmese1957Atthakatha}/{Att_KN_Dhammapada1_1957}");
+		addVolume("s0502a.att.xml", SourceType.Burmese1957, 2, 13, $"{Burmese1957Atthakatha}/{Att_KN_Dhammapada2_1957}");
 		addSource("s0503a.att.xml", SourceType.Burmese1957, 7, $"{Burmese1957Atthakatha}/{Att_KN_Udana_1957}");
 		addSource("s0504a.att.xml", SourceType.Burmese1957, 8, $"{Burmese1957Atthakatha}/{Att_KN_Itivuttaka_1957}");
 		addSource("s0505a.att.xml", SourceType.Burmese1957, 4, $"{Burmese1957Atthakatha}/{Att_KN_Suttanipata1_1957}", new[] { 176, 177 });
+		addVolume("s0505a.att.xml", SourceType.Burmese1957, 2, 6, $"{Burmese1957Atthakatha}/{Att_KN_Suttanipata2_1957}");
 		addSource("s0506a.att.xml", SourceType.Burmese1957, 7, $"{Burmese1957Atthakatha}/{Att_KN_Vimanavatthu_1957}");
 		addSource("s0507a.att.xml", SourceType.Burmese1957, 6, $"{Burmese1957Atthakatha}/{Att_KN_Petavatthu_1957}", extraPagesAfter: new[] { 195 });
 		addSource("s0508a1.att.xml", SourceType.Burmese1957, 11, $"{Burmese1957Atthakatha}/{Att_KN_Theragatha1_1957}");
 		addSource("s0508a2.att.xml", SourceType.Burmese1957, 7, $"{Burmese1957Atthakatha}/{Att_KN_Theragatha2_1957}");
 		addSource("s0509a.att.xml", SourceType.Burmese1957, 7, $"{Burmese1957Atthakatha}/{Att_KN_Therigatha_1957}");
 		addSource("s0510a.att.xml", SourceType.Burmese1957, 4, $"{Burmese1957Atthakatha}/{Att_KN_Apadana1_1957}", new[] { 190, 191 });
+		addVolume("s0510a.att.xml", SourceType.Burmese1957, 2, 13, $"{Burmese1957Atthakatha}/{Att_KN_Apadana2_1957}");
 		addSource("s0511a.att.xml", SourceType.Burmese1957, 5, $"{Burmese1957Atthakatha}/{Att_KN_Buddhavamsa_1957}");
 		addSource("s0512a.att.xml", SourceType.Burmese1957, 5, $"{Burmese1957Atthakatha}/{Att_KN_Cariyapitaka_1957}", new[] { 278, 279, 280, 281, 282, 283, 284, 285 });
 		addSource("s0513a1.att.xml", SourceType.Burmese1957, 10, $"{Burmese1957Atthakatha}/{Att_KN_Jataka1_1957}");
 		addSource("s0513a2.att.xml", SourceType.Burmese1957, 10, $"{Burmese1957Atthakatha}/{Att_KN_Jataka2_1957}");
 		addSource("s0513a3.att.xml", SourceType.Burmese1957, 10, $"{Burmese1957Atthakatha}/{Att_KN_Jataka3_1957}", extraPagesAfter: new[] { 407, 407 });
 		addSource("s0513a4.att.xml", SourceType.Burmese1957, 7, $"{Burmese1957Atthakatha}/{Att_KN_Jataka4_1957}", extraPagesAfter: new[] { 231, 231 });
+		// s0513a4 runs from the end of volume 4 into volume 5, whose first 113 pages it holds; s0514a1 holds the rest.
+		// The scan lacks print 5.76-5.77, which carry text.
+		addVolume("s0513a4.att.xml", SourceType.Burmese1957, 5, 5, $"{Burmese1957Atthakatha}/{Att_KN_Jataka5_1957}", new[] { 76, 77 });
 		addSource("s0514a1.att.xml", SourceType.Burmese1957, 3, $"{Burmese1957Atthakatha}/{Att_KN_Jataka5_1957}");
 		addSource("s0514a2.att.xml", SourceType.Burmese1957, 4, $"{Burmese1957Atthakatha}/{Att_KN_Jataka6_1957}", new[] { 38, 118 });
 		addSource("s0514a3.att.xml", SourceType.Burmese1957, 4, $"{Burmese1957Atthakatha}/{Att_KN_Jataka7_1957}", new[] { 2, 3, 150 });
 		addSource("s0515a.att.xml", SourceType.Burmese1957, 4, $"{Burmese1957Atthakatha}/{Att_KN_Mahaniddesa_1957}", new[] { 366, 367, 368, 369 });
 		addSource("s0516a.att.xml", SourceType.Burmese1957, 5, $"{Burmese1957Atthakatha}/{Att_KN_CulaniddesaNetti_1957}");
 		addSource("s0517a.att.xml", SourceType.Burmese1957, 6, $"{Burmese1957Atthakatha}/{Att_KN_Patisambhida1_1957}");
+		addVolume("s0517a.att.xml", SourceType.Burmese1957, 2, 7, $"{Burmese1957Atthakatha}/{Att_KN_Patisambhida2_1957}", new[] { 90, 91 }); // 90-91 carry text
 		addSource("s0519a.att.xml", SourceType.Burmese1957, 181, $"{Burmese1957Atthakatha}/{Att_KN_CulaniddesaNetti_1957}", new[] { 236, 237 });
 
 		// --- Abhidhamma Atthakatha ---
@@ -560,9 +569,8 @@ public class Sources
 		addSource("s0103t.tik.xml", SourceType.Burmese1957, 9, $"{Burmese1957Tika}/{Tik_DN_Pathikavagga_1957}");
 
 		// --- MN Tika ---
-		// Note: s0201t spans two PDF volumes (Mūlapaṇṇāsa-ṭīkā-1 and Mūlapaṇṇāsa-ṭīkā-2)
-		// TODO: Requires special case - parse volume number from page marker (1.x vs 2.x) to select PDF
 		addSource("s0201t.tik.xml", SourceType.Burmese1957, 16, $"{Burmese1957Tika}/{Tik_MN_Mulapannasa1_1957}");
+		addVolume("s0201t.tik.xml", SourceType.Burmese1957, 2, 6, $"{Burmese1957Tika}/{Tik_MN_Mulapannasa2_1957}");
 		// Note: s0202t and s0203t are combined in one PDF. The scan lacks the blank print 210 between them.
 		addSource("s0202t.tik.xml", SourceType.Burmese1957, 9, $"{Burmese1957Tika}/{Tik_MN_MajjhimaUpari_1957}");
 		addSource("s0203t.tik.xml", SourceType.Burmese1957, 8, $"{Burmese1957Tika}/{Tik_MN_MajjhimaUpari_1957}");
@@ -600,11 +608,9 @@ public class Sources
 		// A start page of 1 means "not yet measured", not "starts on page 1"; each is being found by hand.
 		// The missing pages are the isolated gaps in each book's Myanmar page markers, seeded as in #540.
 		// Not yet handled:
-		//  - vin07t, vin08t, vin11t and abh08t restart their numbering in a second volume, so their
-		//    volume-2 PDFs (named above) wait for #546. vin07t's and vin11t's volume-2 gaps wait with them.
 		//  - Four scans put two printed pages on each PDF page and need splitting into one printed page per
 		//    PDF page (#1167): abh06t, abh07t, vin08t and vin12t. Their start page is the PDF page with
-		//    print 1 (the right half of PDF 7, 11, 4 and 12), so print 1 opens right, but PdfPageFor counts
+		//    print 1 (the right half of PDF 7, 11, 4 and 12; PDF 6 in vin08t's volume 2), so print 1 opens right, but PdfPageFor counts
 		//    one printed page per PDF page, so every later page opens twice as far past the start page as
 		//    it should. vin11t's two PDFs were split this way on SharePoint on 2026-11-14, so they map normally.
 		//  - abh06t holds four texts, each numbered from 1 (pages 1-186, 1-160, 1-100, 1-34); abh09t
@@ -617,6 +623,7 @@ public class Sources
 		addSource("abh06t.nrf.xml", SourceType.Burmese1957, 7, $"{Burmese1957Tika}/{Tik_Abh_Abhidhammavatara_1957}"); // two pages per PDF page (#1167)
 		addSource("abh07t.nrf.xml", SourceType.Burmese1957, 11, $"{Burmese1957Tika}/{Tik_Abh_AbhidhammatthaSangaha_1957}"); // two pages per PDF page (#1167)
 		addSource("abh08t.nrf.xml", SourceType.Burmese1957, 10, $"{Burmese1957Tika}/{Tik_Abh_AbhidhammavataraTika1_1957}");
+		addVolume("abh08t.nrf.xml", SourceType.Burmese1957, 2, 6, $"{Burmese1957Tika}/{Tik_Abh_AbhidhammavataraTika2_1957}"); // volumes 0 and 1 are both in the first PDF
 		addSource("abh09t.nrf.xml", SourceType.Burmese1957, 16, $"{Burmese1957Tika}/{Tik_Abh_Mohavicchedani_1957}", new[] { 388, 389 }, extraPagesAfter: new[] { 87, 87 });
 		addSource("s0104t.nrf.xml", SourceType.Burmese1957, 5, $"{Burmese1957Tika}/{Tik_DN_SilakkhandhaAbhinava1_1957}");
 		addSource("s0105t.nrf.xml", SourceType.Burmese1957, 8, $"{Burmese1957Tika}/{Tik_DN_SilakkhandhaAbhinava2_1957}");
@@ -628,10 +635,13 @@ public class Sources
 			pageOverrides: new() { [203] = 484 });
 		addSource("vin06t.nrf.xml", SourceType.Burmese1957, 23, $"{Burmese1957Tika}/{Tik_Vin_Vajirabuddhi_1957}", new[] { 390, 506 });
 		addSource("vin07t.nrf.xml", SourceType.Burmese1957, 9, $"{Burmese1957Tika}/{Tik_Vin_Vimativinodani1_1957}");
+		addVolume("vin07t.nrf.xml", SourceType.Burmese1957, 2, 18, $"{Burmese1957Tika}/{Tik_Vin_Vimativinodani2_1957}", new[] { 66, 82, 270 }); // blank pages, not scanned
 		addSource("vin08t.nrf.xml", SourceType.Burmese1957, 4, $"{Burmese1957Tika}/{Tik_Vin_Vinayalankara1_1957}"); // two pages per PDF page (#1167)
+		addVolume("vin08t.nrf.xml", SourceType.Burmese1957, 2, 6, $"{Burmese1957Tika}/{Tik_Vin_Vinayalankara2_1957}"); // two pages per PDF page (#1167)
 		addSource("vin09t.nrf.xml", SourceType.Burmese1957, 19, $"{Burmese1957Tika}/{Tik_Vin_KankhaPurana_1957}", new[] { 118, 416, 417, 450 });
 		addSource("vin10t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_Vinayavinicchaya_1957}");
 		addSource("vin11t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_VinayavinicchayaTika1_1957}");
+		addVolume("vin11t.nrf.xml", SourceType.Burmese1957, 2, 9, $"{Burmese1957Tika}/{Tik_Vin_VinayavinicchayaTika2_1957}");
 		addSource("vin12t.nrf.xml", SourceType.Burmese1957, 12, $"{Burmese1957Tika}/{Tik_Vin_Pacityadiyojana_1957}", new[] { 408, 546 }); // two pages per PDF page (#1167)
 		addSource("vin13t.nrf.xml", SourceType.Burmese1957, 15, $"{Burmese1957Tika}/{Tik_Vin_Khuddasikkha_1957}", new[] { 46, 58, 236, 442 }, extraPagesAfter: new[] { 427, 427 },
 			pageOverrides: new() { [47] = 61, [48] = 60 }); // scan binds print 48 before 47
@@ -659,12 +669,17 @@ public class Sources
 		// works. Each real number below was cross-checked against the mapped PDF's own filename first.
 		// Books whose text has no source PDF in the Anya set are intentionally left unmapped (no button).
 
-		// Saṅgāyana Pucchā-Vissajjanā. Multi-volume texts map to Vol 1 for now (Vol 2 → #76). e0907 has no PDF.
+		// Saṅgāyana Pucchā-Vissajjanā. e0902-e0905 number each volume from 1, and each volume has its own PDF (#546).
+		// e0907 has no PDF.
 		addSource("e0901n.nrf.xml", SourceType.BurmeseAnya, 18, $"{BurmeseAnyaSangayana}/1. Dīghanikāya (Pu-Vi).pdf", new[] { 134, 230 });
 		addSource("e0902n.nrf.xml", SourceType.BurmeseAnya, 12, $"{BurmeseAnyaSangayana}/2. Majjhimanikāya (Pu-Vi)_Vol 1.pdf");
+		addVolume("e0902n.nrf.xml", SourceType.BurmeseAnya, 2, 13, $"{BurmeseAnyaSangayana}/2. Majjhimanikāya (Pu-Vi)_Vol 2.pdf", new[] { 144 }); // 144 probably blank
 		addSource("e0903n.nrf.xml", SourceType.BurmeseAnya, 15, $"{BurmeseAnyaSangayana}/3. Saṃyuttanikāya (Pu-Vi)_Vol 1.pdf");
+		addVolume("e0903n.nrf.xml", SourceType.BurmeseAnya, 2, 24, $"{BurmeseAnyaSangayana}/3. Saṃyuttanikāya (Pu-Vi)_Vol 2.pdf");
 		addSource("e0904n.nrf.xml", SourceType.BurmeseAnya, 20, $"{BurmeseAnyaSangayana}/4. Aṅguttaranikāya (Pu-Vi)_Vol 1.pdf", new[] { 188 }); // the scan lacks the blank print 188
+		addVolume("e0904n.nrf.xml", SourceType.BurmeseAnya, 2, 9, $"{BurmeseAnyaSangayana}/4. Aṅguttaranikāya (Pu-Vi)_Vol 2.pdf", new[] { 36, 37, 136, 137 }); // 37 and 137 carry text
 		addSource("e0905n.nrf.xml", SourceType.BurmeseAnya, 15, $"{BurmeseAnyaSangayana}/5. Vinayapiṭaka (Pu-Vi)_Vol 1.pdf");
+		addVolume("e0905n.nrf.xml", SourceType.BurmeseAnya, 2, 19, $"{BurmeseAnyaSangayana}/5. Vinayapiṭaka (Pu-Vi)_Vol 2.pdf");
 		addSource("e0906n.nrf.xml", SourceType.BurmeseAnya, 8, $"{BurmeseAnyaSangayana}/6. Abhidhammapiṭaka (Pu-Vi).pdf", new[] { 26, 27 });
 
 		// Leḍī Sayāḍo. e0301 (Paramatthadīpanī) has no PDF.
@@ -709,6 +724,9 @@ public class Sources
 		addSource("e1003n.nrf.xml", SourceType.BurmeseAnya, 3, $"{BurmeseAnyaNiti}/5. Dhammanīti.pdf", new[] { 134 });
 		addSource("e1004n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaNiti}/4. Mahārahanīti.pdf");
 		addSource("e1007n.nrf.xml", SourceType.BurmeseAnya, 10, $"{BurmeseAnyaNiti}/3. Sūrassatinīti.pdf", new[] { 5, 20, 21, 25, 26 }, extraPagesAfter: new[] { 11, 11, 11, 103, 103 });
+		// The PDF holds part 1 only; no scan of part 2 has been found (2026-12-13). In part 2 View Source opens a
+		// placeholder page: [fsnow, 2026-12-13] "We should open to the placeholder page, not grey out the button."
+		addVolumeWithoutScan("e1007n.nrf.xml", SourceType.BurmeseAnya, 2);
 		addSource("e1008n.nrf.xml", SourceType.BurmeseAnya, 5, $"{BurmeseAnyaNiti}/10. Cāṇakyanīti.pdf", extraPagesAfter: new[] { 19, 19, 25, 25, 29, 29, 43, 43, 47, 47 });
 		addSource("e1009n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaNiti}/8. Naradakkhadīpanī.pdf");
 		addSource("e1010n.nrf.xml", SourceType.BurmeseAnya, 27, $"{BurmeseAnyaNiti}/9. Caturārakkhadīpanī and Kāyapaccavekkhana.pdf");
@@ -987,6 +1005,31 @@ public class Sources
 		// Anya/7. Nīti-gantha-saṅgaho/5. Dhammanīti.pdf: a placeholder for print 134, which the scan lacks.
 		addSourceVersions("e1003n.nrf.xml", SourceType.BurmeseAnya, "7IseusqIc8xkm/IYREu4UNhUIU0=");
 		addVersion("e1003n.nrf.xml", SourceType.BurmeseAnya, new[] { "Fk0z7TYxKCpmSLmQROuVEF4t/Rc=" }, 3, missingPages: null, extraPagesAfter: null, pageOverrides: null);
+		// Volume PDFs (#546), repaired 2026-12-13 with placeholders after the last page before each gap, so each
+		// volume keeps its start page and the repaired file lists no missing pages.
+		// 1957 Jātaka-aṭṭhakathā-5.pdf: placeholders for print 5.76-5.77 (PDF 80-81). s0514a1, later in the same PDF,
+		// moves two pages.
+		addVolumeSourceVersions("s0513a4.att.xml", SourceType.Burmese1957, 5, "r8SQYHu0zMVrBYdTgZWvsIpFo5w=");
+		addVolumeVersion("s0513a4.att.xml", SourceType.Burmese1957, 5, new[] { "ZuEK6c72G7PQ4v3c7lVVQGK4XsM=" }, 5);
+		addSourceVersions("s0514a1.att.xml", SourceType.Burmese1957, "r8SQYHu0zMVrBYdTgZWvsIpFo5w=");
+		addVersion("s0514a1.att.xml", SourceType.Burmese1957, new[] { "ZuEK6c72G7PQ4v3c7lVVQGK4XsM=" }, 5);
+		// 1957 Paṭisambhidāmagga-aṭṭhakathā-2.pdf: placeholders for print 90-91 (PDF 96-97) and 324 (PDF 330, back matter).
+		addVolumeSourceVersions("s0517a.att.xml", SourceType.Burmese1957, 2, "5UAL9wz5KEYHbAGYSnqg58PAzuc=");
+		addVolumeVersion("s0517a.att.xml", SourceType.Burmese1957, 2, new[] { "NWYENH4ylTvJgz1j43fqKuqsbuI=" }, 7);
+		// 1957 Vimativinodanī-ṭīkā-2.pdf: placeholders for the blank print 66, 82 and 270 (PDF 83, 99, 287).
+		addVolumeSourceVersions("vin07t.nrf.xml", SourceType.Burmese1957, 2, "8cRar8An2c2428Me63y0ykY6XZE=");
+		addVolumeVersion("vin07t.nrf.xml", SourceType.Burmese1957, 2, new[] { "7UqmyPPp5l8YD8RCkYRcloZWy98=" }, 18);
+		// Anya/2. Saṅgāyana-puccha vissajjanā/2. Majjhimanikāya (Pu-Vi)_Vol 2.pdf: a placeholder for the blank print 144 (PDF 156).
+		addVolumeSourceVersions("e0902n.nrf.xml", SourceType.BurmeseAnya, 2, "K/8vhEs4CZ3RceR+4r3Sr5qgeyU=");
+		addVolumeVersion("e0902n.nrf.xml", SourceType.BurmeseAnya, 2, new[] { "InYBTdB36+cKnaAmYcmwP+KQxVU=" }, 13);
+		// Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 2.pdf: placeholders for print 36-37 (PDF 44-45)
+		// and 136-137 (PDF 144-145).
+		addVolumeSourceVersions("e0904n.nrf.xml", SourceType.BurmeseAnya, 2, "Sk3+31thOEj02sBCTDBxs489590=");
+		addVolumeVersion("e0904n.nrf.xml", SourceType.BurmeseAnya, 2, new[] { "QC8p4z6BcIlASSnhYTxYhm/FCcw=" }, 9);
+		// 1957 Vinayalankara Tika - 2.pdf, split 2026-12-13 into one printed page per PDF page (#1167): 229 → 458 pages,
+		// print 1 at PDF 12. The two-up original keeps print 1 at the right half of PDF 6.
+		addVolumeSourceVersions("vin08t.nrf.xml", SourceType.Burmese1957, 2, "GxjwE4+pLej0tF9yKqCKGqKBJDI=");
+		addVolumeVersion("vin08t.nrf.xml", SourceType.Burmese1957, 2, new[] { "IoC48HLEn/VIX/lGXDuNWHQh5Nc=" }, 12);
 	}
 
 	private void addSource(string filename, SourceType sourceType, int pageStart, string path,
@@ -1033,6 +1076,59 @@ public class Sources
 			latest: true);
 	}
 
+	/// <summary>
+	/// A volume of a book whose page numbers start over in each volume, with its own PDF and mapping. Page markers
+	/// spell such a page "2.0120", volume 2 page 120, and View Source opens the mapping for the page's volume; a
+	/// volume with no entry here gets the book's own mapping. vin01a's volume 2 is a PDF of its own; abh08t's
+	/// volumes 0 and 1 share the book's PDF, so only its volume 2 has an entry. Call after the book's addSource. (#546)
+	/// </summary>
+	private void addVolume(string filename, SourceType sourceType, int volume, int pageStart, string path,
+		int[]? missingPages = null, int[]? extraPagesAfter = null, Dictionary<int, int>? pageOverrides = null)
+	{
+		var main = GetSource(filename, sourceType)
+			?? throw new InvalidOperationException($"addVolume for {filename} {sourceType} before its addSource");
+		main.AddVolume(volume,
+			new Source(sourceType, pageStart, path, missingPages, main.PageEdition, extraPagesAfter, pageOverrides));
+	}
+
+	/// <summary>
+	/// A volume of a book that has no scan: View Source opens a placeholder page while the reader is in it, rather
+	/// than another volume's PDF at the same page number. (#546)
+	/// </summary>
+	private void addVolumeWithoutScan(string filename, SourceType sourceType, int volume)
+	{
+		var main = GetSource(filename, sourceType)
+			?? throw new InvalidOperationException($"addVolumeWithoutScan for {filename} {sourceType} before its addSource");
+		main.AddVolume(volume, null);
+	}
+
+	/// <summary>
+	/// <see cref="addSourceVersions"/> for a volume's own PDF (<see cref="addVolume"/>). Call after the addVolume.
+	/// </summary>
+	private void addVolumeSourceVersions(string filename, SourceType sourceType, int volume, params string[] quickXorHashes)
+	{
+		var vol = VolumeSource(filename, sourceType, volume);
+		vol.AddVersion(quickXorHashes, vol, latest: false);
+	}
+
+	/// <summary>
+	/// <see cref="addVersion"/> for a volume's own PDF (<see cref="addVolume"/>). Call after the addVolume and its
+	/// addVolumeSourceVersions, oldest version first.
+	/// </summary>
+	private void addVolumeVersion(string filename, SourceType sourceType, int volume, string[] quickXorHashes,
+		int pageStart, int[]? missingPages = null, int[]? extraPagesAfter = null, Dictionary<int, int>? pageOverrides = null)
+	{
+		var vol = VolumeSource(filename, sourceType, volume);
+		vol.AddVersion(quickXorHashes,
+			new Source(sourceType, pageStart, vol.Path, missingPages, vol.PageEdition, extraPagesAfter, pageOverrides),
+			latest: true);
+	}
+
+	private Source VolumeSource(string filename, SourceType sourceType, int volume) =>
+		GetSource(filename, sourceType) is { } main && main.Volumes.TryGetValue(volume, out var vol) && vol != null
+			? vol
+			: throw new InvalidOperationException($"No addVolume for {filename} {sourceType} volume {volume}");
+
 	public Source? GetSource(string filename, SourceType sourceType)
 	{
 		if (sourcesMap.TryGetValue(filename, out var d) && d.TryGetValue(sourceType, out var source))
@@ -1041,15 +1137,16 @@ public class Sources
 	}
 
 	/// <summary>
-	/// Every book mapped to the PDF at <paramref name="path"/>, in book-list order. Many PDFs hold several books:
-	/// the 1957 Anguttara Ekaka–Catukka scan holds s0401m and s0402m1–3. (#1188)
+	/// Every book mapped to the PDF at <paramref name="path"/>, in book-list order, by the book's own mapping or a
+	/// volume's (#546). Many PDFs hold several books: the 1957 Anguttara Ekaka–Catukka scan holds s0401m and
+	/// s0402m1–3. (#1188)
 	/// </summary>
 	public IReadOnlyList<string> BooksWithPdf(string path)
 	{
 		var result = new List<string>();
 		foreach (var book in Books.Inst)
 			if (sourcesMap.TryGetValue(book.FileName, out var d)
-				&& d.Values.Any(s => string.Equals(s.Path, path, System.StringComparison.OrdinalIgnoreCase)))
+				&& d.Values.SelectMany(s => s.AllPdfs).Any(s => string.Equals(s.Path, path, System.StringComparison.OrdinalIgnoreCase)))
 				result.Add(book.FileName);
 		return result;
 	}
@@ -1061,7 +1158,7 @@ public class Sources
 	public string? MappedPdfPath(string path)
 	{
 		foreach (var d in sourcesMap.Values)
-			foreach (var s in d.Values)
+			foreach (var s in d.Values.SelectMany(s => s.AllPdfs))
 				if (string.Equals(s.Path, path, System.StringComparison.OrdinalIgnoreCase))
 					return s.Path;
 		return null;
@@ -1184,6 +1281,31 @@ public class Sources
 
 		/// <summary>The mapping a version with none of its own gets: the last addVersion entry, or this one.</summary>
 		public Source Latest => latest ?? this;
+
+		private readonly Dictionary<int, Source?> volumes = new();
+
+		/// <summary>
+		/// The volumes of the book with a mapping of their own, by volume number (#546): a volume whose page
+		/// numbers start over, in a PDF of its own. A null entry is a volume with no scan. A volume not listed
+		/// uses this mapping. Only the book's own Source has volumes; a volume's Source has none.
+		/// </summary>
+		public IReadOnlyDictionary<int, Source?> Volumes => volumes;
+
+		/// <summary>
+		/// The mapping for a page in this volume: the volume's own, if it has one, otherwise this one. Null for a
+		/// volume with no scan. A null volume (the page has no volume number) gets this one. (#546)
+		/// </summary>
+		public Source? ForVolume(int? volume) =>
+			volume is int v && volumes.TryGetValue(v, out var mapping) ? mapping : this;
+
+		/// <summary>This mapping and each volume's, one per PDF the book is mapped to.</summary>
+		public IEnumerable<Source> AllPdfs => volumes.Values.OfType<Source>().Prepend(this);
+
+		internal void AddVolume(int volume, Source? mapping)
+		{
+			if (!volumes.TryAdd(volume, mapping))
+				throw new InvalidOperationException($"Two mappings for volume {volume} of {Path}");
+		}
 
 		internal void AddVersion(IEnumerable<string> quickXorHashes, Source mapping, bool latest)
 		{

@@ -285,13 +285,17 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   `pdf` comes back in the mapping's spelling.
   `source` is `1957`, `2010`, `vri` or `pdf` (the single PDF of a non-canonical text); omit it for the book's
   first. Give `page` OR `pdfPage`, or neither to open the book's first page. `page` is a book page in the
-  numbering the PDF counts in - Myanmar for almost every book: `120`, `2.0120` (volume 2) or `M2.0120`. Only a
-  page that cannot be read, or one written in another numbering (`V...` for a Myanmar-counted PDF), is refused
-  with a 400. Otherwise the PDF opens at the page the reader's own View Source would open, and the page is
-  CHECKED against the book's page breaks: `note` says when it is outside the book's range, has no page break,
-  or comes after a point where the book's page numbering starts over (at a new volume, or inside one) - those
-  parts are not mapped to their PDF yet, so the page shown is probably wrong; a page number that occurs both
-  before and after such a point opens the first one, and the note names the other. `pdfPage` is a PDF page, used as given.
+  numbering the PDF counts in - Myanmar for almost every book: `120`, `2.0120` (volume 2) or `M2.0120`. Where
+  a book numbers each volume from 1, each volume has its own PDF, and the volume picks it: `pdf` names the one
+  opened. A bare page number that more than one volume has opens the first, and `note` names the others. A
+  page in a volume that has no scan opens the pane on a placeholder page; `pdf` and `pdfPage` are null and
+  `note` says so. Only a page that cannot be read, or one written in another numbering (`V...` for a
+  Myanmar-counted PDF), is refused with a 400. Otherwise the PDF opens at the page the reader's own View
+  Source would open, and the page is CHECKED against the book's page breaks: `note` says when it is outside
+  the book's range, has no page break, or comes after a point where the numbering starts over inside one
+  volume - that part is not mapped to its PDF yet, so the page shown is probably wrong. `pdfPage` is a PDF
+  page, used as given; for a book with a PDF per volume it opens the first volume's PDF (give a later
+  volume's PDF by its path as `pdf`).
   `windowId` names a PDF tab to load this into instead of a new tab; it keeps its windowId. A book tab's
   windowId is a `400` here; use `/v1/navigate` for it. If a later request to the same tab replaces this one
   before its PDF loads, `pdfPage` is null and `note` says so.

@@ -16,16 +16,18 @@ public class SourceServiceTests
     {
         public readonly List<(string Book, Sources.SourceType Type, int PrintPage, int? PdfPage)> Opened = new();
         public readonly List<string?> Paths = new();
+        public readonly List<int?> Volumes = new();
         public readonly List<string?> WindowIds = new();
         public IReadOnlyList<WindowInfo>? Windows = new List<WindowInfo>();
 
         public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
         public SourcePresentResult Result = new(true, LoadFinished: true, PdfPage: 42, PageCount: 100);
 
-        public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int printPage,
+        public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume, int printPage,
             int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
         {
             Opened.Add((bookFileName, sourceType, printPage, pdfPage));
+            Volumes.Add(volume);
             Paths.Add(sharePointPath);
             WindowIds.Add(windowId);
             return Task.FromResult(Result);
@@ -128,6 +130,45 @@ public class SourceServiceTests
         _presenter.Result = new SourcePresentResult(true, LoadFinished: true, PdfPage: 70);
         (_, response) = await Open(new SourceRequest("s0402a", Page: "68"));
         Assert.DoesNotContain("missing from this scan", response.Note ?? "");
+    }
+
+    [Fact]
+    public async Task A_page_in_a_later_volume_opens_that_volumes_PDF()
+    {
+        // vin01a: volume 2 starts over at 1 in a PDF of its own (#546).
+        var (outcome, response) = await Open(new SourceRequest("vin01a", Page: "2.0050"));
+        Assert.Equal(SourceOutcome.Presented, outcome);
+        Assert.Equal(2, _presenter.Volumes[0]);
+        Assert.Equal(50, _presenter.Opened[0].PrintPage);
+        Assert.EndsWith("/Pārājikakaṇḍa-aṭṭhakathā-2.pdf", response.Pdf);
+        Assert.Equal(new[] { "vin01a.att.xml" }, response.BooksInPdf);
+
+        (_, response) = await Open(new SourceRequest("vin01a", Page: "1.0050"));
+        Assert.Equal(1, _presenter.Volumes[1]);
+        Assert.EndsWith("/Pārājikakaṇḍa-aṭṭhakathā-1.pdf", response.Pdf);
+    }
+
+    [Fact]
+    public async Task A_volume_with_no_scan_opens_the_placeholder_page_and_names_no_PDF()
+    {
+        // e1007n: no scan of part 2 has been found (2026-12-13). [fsnow, 2026-12-13] "We should open to the placeholder page, not grey out the button."
+        _presenter.Result = new SourcePresentResult(true, LoadFinished: true, PdfPage: null);
+        var (outcome, response) = await Open(new SourceRequest("e1007n", Page: "2.0010"));
+        Assert.Equal(SourceOutcome.Presented, outcome);
+        Assert.Equal(2, _presenter.Volumes[0]);
+        Assert.Null(response.Pdf);              // the book's PDF is part 1's: not the one asked for
+        Assert.Empty(response.BooksInPdf!);
+        Assert.Contains("placeholder page", response.Note);
+        Assert.DoesNotContain("could not be loaded", response.Note);
+    }
+
+    [Fact]
+    public async Task A_PDF_page_in_a_book_with_volume_PDFs_says_which_PDF_it_is()
+    {
+        var (_, response) = await Open(new SourceRequest("vin01a", PdfPage: 3));
+        Assert.Null(_presenter.Volumes[0]);
+        Assert.EndsWith("/Pārājikakaṇḍa-aṭṭhakathā-1.pdf", response.Pdf);
+        Assert.Contains("first PDF", response.Note);
     }
 
     [Fact]
