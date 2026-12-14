@@ -145,14 +145,15 @@ namespace CST.Avalonia.Tests.Models
             // A repaired copy has a placeholder for every page the scan lacks and its pages in print
             // order, with every repeat dropped, so a book on it maps by PageStart alone.
             var repaired = 0;
-            foreach (var s in AllMappedSources().Where(s => s.Latest != s))
+            // Each volume's own PDF too (#546).
+            foreach (var s in AllMappedSources().SelectMany(s => s.AllPdfs).Where(s => s.Latest != s))
             {
                 repaired++;
                 Assert.Empty(s.Latest.MissingPages);
                 Assert.Empty(s.Latest.PageOverrides);
                 Assert.Empty(s.Latest.ExtraPagesAfter);
             }
-            Assert.Equal(82, repaired);
+            Assert.Equal(89, repaired);
         }
 
         [Fact]

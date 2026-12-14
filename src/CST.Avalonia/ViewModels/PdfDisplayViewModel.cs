@@ -22,6 +22,9 @@ namespace CST.Avalonia.ViewModels
         private string _bookFilename;
         private Sources.SourceType _sourceType;
         private int _printPage;
+        // The volume of the printed page, for a book whose page numbers start over in each volume; null when the
+        // page has no volume number. It picks the volume's PDF and mapping. (#546)
+        private int? _volume;
         private int _targetPage;
         private string _statusText = "Loading...";
         private bool _isLoading = true;
@@ -84,7 +87,8 @@ namespace CST.Avalonia.ViewModels
             CstDockFactory? dockFactory = null,
             string? windowId = null,
             int? pdfPage = null,
-            string? sharePointPath = null)
+            string? sharePointPath = null,
+            int? volume = null)
         {
             _logger = Log.ForContext<PdfDisplayViewModel>();
             // A PDF page given as is, by the local API (#1188): no mapping applies to it.
@@ -97,6 +101,7 @@ namespace CST.Avalonia.ViewModels
             // The book's printed page. Which PDF page that is depends on the version of the PDF on disk, so it is
             // worked out once the PDF has been fetched (LoadPdfAsync). (#1136)
             _printPage = printPage;
+            _volume = volume;
             _sharePointService = sharePointService;
             _dockFactory = dockFactory;
 
@@ -192,7 +197,11 @@ namespace CST.Avalonia.ViewModels
         /// <summary>The SharePoint path of the PDF this tab shows. Before any load has finished, the one asked
         /// for: by path, or by its book's mapping. Null if neither is known. (#1190)</summary>
         public string? SharePointPath =>
-            _shownSharePointPath ?? _sharePointPath ?? Sources.Inst.GetSource(_bookFilename, _sourceType)?.Path;
+            _shownSharePointPath ?? _sharePointPath ?? BookSource?.Path;
+
+        // The mapping for the book's page: its volume's, for a book with a PDF per volume (#546). Null when the book
+        // has no such source, or the volume has no scan.
+        private Sources.Source? BookSource => Sources.Inst.GetSource(_bookFilename, _sourceType)?.ForVolume(_volume);
 
         /// <summary>The PDF page this tab was last sent to, or null before any load has finished. Not where the
         /// reader has since scrolled: the browser does not report that. (#1190)</summary>
@@ -214,15 +223,17 @@ namespace CST.Avalonia.ViewModels
         /// <see cref="LoadGeneration"/> read right after this call names it.
         /// </summary>
         public Task<int?> Retarget(string bookFilename, Sources.SourceType sourceType, int printPage, int? pdfPage,
-            string? sharePointPath)
+            string? sharePointPath, int? volume = null)
         {
             BookFilename = bookFilename;
             SourceType = sourceType;
             _printPage = printPage;
+            _volume = volume;
             _rawPdfPage = pdfPage;
             _sharePointPath = sharePointPath;
             PageCount = null;
             PrintPageMissingFromScan = false;
+            ShowsNoScanPlaceholder = false;
             _loaded.TrySetResult(null);   // whoever waited on the previous load: it was overtaken
             _loaded = new TaskCompletionSource<int?>(TaskCreationOptions.RunContinuationsAsynchronously);
             this.RaisePropertyChanged(nameof(SourceTypeName));
@@ -241,7 +252,26 @@ namespace CST.Avalonia.ViewModels
             try
             {
                 // Get source info: none for a PDF opened by path, which has no mapping.
-                var source = _sharePointPath == null ? Sources.Inst.GetSource(_bookFilename, _sourceType) : null;
+                var source = _sharePointPath == null ? BookSource : null;
+                ShowsNoScanPlaceholder = false;
+                if (source == null && _sharePointPath == null && Sources.Inst.GetSource(_bookFilename, _sourceType) != null)
+                {
+                    // A volume with no scan (e1007n's part 2): a placeholder page stands in for the PDF, as
+                    // placeholder pages stand in for pages a scan lacks. [fsnow, 2026-12-13] "We should open to the
+                    // placeholder page, not grey out the button." (#546)
+                    PdfLocalPath = null;
+                    PdfUrl = NoScanPlaceholderUrl(_volume, generation - 1);
+                    _shownSharePointPath = null;
+                    _shownPdfPage = null;
+                    ShowsNoScanPlaceholder = true;
+                    Title = $"{SourceTypeName} - no scan of volume {_volume}";
+                    StatusText = $"No scan of volume {_volume}";
+                    IsLoading = false;
+                    _logger.Information("No {Source} scan of volume {Volume} of {Book}: showing the placeholder page",
+                        _sourceType, _volume, _bookFilename);
+                    LoadPdfRequested?.Invoke(PdfUrl);
+                    return;
+                }
                 if (source == null && _sharePointPath == null)
                 {
                     StatusText = $"No {SourceTypeName} source available for this book";
@@ -357,6 +387,26 @@ namespace CST.Avalonia.ViewModels
         // the reader can still open the sidebar by hand; this only decides where it starts.
         //
         // A nonzero reload adds a ?v= query, which a file URL ignores, so the address is new. (#1190)
+        /// <summary>Whether this tab shows the placeholder page for a volume with no scan, rather than a PDF. (#546)
+        /// Set before <see cref="Loaded"/> completes, which it does with a null page.</summary>
+        public bool ShowsNoScanPlaceholder { get; private set; }
+
+        // The placeholder page for a volume with no scan: a small local HTML page, loaded by the tab's own browser
+        // like a PDF, so nothing is re-parented. Written once per volume number.
+        internal static string NoScanPlaceholderUrl(int? volume, int reload = 0)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "cst-reader");
+            Directory.CreateDirectory(dir);
+            var file = Path.Combine(dir, $"no-scan-volume-{volume}.html");
+            File.WriteAllText(file,
+                "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>No scan</title></head>" +
+                "<body style=\"margin:0;height:100vh;display:flex;align-items:center;justify-content:center;" +
+                "background:#e8e8e8;font-family:sans-serif;color:#555\">" +
+                "<div style=\"background:#fff;padding:4em 5em;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:1.4em\">" +
+                $"No scan of volume {volume}</div></body></html>");
+            return new Uri(file).AbsoluteUri + (reload > 0 ? $"?v={reload}" : "");
+        }
+
         internal static string BuildPdfUrl(string localPath, int page, int reload = 0)
             => new Uri(localPath).AbsoluteUri + (reload > 0 ? $"?v={reload}" : "") + $"#page={page}&navpanes=0";
 

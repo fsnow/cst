@@ -20,7 +20,8 @@ public interface ISourcePresenter
 {
     /// <param name="sharePointPath">A PDF named by its path, for which the book and source are not used.</param>
     /// <param name="windowId">A PDF tab to load this into instead of a new one (#1190).</param>
-    Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int printPage,
+    /// <param name="volume">The printed page's volume, which picks the PDF of a book with one per volume (#546).</param>
+    Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume, int printPage,
         int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct);
 
     /// <summary>Every open book and PDF tab, or null when there is no reader window.</summary>
@@ -28,7 +29,7 @@ public interface ISourcePresenter
 }
 
 /// <summary>
-/// Opens the pane through the same <see cref="CstDockFactory.OpenPdf(string, Sources.SourceType, int, int?)"/>
+/// Opens the pane through the same <see cref="CstDockFactory.OpenPdf(string, Sources.SourceType, int, int?, string?, int?)"/>
 /// that View Source uses, then waits a short while for the PDF to load so the page can be reported. A PDF that is
 /// not cached yet can take minutes to download; the pane still opens at the page once it arrives.
 /// </summary>
@@ -38,7 +39,7 @@ internal sealed class SourcePresenter : ISourcePresenter
     private readonly ILogger _logger = Log.ForContext<SourcePresenter>();
 
     public async Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType,
-        int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
+        int? volume, int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         const string NoWindow = "CST Reader is not presentable (no reader window is available).";
@@ -56,12 +57,12 @@ internal sealed class SourcePresenter : ISourcePresenter
                 {
                     // The tab's own browser loads the new URL: nothing is re-parented. (#1190)
                     factory.ShowTab(tab);
-                    var retargeted = tab.Retarget(bookFileName, sourceType, printPage, pdfPage, sharePointPath);
+                    var retargeted = tab.Retarget(bookFileName, sourceType, printPage, pdfPage, sharePointPath, volume);
                     return (tab, retargeted, tab.LoadGeneration, null, false, null);
                 }
                 note = $"Window '{windowId}' is no longer open, so a new tab was opened.";
             }
-            var opened = factory.OpenPdf(bookFileName, sourceType, printPage, pdfPage, sharePointPath);
+            var opened = factory.OpenPdf(bookFileName, sourceType, printPage, pdfPage, sharePointPath, volume);
             return opened == null
                 ? (null, null, 0, NoWindow, false, null)
                 : (opened, opened.Loaded, opened.LoadGeneration, null, false, note);

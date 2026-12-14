@@ -4,7 +4,7 @@ Every PDF page of every mapped source PDF, as book content (a book and its print
 
 **Why.** [fsnow, 2026-12-05] "What I would like to do is map out all of the non-book content. For example, if the start page is 16, we will store the range 1 - 15 as non-book content. Similarly for a stretch at the end, where there is an index, etc. For more complex books there will be alternating ranges of book and non-book content. I want to map out and document all of these." And: "By mapping out all the book and non-book content, this also allows us to ensure that there are exactly as many PDF pages as we expect from the page markers."
 
-**How the draft was made.** [observed] For each book, every print page from its first page marker to its last goes through `Source.PdfPageFor`, using the mapping for the hash of the PDF on SharePoint (`Source.ForVersion`). Missing pages are skipped. A PDF page no print page reaches is non-book. Hashes and page counts are SharePoint's as of 2026-12-03, from all 195 mapped PDFs downloaded that day; the full library listing is in a secret gist kept by the maintainer.
+**How the draft was made.** [observed] For each book, every print page from its first page marker to its last goes through `Source.PdfPageFor`, using the mapping for the hash of the PDF on SharePoint (`Source.ForVersion`). Missing pages are skipped. A PDF page no print page reaches is non-book. Hashes and page counts are SharePoint's as of 2026-12-03, from all 195 PDFs mapped then, downloaded that day (the 15 volume PDFs mapped on 2026-12-13 have the same hashes on SharePoint's listing of 2026-12-08); the full library listing is in a secret gist kept by the maintainer.
 
 **Status.** Every section starts as *drafted from the page markers*: it shows where the mapping puts the book, not yet what the scan shows. A section becomes *confirmed* when the first and last page of each book run, and each non-book range, have been checked against the scan. A problem found in a PDF is recorded here and in [SOURCE_PDF_PAGINATION.md](SOURCE_PDF_PAGINATION.md) and [PDF_CLEANUP_AND_VERIFICATION.md](../features/in-progress/PDF_CLEANUP_AND_VERIFICATION.md) against the hash it was found in, and sent to the session that repairs the PDFs. [fsnow, 2026-12-05] "if we find any issues with the PDFs, we will note that for the current hashes but we will also notify egret-cst so that it can update the PDFs themselves"
 
@@ -14,7 +14,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 
 ## Summary
 
-[observed] 195 mapped PDFs; 168 with every print page placed and none past the end. The rest are listed with "see notes": a book whose page numbering starts over (#546), a two-page scan (#1167), a book with no page markers (#1179), or a mapping that runs past the end of its PDF.
+[observed] 210 mapped PDFs; 197 with every print page placed and none past the end. The rest are listed with "see notes": a book whose page numbering starts over within one volume (#1205), a two-page scan (#1167), a book with no page markers (#1179), or a mapping that runs past the end of its PDF.
 
 | books | PDF | PDF pages | book pages | non-book pages | |
 |---|---|---|---|---|---|
@@ -101,7 +101,8 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | s0101a | 1957 edition/4 - Atthakatha/Sīlakkhandhavagga-aṭṭhakathā.pdf | 417 | 338 | 79 |  |
 | s0102a | 1957 edition/4 - Atthakatha/Mahāvagga-aṭṭhakathā.pdf | 443 | 403 | 40 |  |
 | s0103a | 1957 edition/4 - Atthakatha/Pāthikavagga-aṭṭhakathā.pdf | 295 | 251 | 44 |  |
-| s0201a | 1957 edition/4 - Atthakatha/Mūlapaṇṇāsa-aṭṭhakathā -1.pdf | 446 | 398 | 48 | see notes |
+| s0201a | 1957 edition/4 - Atthakatha/Mūlapaṇṇāsa-aṭṭhakathā -1.pdf | 446 | 398 | 48 | |
+| s0201a | 1957 edition/4 - Atthakatha/Mūlapaṇṇāsa-aṭṭhakathā -2.pdf | 382 | 320 | 62 |  |
 | s0202a | 1957 edition/4 - Atthakatha/Majjhimapaṇṇāsa-aṭṭhakathā.pdf | 376 | 309 | 67 |  |
 | s0203a | 1957 edition/4 - Atthakatha/Uparipaṇṇāsa-aṭṭhakathā.pdf | 293 | 254 | 39 |  |
 | s0301a | 1957 edition/4 - Atthakatha/Sagāthāvagga-aṭṭhakathā.pdf | 398 | 325 | 73 |  |
@@ -111,29 +112,34 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | s0402a | 1957 edition/4 - Atthakatha/Duka-tika-catukkanipāta-aṭṭhakathā.pdf | 511 | 397 | 114 |  |
 | s0403a, s0404a | 1957 edition/4 - Atthakatha/Pañcakanipātādi-aṭṭhakathā.pdf | 392 | 356 | 36 |  |
 | s0501a | 1957 edition/4 - Atthakatha/Khuddakapāṭha-aṭṭhakathā.pdf | 266 | 216 | 50 |  |
-| s0502a | 1957 edition/4 - Atthakatha/Dhammapada-aṭṭhakathā-1.pdf | 500 | 447 | 53 | see notes |
+| s0502a | 1957 edition/4 - Atthakatha/Dhammapada-aṭṭhakathā-1.pdf | 500 | 447 | 53 | |
+| s0502a | 1957 edition/4 - Atthakatha/Dhammapada-aṭṭhakathā-2.pdf | 527 | 456 | 71 |  |
 | s0503a | 1957 edition/4 - Atthakatha/Udāna-aṭṭhakathā.pdf | 474 | 393 | 81 |  |
 | s0504a | 1957 edition/4 - Atthakatha/Itivuttaka-aṭṭhakathā.pdf | 435 | 355 | 80 |  |
-| s0505a | 1957 edition/4 - Atthakatha/Suttanipāta-aṭṭhakathā - 1.pdf | 388 | 314 | 74 | see notes |
+| s0505a | 1957 edition/4 - Atthakatha/Suttanipāta-aṭṭhakathā - 1.pdf | 388 | 314 | 74 | |
+| s0505a | 1957 edition/4 - Atthakatha/Suttanipāta-aṭṭhakathā - 2.pdf | 421 | 324 | 97 |  |
 | s0506a | 1957 edition/4 - Atthakatha/Vimānavatthu-aṭṭhakathā.pdf | 430 | 335 | 95 |  |
 | s0507a | 1957 edition/4 - Atthakatha/Petavatthu-aṭṭhakathā.pdf | 361 | 270 | 91 |  |
 | s0508a1 | 1957 edition/4 - Atthakatha/Theragāthā-aṭṭhakathā-1.pdf | 643 | 485 | 158 |  |
 | s0508a2 | 1957 edition/4 - Atthakatha/Theragāthā-aṭṭhakathā-2.pdf | 688 | 546 | 142 |  |
 | s0509a | 1957 edition/4 - Atthakatha/Therīgāthā-aṭṭhakathā.pdf | 395 | 305 | 90 |  |
-| s0510a | 1957 edition/4 - Atthakatha/Apadāna-aṭṭhakathā-1.pdf | 442 | 352 | 90 | see notes |
+| s0510a | 1957 edition/4 - Atthakatha/Apadāna-aṭṭhakathā-1.pdf | 442 | 352 | 90 | |
+| s0510a | 1957 edition/4 - Atthakatha/Apadāna-aṭṭhakathā-2.pdf | 371 | 303 | 68 |  |
 | s0511a | 1957 edition/4 - Atthakatha/Buddhavaṃsa-aṭṭhakathā.pdf | 451 | 354 | 97 |  |
 | s0512a | 1957 edition/4 - Atthakatha/Cariyāpiṭaka-aṭṭhakathā.pdf | 384 | 328 | 56 |  |
 | s0513a1 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-1.pdf | 628 | 538 | 90 |  |
 | s0513a2 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-2.pdf | 487 | 408 | 79 |  |
 | s0513a3 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-3.pdf | 623 | 517 | 106 |  |
-| s0513a4 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-4.pdf | 615 | 504 | 111 | see notes |
-| s0514a1 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-5.pdf | 679 | 440 | 239 |  |
+| s0513a4 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-4.pdf | 615 | 504 | 111 | |
+| s0513a4, s0514a1 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-5.pdf | 679 | 551 | 128 |  |
 | s0514a2 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-6.pdf | 340 | 332 | 8 |  |
 | s0514a3 | 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-7.pdf | 498 | 387 | 111 |  |
 | s0515a | 1957 edition/4 - Atthakatha/Mahāniddesa-aṭṭhakathā.pdf | 539 | 419 | 120 |  |
 | s0516a, s0519a | 1957 edition/4 - Atthakatha/Cūḷaniddesa-aṭṭhakathā Netti-aṭṭhakathā.pdf | 515 | 416 | 99 |  |
-| s0517a | 1957 edition/4 - Atthakatha/Paṭisambhidāmagga-aṭṭhakathā-1.pdf | 406 | 345 | 61 | see notes |
-| vin01a | 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-1.pdf | 401 | 345 | 56 | see notes |
+| s0517a | 1957 edition/4 - Atthakatha/Paṭisambhidāmagga-aṭṭhakathā-1.pdf | 406 | 345 | 61 | |
+| s0517a | 1957 edition/4 - Atthakatha/Paṭisambhidāmagga-aṭṭhakathā-2.pdf | 396 | 321 | 75 |  |
+| vin01a | 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-1.pdf | 401 | 345 | 56 | |
+| vin01a | 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-2.pdf | 350 | 312 | 38 |  |
 | vin02a1, vin02a2 | 1957 edition/4 - Atthakatha/Pācityādi-aṭṭhakathā.pdf | 490 | 436 | 54 |  |
 | vin02a3, vin02a4 | 1957 edition/4 - Atthakatha/Cūḷavaggādi-aṭṭhakathā.pdf | 304 | 265 | 39 |  |
 | abh01a | 1957 edition/4 - Atthakatha/Dhammasaṅgaṇī-aṭṭhakathā.pdf | 513 | 454 | 59 |  |
@@ -144,7 +150,8 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | s0103t | 1957 edition/5 - Tika_/Pāthikavagga-ṭīkā.pdf | 321 | 292 | 29 |  |
 | s0104t | 1957 edition/5 - Tika_/Sīlakkhandhavagga-abhinavaṭīkā-1.pdf | 528 | 500 | 28 |  |
 | s0105t | 1957 edition/5 - Tika_/Sīlakkhandhavagga-abhinavaṭīkā-2.pdf | 470 | 437 | 33 |  |
-| s0201t | 1957 edition/5 - Tika_/Mūlapaṇṇāsa-ṭīkā-1.pdf | 428 | 394 | 34 | see notes |
+| s0201t | 1957 edition/5 - Tika_/Mūlapaṇṇāsa-ṭīkā-1.pdf | 428 | 394 | 34 | |
+| s0201t | 1957 edition/5 - Tika_/Mūlapaṇṇāsa-ṭīkā-2.pdf | 354 | 324 | 30 |  |
 | s0202t, s0203t | 1957 edition/5 - Tika_/Majjhimapaṇṇāsa-Uparipaṇṇāsa-ṭīkā.pdf | 471 | 441 | 30 |  |
 | s0301t | 1957 edition/5 - Tika_/Saṃyuttaṭīkā -1.pdf | 393 | 345 | 48 |  |
 | s0302t, s0303t, s0304t, s0305t | 1957 edition/5 - Tika_/Saṃyuttaṭīkā -2.pdf | 617 | 549 | 68 |  |
@@ -158,11 +165,14 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | vin04t | 1957 edition/5 - Tika_/Dvematika_Bhikkhupatimokkha_Bhikkhunipatimokkhapatha.pdf | 160 | 131 | 29 | wrong PDF: vin04t's source is Kaṅkhāvitaraṇī-aṭṭhakathā.pdf; see notes |
 | vin05t | 1957 edition/5 - Tika_/Vinayasaṅgahaṭṭhakathā.pdf | 474 | 468 | 6 |  |
 | vin06t | 1957 edition/5 - Tika_/Vajirabuddhi-ṭīkā.pdf | 652 | 585 | 67 |  |
-| vin07t | 1957 edition/5 - Tika_/Vimativinodanī-ṭīkā-1.pdf | 405 | 362 | 43 | see notes |
+| vin07t | 1957 edition/5 - Tika_/Vimativinodanī-ṭīkā-1.pdf | 405 | 362 | 43 | |
+| vin07t | 1957 edition/5 - Tika_/Vimativinodanī-ṭīkā-2.pdf | 361 | 319 | 42 |  |
 | vin08t | 1957 edition/5 - Tika_/Vinayalankara Tika Part - 1.pdf | 220 | 217 | 3 | see notes |
+| vin08t | 1957 edition/5 - Tika_/Vinayalankara Tika - 2.pdf | 229 |  |  | see notes |
 | vin09t | 1957 edition/5 - Tika_/Kaṅkhāvitaraṇī purāṇa-abhinava-ṭīkā.pdf | 526 | 489 | 37 |  |
 | vin10t | 1957 edition/5 - Tika_/Vinayavinicchayo-uttaravinicchayo.pdf | 416 | 395 | 21 |  |
-| vin11t | 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 1.pdf | 612 | 571 | 41 | see notes |
+| vin11t | 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 1.pdf | 612 | 571 | 41 | |
+| vin11t | 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 2.pdf | 562 | 530 | 32 |  |
 | vin12t | 1957 edition/5 - Tika_/Pacityadiyojanapali-1-2.pdf | 394 | 383 | 11 | see notes |
 | vin13t | 1957 edition/5 - Tika_/Khuddasikkhā-mūlasikkhā.pdf | 535 | 498 | 37 |  |
 | abh01t, abh04t | 1957 edition/5 - Tika_/Dhammasaṅgaṇī-mūlaṭīkā-anuṭīkā.pdf | 465 | 423 | 42 |  |
@@ -170,7 +180,8 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | abh03t, abh05t | 1957 edition/5 - Tika_/Pañcappakaraṇa-mūlaṭīkā-anuṭīkā.pdf | 621 | 571 | 50 |  |
 | abh06t | 1957 edition/5 - Tika_/Abhidhammavatara etc..pdf | 250 | 186 | 64 | see notes |
 | abh07t | 1957 edition/5 - Tika_/Tika-Abhidhammatthasangaho.pdf | 163 | 153 | 10 | see notes |
-| abh08t | 1957 edition/5 - Tika_/Abhidhammāvatāra purāṇa-abhinava-ṭīkā-1.pdf | 396 | 360 | 36 | see notes |
+| abh08t | 1957 edition/5 - Tika_/Abhidhammāvatāra purāṇa-abhinava-ṭīkā-1.pdf | 396 | 360 | 36 | |
+| abh08t | 1957 edition/5 - Tika_/Abhidhammavatara Abhinava Tika-2.pdf | 410 | 378 | 32 |  |
 | abh09t | 1957 edition/5 - Tika_/Mohavicchedanī (abhidhammamātikā).pdf | 520 | 95 | 425 | see notes |
 | e0101n | Anya/1. Visuddhimagga/1. Visuddhimagga-1.pdf | 412 | 370 | 42 |  |
 | e0102n | Anya/1. Visuddhimagga/2. Visuddhimagga-2.pdf | 395 | 356 | 39 |  |
@@ -178,10 +189,14 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | e0104n | Anya/1. Visuddhimagga/4. Visuddhimagga-Mahāṭīkā-2.pdf | 569 | 535 | 34 |  |
 | e0105n | Anya/1. Visuddhimagga/5. Visuddhimagga-Nidānakathā.pdf | 81 | 73 | 8 |  |
 | e0901n | Anya/2. Saṅgāyana-puccha vissajjanā/1. Dīghanikāya (Pu-Vi).pdf | 257 | 239 | 18 |  |
-| e0902n | Anya/2. Saṅgāyana-puccha vissajjanā/2. Majjhimanikāya (Pu-Vi)_Vol 1.pdf | 241 | 228 | 13 | see notes |
-| e0903n | Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 1.pdf | 287 | 271 | 16 | see notes |
-| e0904n | Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 1.pdf | 383 | 362 | 21 | see notes |
-| e0905n | Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 1.pdf | 257 | 240 | 17 | see notes |
+| e0902n | Anya/2. Saṅgāyana-puccha vissajjanā/2. Majjhimanikāya (Pu-Vi)_Vol 1.pdf | 241 | 228 | 13 | |
+| e0902n | Anya/2. Saṅgāyana-puccha vissajjanā/2. Majjhimanikāya (Pu-Vi)_Vol 2.pdf | 275 | 259 | 16 |  |
+| e0903n | Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 1.pdf | 287 | 271 | 16 | |
+| e0903n | Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 2.pdf | 342 | 317 | 25 |  |
+| e0904n | Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 1.pdf | 383 | 362 | 21 | |
+| e0904n | Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 2.pdf | 283 | 271 | 12 |  |
+| e0905n | Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 1.pdf | 257 | 240 | 17 | |
+| e0905n | Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 2.pdf | 303 | 282 | 21 |  |
 | e0906n | Anya/2. Saṅgāyana-puccha vissajjanā/6. Abhidhammapiṭaka (Pu-Vi).pdf | 178 | 167 | 11 |  |
 | e0201n | Anya/3. Leḍī sayāḍo gantha-saṅgaho/1. Niruttidīpanī.pdf | 877 | 563 | 314 |  |
 | e0401n | Anya/3. Leḍī sayāḍo gantha-saṅgaho/3. Anudīpanīpāṭha.pdf | 332 | 324 | 8 |  |
@@ -1128,7 +1143,17 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 16–413 | s0201a print 1–398 |
 | 414–446 | non-book: back matter |
 
-- s0201a: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- s0201a: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/4 - Atthakatha/Mūlapaṇṇāsa-aṭṭhakathā -2.pdf
+
+382 PDF pages · hash `XJh29DNPmOyuMEhvBbvxgJiRmhc=` · books: s0201a (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–3 | non-book: front matter |
+| 4–323 | s0201a print 2.1–2.320 |
+| 324–382 | non-book: back matter (index) |
 
 ### 1957 edition/4 - Atthakatha/Majjhimapaṇṇāsa-aṭṭhakathā.pdf
 
@@ -1238,7 +1263,17 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 8–454 | s0502a print 1–447 |
 | 455–500 | non-book: back matter |
 
-- s0502a: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- s0502a: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/4 - Atthakatha/Dhammapada-aṭṭhakathā-2.pdf
+
+527 PDF pages · hash `LPBpZri3WeGn/5ZSuYORQCDqaCk=` · books: s0502a (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–12 | non-book: front matter |
+| 13–468 | s0502a print 2.1–2.456 |
+| 469–527 | non-book: back matter |
 
 ### 1957 edition/4 - Atthakatha/Udāna-aṭṭhakathā.pdf
 
@@ -1270,7 +1305,17 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 4–317 | s0505a print 1–314 |
 | 318–388 | non-book: back matter |
 
-- s0505a: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- s0505a: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/4 - Atthakatha/Suttanipāta-aṭṭhakathā - 2.pdf
+
+421 PDF pages · hash `RuhYq9bBfegzMjtmn+kzuSUMGv8=` · books: s0505a (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–5 | non-book: front matter |
+| 6–329 | s0505a print 2.1–2.324 |
+| 330–421 | non-book: back matter |
 
 ### 1957 edition/4 - Atthakatha/Vimānavatthu-aṭṭhakathā.pdf
 
@@ -1334,7 +1379,17 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 4–355 | s0510a print 1–352 |
 | 356–442 | non-book: back matter |
 
-- s0510a: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- s0510a: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/4 - Atthakatha/Apadāna-aṭṭhakathā-2.pdf
+
+371 PDF pages · hash `KUwpuVDy9j3MCnV3GEJ+K1Wc/QQ=` · books: s0510a (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–12 | non-book: front matter |
+| 13–315 | s0510a print 2.1–2.303 |
+| 316–371 | non-book: back matter |
 
 ### 1957 edition/4 - Atthakatha/Buddhavaṃsa-aṭṭhakathā.pdf
 
@@ -1398,17 +1453,21 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 7–510 | s0513a4 print 1–504 |
 | 511–615 | non-book: back matter |
 
-- s0513a4: page numbering starts over at 5.1; only the run before it is mapped (#546)
+- s0513a4: page numbering starts over at 5.1, in Jātaka-aṭṭhakathā-5.pdf, which it shares with s0514a1, mapped by volume (#546)
 
 ### 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-5.pdf
 
-679 PDF pages · hash `r8SQYHu0zMVrBYdTgZWvsIpFo5w=` · books: s0514a1 · status: confirmed 2026-12-05 (last book page and back matter checked against the scan)
+679 PDF pages · hash `r8SQYHu0zMVrBYdTgZWvsIpFo5w=` · books: s0513a4 (volume 5), s0514a1 · status: confirmed 2026-12-05 (last book page and back matter checked against the scan); s0513a4's run confirmed 2026-12-13 (#546)
 
 | PDF pages | content |
 |---|---|
-| 1–115 | front matter, then s0513a4's second run (print 5.1–5.113), which is not mapped (#546) |
+| 1–4 | non-book: front matter |
+| 5–79 | s0513a4 print 5.1–5.75 |
+| 80–115 | s0513a4 print 5.78–5.113 |
 | 116–555 | s0514a1 print 114–553 |
 | 556–679 | non-book: back matter |
+
+- **Print 5.76–5.77 are missing from this scan** (found 2026-12-13); both carry text. PDF 79 is print 75 and PDF 80 is print 78. The mapping lists them as missing. A repaired copy with placeholders (hash `ZuEK6c72G7PQ4v3c7lVVQGK4XsM=`, 681 pages) is built and awaiting upload; it needs a rescan of the two pages. On it s0514a1 starts two pages later (print 114 at PDF 118), and Sources.cs has a version entry for that.
 
 ### 1957 edition/4 - Atthakatha/Jātaka-aṭṭhakathā-6.pdf
 
@@ -1467,7 +1526,21 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 6–350 | s0517a print 1–345 |
 | 351–406 | non-book: back matter |
 
-- s0517a: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- s0517a: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/4 - Atthakatha/Paṭisambhidāmagga-aṭṭhakathā-2.pdf
+
+396 PDF pages · hash `5UAL9wz5KEYHbAGYSnqg58PAzuc=` · books: s0517a (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–6 | non-book: front matter |
+| 7–95 | s0517a print 2.1–2.89 |
+| 96–327 | s0517a print 2.92–2.323 |
+| 328–396 | non-book: back matter (index), from print 325 |
+
+- **Print 2.90–2.91 are missing from this scan** (found 2026-12-13); both carry text. PDF 95 is print 89 and PDF 96 is print 92. The mapping lists them as missing. A repaired copy with placeholders (hash `NWYENH4ylTvJgz1j43fqKuqsbuI=`, 399 pages) is built and awaiting upload; it needs a rescan of the two pages.
+- Print 324, in the back-matter index, is missing too: PDF 327 is print 323, the last page of the book, and PDF 328 is print 325. It may be a blank page rather than a lost one (egret-cst, 2026-12-13: print 323 ends the book with half the page empty, and 325 opens the index on a right-hand page).
 
 ### 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-1.pdf
 
@@ -1482,7 +1555,17 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 
 - **Print 258–259 are missing from this scan** (found 2026-12-05): PDF 271 is print 257 and PDF 272 is print 260. The version entry for this hash in Sources.cs lists no missing pages, so View Source opens every page from print 258 on two PDF pages too late. The old copy's two extra pages after print 135 were removed correctly: PDF 149 is print 135 and PDF 150 is print 136.
 - The page markers near the end of the book were corrected on 2026-12-05. Before the fix the last marker was off by one page, and the ten or so before it were off by a quarter to half a page. Print 346 now has its own marker; the page holds the closing verses of the second pārājika and the heading of the third.
-- vin01a: page numbering starts over at 2.1; only the run before it is mapped (#546). Volume 2 (print 2.1–2.312) is in Pārājikakaṇḍa-aṭṭhakathā-2.pdf, unmapped.
+- vin01a: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546).
+
+### 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-2.pdf
+
+350 PDF pages · hash `9CBBkr33fgLXA7Se8YC2Wz8Uanw=` · books: vin01a (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–5 | non-book: front matter |
+| 6–317 | vin01a print 2.1–2.312 |
+| 318–350 | non-book: back matter (index) |
 
 ### 1957 edition/4 - Atthakatha/Pācityādi-aṭṭhakathā.pdf
 
@@ -1600,7 +1683,17 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 16–409 | s0201t print 1–394 |
 | 410–428 | non-book: back matter |
 
-- s0201t: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- s0201t: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/5 - Tika_/Mūlapaṇṇāsa-ṭīkā-2.pdf
+
+354 PDF pages · hash `hs84+WfcQNOkiwhbEopCVIcQ5kg=` · books: s0201t (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–5 | non-book: front matter |
+| 6–329 | s0201t print 2.1–2.324 |
+| 330–354 | non-book: back matter |
 
 ### 1957 edition/5 - Tika_/Majjhimapaṇṇāsa-Uparipaṇṇāsa-ṭīkā.pdf
 
@@ -1777,7 +1870,22 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 9–370 | vin07t print 1–362 |
 | 371–405 | non-book: back matter |
 
-- vin07t: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- vin07t: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/5 - Tika_/Vimativinodanī-ṭīkā-2.pdf
+
+361 PDF pages · hash `8cRar8An2c2428Me63y0ykY6XZE=` · books: vin07t (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–17 | non-book: front matter |
+| 18–82 | vin07t print 2.1–2.65 |
+| 83–97 | vin07t print 2.67–2.81 |
+| 98–284 | vin07t print 2.83–2.269 |
+| 285–336 | vin07t print 2.271–2.322 |
+| 337–361 | non-book: back matter (index from PDF 339) |
+
+- **The blank print pages 2.66, 2.82 and 2.270 were not scanned** (found 2026-12-13) and have no placeholders. The mapping lists them as missing. A repaired copy with placeholders (hash `7UqmyPPp5l8YD8RCkYRcloZWy98=`, 364 pages) is built and awaiting upload.
 
 ### 1957 edition/5 - Tika_/Vinayalankara Tika Part - 1.pdf
 
@@ -1789,8 +1897,19 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 4–220 | vin08t print 1–217 |
 
 - vin08t: two printed pages per PDF page (#1167); the ranges below are not valid until the scan is split
-- vin08t: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- vin08t: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
 - the mapping sends print pages up to 207 page(s) past the end of the PDF
+
+### 1957 edition/5 - Tika_/Vinayalankara Tika - 2.pdf
+
+229 PDF pages · hash `GxjwE4+pLej0tF9yKqCKGqKBJDI=` · books: vin08t (volume 2) · status: drafted (two-page scan, #1167)
+
+| PDF pages | content |
+|---|---|
+| 1–5 | non-book: front matter |
+| 6– | vin08t volume 2, two printed pages to a PDF page; print 2.1 is the right half of PDF 6 |
+
+- Two printed pages on each PDF page, like volume 1 (#1167), so only print 1 opens right. A split copy (hash `IoC48HLEn/VIX/lGXDuNWHQh5Nc=`, 458 pages, print 1 at PDF 12) is built and awaiting upload; Sources.cs maps it.
 
 ### 1957 edition/5 - Tika_/Kaṅkhāvitaraṇī purāṇa-abhinava-ṭīkā.pdf
 
@@ -1825,7 +1944,19 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 15–585 | vin11t print 1–571 |
 | 586–612 | non-book: back matter |
 
-- vin11t: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- vin11t: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
+
+### 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 2.pdf
+
+562 PDF pages · hash `Hw/Sfy+fazBWhyHy064FS88vxBU=` · books: vin11t (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–8 | non-book: front matter |
+| 9–538 | vin11t print 2.1–2.530 |
+| 539–562 | non-book: back matter |
+
+- The blank print 2.128 and 2.400 are scanned, and print 2.500–2.501 are placeholder pages, so nothing is missing.
 
 ### 1957 edition/5 - Tika_/Pacityadiyojanapali-1-2.pdf
 
@@ -1881,8 +2012,8 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 269–494 | abh02t second run, print 4–229 |
 | 495–505 | non-book: back matter |
 
-- abh02t: page numbering starts over at 0.1; only the run before it is mapped (#546)
-- **PDF 267–268 duplicate the second run's print 2–3** (PDF 265–266) (found 2026-12-06); delete them. The second run is not mapped yet (#546); once it is, it starts at PDF 264, and with the duplicates removed print 229 is PDF 492.
+- abh02t: page numbering starts over at 0.1 within one volume; only the run before it is mapped (#1205)
+- **PDF 267–268 duplicate the second run's print 2–3** (PDF 265–266) (found 2026-12-06); delete them. The second run is not mapped yet (#1205); once it is, it starts at PDF 264, and with the duplicates removed print 229 is PDF 492.
 
 ### 1957 edition/5 - Tika_/Pañcappakaraṇa-mūlaṭīkā-anuṭīkā.pdf
 
@@ -1909,7 +2040,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 193–250 | non-book: back matter |
 
 - abh06t: two printed pages per PDF page (#1167); the ranges below are not valid until the scan is split
-- abh06t: page numbering starts over at 0.1; only the run before it is mapped (#546)
+- abh06t: page numbering starts over at 0.1 within one volume; only the run before it is mapped (#1205)
 
 ### 1957 edition/5 - Tika_/Tika-Abhidhammatthasangaho.pdf
 
@@ -1933,8 +2064,18 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 10–369 | abh08t print 1–360 |
 | 370–396 | non-book: back matter |
 
-- abh08t: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- abh08t: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
 - abh08t's volume 1 markers switch prefix from 0. to 1. at print 139 (0.0138 is followed by 1.0139); the numbering itself runs straight through 360.
+
+### 1957 edition/5 - Tika_/Abhidhammavatara Abhinava Tika-2.pdf
+
+410 PDF pages · hash `65YPUE7/wuprE9tMpS7NAFSijYw=` · books: abh08t (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–5 | non-book: front matter |
+| 6–383 | abh08t print 2.1–2.378 |
+| 384–410 | non-book: back matter |
 
 ### 1957 edition/5 - Tika_/Mohavicchedanī (abhidhammamātikā).pdf
 
@@ -2019,8 +2160,22 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 12–240 | e0902n print 1–229 |
 | 241 | non-book: back matter |
 
-- e0902n: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- e0902n: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
 - Print 229 (PDF 240) is the last page of the volume: Burmese commentary only, after the last question and answer on print 228, so the XML has no marker for it. The PDF mapping is a straight run and reaches it correctly. [fsnow, 2026-12-06: "print 229 is actually the last page of the book, but the last Q&A are on 228"]
+
+### Anya/2. Saṅgāyana-puccha vissajjanā/2. Majjhimanikāya (Pu-Vi)_Vol 2.pdf
+
+275 PDF pages · hash `K/8vhEs4CZ3RceR+4r3Sr5qgeyU=` · books: e0902n (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–12 | non-book: front matter |
+| 13–155 | e0902n print 2.1–2.143 |
+| 156–271 | e0902n print 2.145–2.260 |
+| 272–274 | non-book: Burmese text from print 261, not in the book |
+| 275 | non-book: back cover |
+
+- **Print 2.144 is missing from this scan** (found 2026-12-13): PDF 155 is print 143 and PDF 156 is print 145, which starts a new section of alternating Pāli and Burmese. 144 is probably a blank page. The mapping lists it as missing. A repaired copy with a placeholder (hash `InYBTdB36+cKnaAmYcmwP+KQxVU=`, 276 pages) is built and awaiting upload.
 
 ### Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 1.pdf
 
@@ -2032,8 +2187,19 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 15–286 | e0903n print 1–272 |
 | 287 | non-book: back matter |
 
-- e0903n: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- e0903n: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
 - Print 272 (PDF 286) is the last page of the volume: Burmese only, after the last question and answer on print 271, so the XML has no marker for it. The straight-run mapping reaches it correctly. [fsnow, 2026-12-06: "print 272 is last, Burmese only"]
+
+### Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 2.pdf
+
+342 PDF pages · hash `8VxAkb1jfR2M/XuMzDJmlMwP//o=` · books: e0903n (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–23 | non-book: front matter |
+| 24–340 | e0903n print 2.1–2.317 |
+| 341 | non-book: Burmese text, not in the book |
+| 342 | non-book: back cover |
 
 ### Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 1.pdf
 
@@ -2046,8 +2212,24 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 207–380 | e0904n print 189–362 |
 | 381–383 | non-book: back matter (PDF 381 is an unnumbered page) |
 
-- e0904n: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- e0904n: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
 - Print 188 is blank and was not scanned; it needs a placeholder after PDF 206. Until then the straight-run mapping opens every page from 188 on one PDF page late. [fsnow, 2026-12-06: "188 needs a blank page placeholder"]
+
+### Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 2.pdf
+
+283 PDF pages · hash `Sk3+31thOEj02sBCTDBxs489590=` · books: e0904n (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–8 | non-book: front matter |
+| 9–43 | e0904n print 2.1–2.35 |
+| 44–141 | e0904n print 2.38–2.135 |
+| 142–279 | e0904n print 2.138–2.275 |
+| 280–281 | non-book: Burmese text, not in the book |
+| 282 | non-book: back matter |
+| 283 | non-book: back cover |
+
+- **Print 2.36–2.37 and 2.136–2.137 are missing from this scan** (found 2026-12-13): PDF 43 is print 35, PDF 44 is print 38, PDF 141 is print 135 and PDF 142 is print 138. 37 and 137 carry text (they have page markers); the others may too. The mapping lists them as missing. A repaired copy with placeholders (hash `QC8p4z6BcIlASSnhYTxYhm/FCcw=`, 287 pages) is built and awaiting upload; it needs a rescan of the four pages.
 
 ### Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 1.pdf
 
@@ -2059,8 +2241,21 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 15–255 | e0905n print 1–241 |
 | 256–257 | non-book: back matter |
 
-- e0905n: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- e0905n: page numbering starts over at 2.1, in a PDF of its own, mapped by volume (#546)
 - Print 241 (PDF 255) is the last page of the volume and has no marker in the XML, like the Burmese-only last pages of e0902n and e0903n. The straight-run mapping reaches it correctly. [fsnow, 2026-12-06: "241 is the last page of the book"]
+
+### Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 2.pdf
+
+303 PDF pages · hash `2vFS5vIiD3mCeaLHSdX4pNCggXs=` · books: e0905n (volume 2) · status: confirmed 2026-12-13 against the scan (#546)
+
+| PDF pages | content |
+|---|---|
+| 1–18 | non-book: front matter |
+| 19–300 | e0905n print 2.1–2.282 |
+| 301 | non-book: print 283, Burmese text, not in the book |
+| 302–303 | non-book: back matter |
+
+- Print 2.283 (PDF 301) is all Burmese, outside the book. [fsnow, 2026-12-13: "the last book ends on PDF 301 / print 283, but that is all Burmese"]
 
 ### Anya/2. Saṅgāyana-puccha vissajjanā/6. Abhidhammapiṭaka (Pu-Vi).pdf
 
@@ -2334,7 +2529,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 14–207 | e1007n print 6–199 (print 5 is not in the scan; PDF 29 is the placeholder for print 21) |
 | 208–210 | non-book: back matter |
 
-- e1007n: page numbering starts over at 2.1; only the run before it is mapped (#546)
+- e1007n: page numbering starts over at 2.1. No scan of part 2 has been found, so View Source opens a placeholder page there (#546).
 - **Print 5 is missing from the scan, with no placeholder.** It belongs between PDF 13 (print 4) and PDF 14 (print 6). [fsnow, 2026-12-07: "That is 6. Print 5 is missing"]
 - Print 1 is at PDF 10, not 9. "No, print 1 is on PDF 10. Before that is front matter".
 - Print 21 is a "missing from this scan" placeholder at PDF 29 and needs a rescan.
@@ -2494,33 +2689,18 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 
 ## Unmapped PDFs
 
-[observed] PDFs in the 1957, 2010 and Añña folders that no book in `Sources.cs` maps to, as of 2026-12-03. Some hold the second volumes of books that start their page numbering over (#546).
+[observed] PDFs in the 1957, 2010 and Añña folders that no book in `Sources.cs` maps to, as of 2026-12-03. The second volumes of books that start their page numbering over were mapped on 2026-12-13 (#546) and are listed above.
 
 | PDF | pages | hash |
 |---|---|---|
-| 1957 edition/4 - Atthakatha/Apadāna-aṭṭhakathā-2.pdf | 371 | `KUwpuVDy9j3MCnV3GEJ+K1Wc/QQ=` |
-| 1957 edition/4 - Atthakatha/Dhammapada-aṭṭhakathā-2.pdf | 527 | `LPBpZri3WeGn/5ZSuYORQCDqaCk=` |
-| 1957 edition/4 - Atthakatha/Mūlapaṇṇāsa-aṭṭhakathā -2.pdf | 382 | `XJh29DNPmOyuMEhvBbvxgJiRmhc=` |
-| 1957 edition/4 - Atthakatha/Paṭisambhidāmagga-aṭṭhakathā-2.pdf | 396 | `5UAL9wz5KEYHbAGYSnqg58PAzuc=` |
-| 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-2.pdf | 350 | `9CBBkr33fgLXA7Se8YC2Wz8Uanw=` |
-| 1957 edition/4 - Atthakatha/Suttanipāta-aṭṭhakathā - 2.pdf | 421 | `RuhYq9bBfegzMjtmn+kzuSUMGv8=` |
 | 1957 edition/5 - Tika_/Abhidhammatthasaṅgahapāḷi 2012.pdf | 252 | `IjzNPj12ryvv34erYx5UAr/USKw=` |
 | 1957 edition/5 - Tika_/Abhidhammatthasaṅgahapāḷi_dhammadownload.pdf | 221 | `FIPvEkRSgOQI5bsHOQjfQxpXLMs=` |
-| 1957 edition/5 - Tika_/Abhidhammavatara Abhinava Tika-2.pdf | 410 | `65YPUE7/wuprE9tMpS7NAFSijYw=` |
 | 1957 edition/5 - Tika_/Khuddasikkha_Puranatika_Abhinavatika.pdf | 364 | `KbbUA89ceYuE6kUuypgvLj1EGOw=` |
-| 1957 edition/5 - Tika_/Mūlapaṇṇāsa-ṭīkā-2.pdf | 354 | `hs84+WfcQNOkiwhbEopCVIcQ5kg=` |
 | 1957 edition/5 - Tika_/Pacityadiatthakatha_atthayojana.pdf | 459 | `XO1uES33XKfO6tgBpDlL0n+iqHc=` |
-| 1957 edition/5 - Tika_/Vimativinodanī-ṭīkā-2.pdf | 361 | `8cRar8An2c2428Me63y0ykY6XZE=` |
-| 1957 edition/5 - Tika_/Vinayalankara Tika - 2.pdf | 229 | `GxjwE4+pLej0tF9yKqCKGqKBJDI=` |
 | 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 1_original.pdf | * | `Ab0cjOgrqdCmv1RkE81PAZt0xAo=` |
-| 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 2.pdf | 562 | `Hw/Sfy+fazBWhyHy064FS88vxBU=` |
 | 1957 edition/5 - Tika_/Vinayavinicchaya Tika Part 2_original.pdf | * | `z0t/DOKxopufP2W9Qn2DBNctJIU=` |
 | 2010 edition/Mula/022-Apadānapāḷi – 2 Buddhavaṃsa- Cariyāpiṭakapāḷi (2005).pdf | 496 | `ORFBtEZhqsSFKUcj0zrjb0rfCH4=` |
 | Anya/2. Saṅgāyana-puccha vissajjanā/1. Dīghanikāya (Pu-Vi) + 10 pages.pdf | 265 | `8ULn13O6XW71D/wgMEHugFus3MY=` |
-| Anya/2. Saṅgāyana-puccha vissajjanā/2. Majjhimanikāya (Pu-Vi)_Vol 2.pdf | 275 | `K/8vhEs4CZ3RceR+4r3Sr5qgeyU=` |
-| Anya/2. Saṅgāyana-puccha vissajjanā/3. Saṃyuttanikāya (Pu-Vi)_Vol 2.pdf | 342 | `8VxAkb1jfR2M/XuMzDJmlMwP//o=` |
-| Anya/2. Saṅgāyana-puccha vissajjanā/4. Aṅguttaranikāya (Pu-Vi)_Vol 2.pdf | 283 | `Sk3+31thOEj02sBCTDBxs489590=` |
-| Anya/2. Saṅgāyana-puccha vissajjanā/5. Vinayapiṭaka (Pu-Vi)_Vol 2.pdf | 303 | `2vFS5vIiD3mCeaLHSdX4pNCggXs=` |
 | Anya/3. Leḍī sayāḍo gantha-saṅgaho/4. Paṭṭhānuddesa dīpanīpāṭha_electronic ed.pdf | 60 | `vKY6iV6WeE+IJ3LTAZ/zYN8I0UU=` |
 | Anya/4. Buddha-vandanā gantha-saṅgaho/9. Buddhasahassanāmavālī.pdf | 63 | `dWmEHt0BMX319Fmu6bymg21vSzo=` |
 | Anya/5. Vaṃsa-gantha-saṅgaho/2. Mahāvaṃsa (Vol-2).pdf | 333 | `PTKdvy0R2nUt1ciWTatvYpeXPGg=` |

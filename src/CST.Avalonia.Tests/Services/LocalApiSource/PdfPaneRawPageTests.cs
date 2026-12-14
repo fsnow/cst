@@ -29,8 +29,13 @@ public class PdfPaneRawPageTests : IDisposable
 
     private sealed class LocalPdf(string path) : ISharePointService
     {
+        public readonly System.Collections.Generic.List<string> Requested = new();
         public Task<string?> DownloadPdfAsync(string sharePointPath) => Task.FromResult<string?>(path);
-        public Task<PdfFile?> GetPdfAsync(string sharePointPath) => Task.FromResult<PdfFile?>(new PdfFile(path, null));
+        public Task<PdfFile?> GetPdfAsync(string sharePointPath)
+        {
+            Requested.Add(sharePointPath);
+            return Task.FromResult<PdfFile?>(new PdfFile(path, null));
+        }
         public string GetLocalPdfPath(string sharePointPath) => path;
         public bool PdfExistsLocally(string sharePointPath) => true;
         public Task<(bool Success, string Message)> TestConnectionAsync() => Task.FromResult((true, ""));
@@ -54,6 +59,44 @@ public class PdfPaneRawPageTests : IDisposable
             new LocalPdf(_pdf));
         Assert.Equal(expected, await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.Null(pane.PageCount);
+    }
+
+    [Fact]
+    public async Task A_volume_opens_its_own_PDF_through_its_own_mapping()
+    {
+        // vin01a's volume 2 is a PDF of its own, print 1 at PDF 6 (#546).
+        var spService = new LocalPdf(_pdf);
+        var pane = new PdfDisplayViewModel("vin01a.att.xml", Sources.SourceType.Burmese1957, printPage: 1,
+            spService, volume: 2);
+        Assert.Equal(6, await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.EndsWith("/Pārājikakaṇḍa-aṭṭhakathā-2.pdf", spService.Requested[0]);
+        Assert.EndsWith("/Pārājikakaṇḍa-aṭṭhakathā-2.pdf", pane.SharePointPath);
+
+        // Retargeted to volume 1, the same tab loads the first PDF.
+        var load = pane.Retarget("vin01a.att.xml", Sources.SourceType.Burmese1957, 1, null, null, volume: 1);
+        Assert.Equal(15, await load.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.EndsWith("/Pārājikakaṇḍa-aṭṭhakathā-1.pdf", spService.Requested[1]);
+    }
+
+    [Fact]
+    public async Task A_volume_with_no_scan_shows_the_placeholder_page()
+    {
+        var spService = new LocalPdf(_pdf);
+        var pane = new PdfDisplayViewModel("e1007n.nrf.xml", Sources.SourceType.BurmeseAnya, printPage: 1,
+            spService, volume: 2);
+        Assert.Null(await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.Empty(spService.Requested);       // no PDF is fetched
+        Assert.True(pane.ShowsNoScanPlaceholder);
+        Assert.Contains("no-scan-volume-2.html", pane.PdfUrl);
+        var file = new Uri(pane.PdfUrl.Split('?')[0]).LocalPath;
+        Assert.Contains("No scan of volume 2", File.ReadAllText(file));
+        Assert.Null(pane.SharePointPath);
+
+        // Retargeted to part 1, the same tab loads the PDF again.
+        await pane.Retarget("e1007n.nrf.xml", Sources.SourceType.BurmeseAnya, 1, null, null, volume: 1)
+            .WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.False(pane.ShowsNoScanPlaceholder);
+        Assert.Single(spService.Requested);
     }
 
     [Fact]

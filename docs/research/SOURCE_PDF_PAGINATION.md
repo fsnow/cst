@@ -53,7 +53,7 @@ Two categories were excluded deliberately:
 | excluded | why |
 |---|---|
 | `e*` books — 3,344 gap pages | They come in **runs** of consecutive missing markers: unmarked regions, not blank pages. Subtracting them would be badly wrong. No canonical book has a run — every canonical gap is isolated, which is what a single blank leaf looks like. |
-| `vin01a` (1.223, 1.329), `vin07t` (2.66, 2.82, 2.270), `vin11t` (2.128, 2.400) | Their Myanmar numbering restarts per volume, so a bare page number is ambiguous until source entries carry volume segments (#546). |
+| `vin01a` (1.223, 1.329), `vin07t` (2.66, 2.82, 2.270), `vin11t` (2.128, 2.400) | Their Myanmar numbering restarts per volume, so a bare page number was ambiguous. Each later volume now has its own mapping (`addVolume`, #546), with its missing pages measured against the scan (2026-12-13). |
 
 ### Caveats
 
@@ -103,7 +103,13 @@ Two categories were excluded deliberately:
 - **A missing page can be replaced by a placeholder.** [observed, tester's start-page sheet, 2026-11-18]
   The 1957 Vinayavinicchaya Tika Part 2 (`vin11t` vol. 2) lacks print pages 500–501, and two placeholder
   pages fill the gap. The page count stays aligned, so unlike the Netti case these need no `MissingPages`
-  entry. Volume 2 starts at PDF page 9; it is mapped once #546 lands.
+  entry. Volume 2 starts at PDF page 9, mapped by volume (#546).
+- **The volume PDFs (#546), measured 2026-12-13.** Missing from the original scans: Jātaka-aṭṭhakathā-5
+  print 5.76–5.77 (text), Paṭisambhidāmagga-aṭṭhakathā-2 print 90–91 (text) and 324 (back matter),
+  Vimativinodanī-ṭīkā-2 print 66, 82, 270 (blank), Majjhimanikāya Pu-Vi vol. 2 print 144 (probably blank),
+  Aṅguttaranikāya Pu-Vi vol. 2 print 36–37 and 136–137 (37 and 137 text). Vinayalankara Tika - 2 is two
+  pages to a PDF page (#1167). Repaired and split copies are built and awaiting upload; each has a version
+  entry, and the originals keep their `MissingPages`.
 
 ---
 
@@ -179,8 +185,8 @@ rather than storing both, should this ever be built.
   gutter marks a missing page. Sequence, not state.
 - Books worth exercising: `s0402a` (blanks at 68, 248 — accumulation), `s0404a` (256, 286, 342 — three
   steps), `abh03m11` (11 blanks, the densest), `s0403a` / `s0514a2` / `vin02t` (2 each).
-- A wrong page in a book *not* on the seeded list is a different defect — most likely #546 if the status
-  bar shows a `2.NNNN` page in one of the twelve volume-restart books.
+- A wrong page in a book *not* on the seeded list is a different defect. If the status bar shows a
+  `2.NNNN` page, check that volume's entry (`addVolume`, #546) first.
 
 ## Related
 
@@ -189,7 +195,7 @@ rather than storing both, should this ever be built.
 - #1100 — the Sīhaḷa books are mapped by O page; e1209 drifts, pending Myanmar markers. e1201 is unmapped: its PDF is the pañcikā commentary
 
 - #540 — missing pages (this fix)
-- #546 — 12 books whose Myanmar numbering restarts per volume; `MissingPages` should move to a segment
+- #546 — books whose Myanmar numbering restarts per volume: each later volume has its own PDF and mapping (`addVolume`), and in a volume with no scan View Source opens a placeholder page (`addVolumeWithoutScan`). Restarts inside one volume (abh02t, abh06t, abh09t): #1205
 - #76 — one-to-many / many-to-many source model. **Its upstream blocker is resolved**: it was deferred
   waiting on VRI to guarantee page-complete scans, and recording the skips on our side removes that
   dependency.
