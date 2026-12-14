@@ -91,7 +91,7 @@ Two categories were excluded deliberately:
   pages wide scan. we haven't handled that case yet and won't for this release"] `PdfPageFor` assumes one
   printed page per PDF page, so `vin08t` (`Vinayalankara Tika Part - 1.pdf`) and `vin12t` (`Pacityadiyojanapali-1-2.pdf`, the
   same kind of scan, fsnow 2026-11-17) map print 1 right and every later page twice as far past the start page as
-  it should be. Their start page is the PDF page holding print 1, [fsnow, 2026-12-04: "I'd rather that we set the real page 1 of the two page spreads and make a note or comment that those need splitting"]. These four need splitting (#1167). The `vin11t` PDFs (`Vinayavinicchaya Tika Part 1.pdf` and `Part 2.pdf`)
+  it should be. Their start page is the PDF page holding print 1, [fsnow, 2026-12-04: "I'd rather that we set the real page 1 of the two page spreads and make a note or comment that those need splitting"]. These four need splitting (#1167), and so does `vin08t` vol. 2 (`Vinayalankara Tika - 2.pdf`, print 1 the right half of PDF page 6; kestrel-cst with fsnow, 2026-12-13). [observed] A split copy of vol. 2 was built 2026-12-13 (229 → 458 pages, print 1 = PDF 12), for the next SharePoint batch. The `vin11t` PDFs (`Vinayavinicchaya Tika Part 1.pdf` and `Part 2.pdf`)
   were scanned the same way and were split into single pages on SharePoint on 2026-11-14. `vin08t`'s print page 1 is the
   right half of PDF page 4 [fsnow, 2026-12-01: "vin08t, right side of PDF page 4"], and `vin12t`'s the right half of
   PDF page 12 [fsnow, 2026-12-01: "vin12t.nrf.xml, right side of page 12"]. So does `abh06t`
@@ -109,7 +109,8 @@ Two categories were excluded deliberately:
   Vimativinodanī-ṭīkā-2 print 66, 82, 270 (blank), Majjhimanikāya Pu-Vi vol. 2 print 144 (probably blank),
   Aṅguttaranikāya Pu-Vi vol. 2 print 36–37 and 136–137 (37 and 137 text). Vinayalankara Tika - 2 is two
   pages to a PDF page (#1167). Repaired and split copies are built and awaiting upload; each has a version
-  entry, and the originals keep their `MissingPages`.
+  entry, and the originals keep their `MissingPages`. Where each placeholder sits:
+  [PDF_CLEANUP_AND_VERIFICATION.md](../features/in-progress/PDF_CLEANUP_AND_VERIFICATION.md).
 
 ---
 
