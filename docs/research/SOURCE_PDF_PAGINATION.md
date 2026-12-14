@@ -105,10 +105,10 @@ Two categories were excluded deliberately:
   pages fill the gap. The page count stays aligned, so unlike the Netti case these need no `MissingPages`
   entry. Volume 2 starts at PDF page 9, mapped by volume (#546).
 - **The volume PDFs (#546), measured 2026-12-13.** Missing from the original scans: Jātaka-aṭṭhakathā-5
-  print 5.76–5.77 (text), Paṭisambhidāmagga-aṭṭhakathā-2 print 90–91 (text) and 324 (back matter),
+  print 5.76–5.77 (text), Paṭisambhidāmagga-aṭṭhakathā-2 print 90–91 (text) and 324 (blank, before the index),
   Vimativinodanī-ṭīkā-2 print 66, 82, 270 (blank), Majjhimanikāya Pu-Vi vol. 2 print 144 (probably blank),
   Aṅguttaranikāya Pu-Vi vol. 2 print 36–37 and 136–137 (37 and 137 text). Vinayalankara Tika - 2 is two
-  pages to a PDF page (#1167). Repaired and split copies are built and awaiting upload; each has a version
+  pages to a PDF page (#1167). Repaired and split copies were uploaded to SharePoint 2026-12-14; each has a version
   entry, and the originals keep their `MissingPages`. Where each placeholder sits:
   [PDF_CLEANUP_AND_VERIFICATION.md](../features/in-progress/PDF_CLEANUP_AND_VERIFICATION.md).
 
