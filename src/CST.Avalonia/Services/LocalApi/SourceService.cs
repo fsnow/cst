@@ -112,8 +112,7 @@ namespace CST.Avalonia.Services.LocalApi
                 note = resolved.Note;
                 if (noScan)
                 {
-                    // The pane opens on a placeholder page, as View Source does: [fsnow, 2026-12-13] "We should open
-                    // to the placeholder page, not grey out the button." There is no PDF to name.
+                    // The pane opens on a placeholder page, as View Source does (#546). There is no PDF to name.
                     note = Combine(note, $"No scan of {source.PageEdition} volume {volume} has been found, so the pane " +
                                          "shows a placeholder page.");
                     booksInPdf = Array.Empty<string>();

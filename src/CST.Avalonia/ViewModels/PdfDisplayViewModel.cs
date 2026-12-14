@@ -257,8 +257,8 @@ namespace CST.Avalonia.ViewModels
                 if (source == null && _sharePointPath == null && Sources.Inst.GetSource(_bookFilename, _sourceType) != null)
                 {
                     // A volume with no scan (e1007n's part 2): a placeholder page stands in for the PDF, as
-                    // placeholder pages stand in for pages a scan lacks. [fsnow, 2026-12-13] "We should open to the
-                    // placeholder page, not grey out the button." (#546)
+                    // placeholder pages stand in for pages a scan lacks. (#546) [suggestion] An agent's choice; asked
+                    // whether to grey View Source out instead: [fsnow, 2026-12-13] "Let's leave it. I don't have a strong feeling about it."
                     PdfLocalPath = null;
                     PdfUrl = NoScanPlaceholderUrl(_volume, generation - 1);
                     _shownSharePointPath = null;

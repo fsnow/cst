@@ -7,7 +7,8 @@ namespace CST.Avalonia.Tests.ViewModels;
 
 /// <summary>
 /// View Source in a book whose page numbers start over in each volume (#546): it carries the page's volume to the
-/// PDF pane, which opens that volume's PDF, or a placeholder page in a volume that has no scan. [fsnow, 2026-12-13] "We should open to the placeholder page, not grey out the button."
+/// PDF pane, which opens that volume's PDF, or a placeholder page in a volume that has no scan. The placeholder was an agent's choice; asked whether to grey
+/// the button out instead: [fsnow, 2026-12-13] "Let's leave it. I don't have a strong feeling about it."
 /// </summary>
 public class ViewSourceVolumeTests
 {
