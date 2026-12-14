@@ -149,11 +149,15 @@ namespace CST.Avalonia.Tests.Models
             foreach (var s in AllMappedSources().SelectMany(s => s.AllPdfs).Where(s => s.Latest != s))
             {
                 repaired++;
-                Assert.Empty(s.Latest.MissingPages);
+                // vin12t's split copy (#1167) only splits the spreads; it adds no placeholders, so its gaps remain.
+                if (s.Path.EndsWith("/Pacityadiyojanapali-1-2.pdf"))
+                    Assert.Equal(new[] { 408, 546 }, s.Latest.MissingPages);
+                else
+                    Assert.Empty(s.Latest.MissingPages);
                 Assert.Empty(s.Latest.PageOverrides);
                 Assert.Empty(s.Latest.ExtraPagesAfter);
             }
-            Assert.Equal(89, repaired);
+            Assert.Equal(93, repaired);
         }
 
         [Fact]
