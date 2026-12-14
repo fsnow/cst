@@ -190,6 +190,10 @@ p {
       <xsl:attribute name="name">
         <xsl:value-of select="@id"/>
       </xsl:attribute>
+      <!-- A text's start, which the page tracker treats as a page boundary (#1205). -->
+      <xsl:if test="@type='book'">
+        <xsl:attribute name="data-book">1</xsl:attribute>
+      </xsl:if>
     </a>
   </xsl:if>
 <xsl:apply-templates/>
@@ -228,7 +232,10 @@ p {
   </xsl:if>
 </xsl:template>
 
-<xsl:template match='p[@rend="bodytext"]'>
+<!-- A block's style follows its rend, whatever the element: p, head and trailer with the same rend render alike.
+     [fsnow, 2026-12-14] "Whether it is p or head shouldn't matter for the styling. Only the rend." Only hangnum is
+     p alone: its hanging layout pairs a p with the p after it. -->
+<xsl:template match='p[@rend="bodytext"]|head[@rend="bodytext"]|trailer[@rend="bodytext"]'>
 <p class="bodytext">
   <xsl:call-template name="para-anchors"/>
 <xsl:apply-templates/>
@@ -272,13 +279,13 @@ p {
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="unindented"]'>
+<xsl:template match='p[@rend="unindented"]|head[@rend="unindented"]|trailer[@rend="unindented"]'>
 <p class="unindented">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="indent"]'>
+<xsl:template match='p[@rend="indent"]|head[@rend="indent"]|trailer[@rend="indent"]'>
 <p class="indent">
   <xsl:call-template name="para-anchors"/>
 <xsl:apply-templates/>
@@ -305,14 +312,14 @@ p {
 <span class="paranum"><xsl:apply-templates/></span>
 </xsl:template>
 
-<xsl:template match='p[@rend="centre"]|trailer[@rend="centre"]'>
+<xsl:template match='p[@rend="centre"]|head[@rend="centre"]|trailer[@rend="centre"]'>
 <p class="centered">
   <xsl:call-template name="para-anchors"/>
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="subsubhead"]|head[@rend="subsubhead"]'>
+<xsl:template match='p[@rend="subsubhead"]|head[@rend="subsubhead"]|trailer[@rend="subsubhead"]'>
 <p class="subsubhead">
 <xsl:apply-templates/>
 </p>
@@ -322,56 +329,56 @@ p {
 <xsl:apply-templates/>
 </xsl:template>
 
-<xsl:template match='p[@rend="book"]|head[@rend="book"]'>
+<xsl:template match='p[@rend="book"]|head[@rend="book"]|trailer[@rend="book"]'>
 <p class="book">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="chapter"]|head[@rend="chapter"]'>
+<xsl:template match='p[@rend="chapter"]|head[@rend="chapter"]|trailer[@rend="chapter"]'>
 <p class="chapter">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="subhead"]'>
+<xsl:template match='p[@rend="subhead"]|head[@rend="subhead"]|trailer[@rend="subhead"]'>
 <p class="subhead">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="nikaya"]'>
+<xsl:template match='p[@rend="nikaya"]|head[@rend="nikaya"]|trailer[@rend="nikaya"]'>
 <p class="nikaya">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="title"]|head[@rend="title"]'>
+<xsl:template match='p[@rend="title"]|head[@rend="title"]|trailer[@rend="title"]'>
 <p class="title">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="gatha1"]'>
+<xsl:template match='p[@rend="gatha1"]|head[@rend="gatha1"]|trailer[@rend="gatha1"]'>
 <p class="gatha1">
   <xsl:call-template name="para-anchors"/>
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="gatha2"]'>
+<xsl:template match='p[@rend="gatha2"]|head[@rend="gatha2"]|trailer[@rend="gatha2"]'>
 <p class="gatha2">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="gatha3"]'>
+<xsl:template match='p[@rend="gatha3"]|head[@rend="gatha3"]|trailer[@rend="gatha3"]'>
 <p class="gatha3">
 <xsl:apply-templates/>
 </p>
 </xsl:template>
 
-<xsl:template match='p[@rend="gathalast"]'>
+<xsl:template match='p[@rend="gathalast"]|head[@rend="gathalast"]|trailer[@rend="gathalast"]'>
 <p class="gathalast">
 <xsl:apply-templates/>
 </p>
@@ -388,11 +395,19 @@ p {
 </a>
 </xsl:template>
 
+<!-- A page marker's anchor. A book that holds several texts may number each from page 1 (abh02t, abh06t, abh09t),
+     so the same name occurs more than once; data-div names the text, by the id of the book div that holds the
+     marker, so the page readout and View Source can tell them apart (#1205). -->
 <xsl:template match="pb">
 <a>
 <xsl:attribute name="name">
 <xsl:value-of select="@ed"/><xsl:value-of select="@n"/>
 </xsl:attribute>
+<xsl:if test="ancestor::div[@type='book'][1]/@id">
+<xsl:attribute name="data-div">
+<xsl:value-of select="ancestor::div[@type='book'][1]/@id"/>
+</xsl:attribute>
+</xsl:if>
 </a>
 </xsl:template>
 

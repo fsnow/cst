@@ -20,7 +20,7 @@ public class ViewSourceVolumeTests
         var can = false;
         vm.ShowSourceCommand.CanExecute.Subscribe(v => can = v);
         var opened = new List<(int?, int)>();
-        vm.OpenPdfRequested += (_, _, volume, page) => opened.Add((volume, page));
+        vm.OpenPdfRequested += (_, _, volume, _, page) => opened.Add((volume, page));
         return (vm, () => can, opened);
     }
 

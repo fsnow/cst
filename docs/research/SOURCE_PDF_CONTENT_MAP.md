@@ -2012,8 +2012,8 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 269–494 | abh02t second run, print 4–229 |
 | 495–505 | non-book: back matter |
 
-- abh02t: page numbering starts over at 0.1 within one volume; only the run before it is mapped (#1205)
-- **PDF 267–268 duplicate the second run's print 2–3** (PDF 265–266) (found 2026-12-06); delete them. The second run is not mapped yet (#1205); once it is, it starts at PDF 264, and with the duplicates removed print 229 is PDF 492.
+- abh02t: page numbering starts over at 0.1 within one volume, at the second text, the Vibhaṅga-anuṭīkā (div `abh2a`). [observed] Since #1205 the reader tells the texts apart by their div, and `abh2a` has its own mapping in `Sources.cs`: start 264, with the repeat below as `extraPagesAfter` { 3, 3 } on this copy.
+- **PDF 267–268 duplicate the second run's print 2–3** (PDF 265–266) (found 2026-12-06). The repaired copy (hash `ubEpFTBoHU6S1R4pP1WKmeeh8Rs=`, on SharePoint since 2026-12-06) drops them; `abh2a` maps on it at start 264 with no extra pages, so print 229 is PDF 492. [observed, fsnow checking each on screen, 2026-12-14] On that copy print 1, 4 and 229 open PDF 264, 267 and 492.
 
 ### 1957 edition/5 - Tika_/Pañcappakaraṇa-mūlaṭīkā-anuṭīkā.pdf
 
@@ -2040,7 +2040,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 193–250 | non-book: back matter |
 
 - abh06t: two printed pages per PDF page (#1167); the ranges below are not valid until the scan is split
-- abh06t: page numbering starts over at 0.1 within one volume; only the run before it is mapped (#1205)
+- abh06t: four texts, each numbering its pages from 0.1 (divs `abh06t_1` to `abh06t_4`, tipitaka-xml #3412). [observed] Only the first maps; the other three get their mappings (#1205) once the split copy (#1167) is on SharePoint and measured.
 
 ### 1957 edition/5 - Tika_/Tika-Abhidhammatthasangaho.pdf
 
@@ -2079,7 +2079,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 
 ### 1957 edition/5 - Tika_/Mohavicchedanī (abhidhammamātikā).pdf
 
-520 PDF pages · hash `hBTMAUlTe7yejYTfZjx38itNhS0=` · books: abh09t · status: confirmed 2026-12-06 against the scan; the mapping is wrong (see notes)
+520 PDF pages · hash `hBTMAUlTe7yejYTfZjx38itNhS0=` · books: abh09t · status: confirmed 2026-12-06 against the scan; the mapping fits the second text, and the first has no scan (#1205)
 
 | PDF pages | content |
 |---|---|
@@ -2088,7 +2088,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 504–520 | non-book: back matter |
 
 - **This PDF holds only the Mohavicchedanī** (found 2026-12-06). abh09t's XML has two runs: the Abhidhammamātikāpāḷi (print 1–95, the first quarter of the file) and then the Mohavicchedanī (print 1–488). PDF 16 is Mohavicchedanī print 1 and PDF 503 is its print 488, whose content matches the end of the XML. The Abhidhammamātikāpāḷi is not in this PDF, and no PDF in the list holds it.
-- Both runs use the 0. prefix, so a page number maps the same way in either run. The mapping (print p → PDF p + 15) is right for the Mohavicchedanī; the old copy's entry, with missing pages 388–389, was written for it. A page in the Abhidhammamātikāpāḷi run opens the Mohavicchedanī page with the same number, which is the wrong text.
+- Both runs use the 0. prefix. The mapping (print p → PDF p + 15) is right for the Mohavicchedanī; the old copy's entry, with missing pages 388–389, was written for it. [observed] Since #1205 the two texts are divs (`abh09t_1` the Abhidhammamātikāpāḷi, `abh09t_2` the Mohavicchedanī, tipitaka-xml #3412), and `Sources.cs` lists `abh09t_1` as having no scan, so View Source there opens a placeholder page instead of the Mohavicchedanī page with the same number.
 
 ### Anya/1. Visuddhimagga/1. Visuddhimagga-1.pdf
 

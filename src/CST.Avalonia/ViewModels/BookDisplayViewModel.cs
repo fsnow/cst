@@ -76,7 +76,7 @@ namespace CST.Avalonia.ViewModels
         // Event for requesting PDF source display (will be handled by SimpleTabbedWindow)
         /// <summary>A source PDF to open: the book, the edition, and the printed page (not the PDF page).</summary>
         /// <summary>Book file, source, volume (null when the page has none) and printed page to open. (#546)</summary>
-        public event Action<string, Sources.SourceType, int?, int>? OpenPdfRequested;
+        public event Action<string, Sources.SourceType, int?, string?, int>? OpenPdfRequested;
 
         // Protected methods to invoke events (allows external classes to trigger events)
         internal void InvokeOpenGoToDialog()
@@ -1977,6 +1977,24 @@ namespace CST.Avalonia.ViewModels
 
         private static bool IsResolved(string page) => !string.IsNullOrEmpty(page) && page != "*";
 
+        // The div of the text each edition's current page is in, in the tracker's order (VRI, Myanmar, PTS, Thai, other):
+        // "" outside any book div. (#1205)
+        private string[] _pageDivisions = { "", "", "", "", "" };
+
+        /// <summary>
+        /// The id of the book div that holds the current page in an edition, or null outside one. It tells apart texts
+        /// in one book that each number their pages from 1, whose page markers are otherwise the same. (#1205)
+        /// </summary>
+        internal string? DivisionFor(PageEdition edition)
+        {
+            int i = edition switch
+            {
+                PageEdition.Vri => 0, PageEdition.Myanmar => 1, PageEdition.Pts => 2, PageEdition.Thai => 3,
+                PageEdition.Other => 4, _ => -1,
+            };
+            return i >= 0 && _pageDivisions[i].Length > 0 ? _pageDivisions[i] : null;
+        }
+
         // True when every one of these sources has a print page to open at. A volume with no scan has one too: its
         // tab shows a placeholder page (#546).
         private bool SourcePagesKnown(IEnumerable<Sources.SourceType> sourceTypes) =>
@@ -2037,16 +2055,18 @@ namespace CST.Avalonia.ViewModels
             if (!IsResolved(page))
                 _logger.Information("{Book} has no page markers; opening its source PDF at the start page (#1179)",
                     _book.FileName);
-            // The volume picks the PDF (#546); a volume with no scan opens on a placeholder page.
+            // The volume picks the PDF (#546), and the text within it, for a book whose texts each number their pages
+            // from 1 (#1205); a volume or text with no scan opens on a placeholder page.
             var volume = SourceVolume(page);
+            var division = IsResolved(page) ? DivisionFor(source.PageEdition) : null;
 
             // The printed page goes to the PDF pane, which turns it into a PDF page once it knows which version
             // of the PDF it has: the mapping (#540) can differ between versions of a scan. (#1136)
-            _logger.Information("Showing source PDF: {SourceType} for {BookFilename}, {Edition} page {Page}",
-                sourceType, _book.FileName, source.PageEdition, currentPage);
+            _logger.Information("Showing source PDF: {SourceType} for {BookFilename}, {Edition} page {Page} in {Division}",
+                sourceType, _book.FileName, source.PageEdition, currentPage, division ?? "(no div)");
 
             // Request PDF window to be opened
-            OpenPdfRequested?.Invoke(_book.FileName, sourceType, volume, currentPage);
+            OpenPdfRequested?.Invoke(_book.FileName, sourceType, volume, division, currentPage);
         }
 
         private void UpdateHitStatusText()
@@ -2257,7 +2277,8 @@ namespace CST.Avalonia.ViewModels
         }
         
         // Method to update page references from JavaScript bridge
-        public void UpdatePageReferences(string vriPage, string myanmarPage, string ptsPage, string thaiPage, string otherPage)
+        public void UpdatePageReferences(string vriPage, string myanmarPage, string ptsPage, string thaiPage, string otherPage,
+            string? divisions = null)
         {
             _logger.Debug("UpdatePageReferences called - {DisplayTitle} - VRI: {VriPage}, Myanmar: {MyanmarPage}, PTS: {PtsPage}, Thai: {ThaiPage}, Other: {OtherPage}", DisplayTitle, vriPage, myanmarPage, ptsPage, thaiPage, otherPage);
             
@@ -2279,6 +2300,7 @@ namespace CST.Avalonia.ViewModels
                 PtsPage = ParsePage(ptsPage);
                 ThaiPage = ParsePage(thaiPage);
                 OtherPage = ParsePage(otherPage);
+                _pageDivisions = ParseDivisions(divisions);
                 
                 _logger.Debug("Page values updated - {DisplayTitle} - VRI: {OldVri}->{VriPage}, Myanmar: {OldMyanmar}->{MyanmarPage}, PTS: {OldPts}->{PtsPage}, Thai: {OldThai}->{ThaiPage}, Other: {OldOther}->{OtherPage}", DisplayTitle, oldVri, VriPage, oldMyanmar, MyanmarPage, oldPts, PtsPage, oldThai, ThaiPage, oldOther, OtherPage);
                 
@@ -2340,6 +2362,18 @@ namespace CST.Avalonia.ViewModels
             });
         }
         
+        // "vri,myanmar,pts,thai,other" from the page tracker, each the id of a book div or empty, in PageEdition order.
+        internal static string[] ParseDivisions(string? divisions)
+        {
+            var result = new[] { "", "", "", "", "" };
+            if (string.IsNullOrEmpty(divisions))
+                return result;
+            var parts = divisions.Split(',');
+            for (int i = 0; i < result.Length && i < parts.Length; i++)
+                result[i] = parts[i].Trim();
+            return result;
+        }
+
         /// <summary>
         /// Parse anchor name to display format (port of CST4's ParsePage method)
         /// Examples: 'V1.0023' -> '1.23', 'V0.0001' -> '1', 'V01234' -> '1.234'

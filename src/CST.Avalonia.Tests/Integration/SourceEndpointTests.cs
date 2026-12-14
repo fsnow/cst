@@ -29,7 +29,7 @@ namespace CST.Avalonia.Tests.Integration
             public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
 
             public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume,
-                int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
+                string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
             {
                 Opened.Add((bookFileName, sourceType, printPage, pdfPage));
                 Volumes.Add(volume);

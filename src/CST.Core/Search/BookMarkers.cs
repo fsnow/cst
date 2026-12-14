@@ -26,7 +26,9 @@ namespace CST.Search
         private readonly List<(int Pos, int First, int Last, string? BookCode, string[] DivIds)> _paras = new();
         // Raw is the VERBATIM @n ("1.0023"). The HTML anchor is ed + that exact string and the reader looks it
         // up case/character-exactly, so the raw spelling — not the parsed ints — is what can be navigated to.
-        private readonly Dictionary<PageEdition, List<(int Pos, int Volume, int Number, string Raw)>> _pages = new();
+        // Div is the id of the book div the break is in (null outside one): a book holding several texts may number
+        // each from page 1, and the div is what tells their pages apart (#1205).
+        private readonly Dictionary<PageEdition, List<(int Pos, int Volume, int Number, string Raw, string? Div)>> _pages = new();
 
         /// <summary>
         /// Every <c>&lt;div&gt;</c>'s span, in document order, all nesting levels. A div is a structural
@@ -80,7 +82,7 @@ namespace CST.Search
                         {
                             if (!m._pages.TryGetValue(edition, out var list))
                                 m._pages[edition] = list = new();
-                            list.Add((tag.Index, vol, num, pn));
+                            list.Add((tag.Index, vol, num, pn, NearestBook(divStack)));
                         }
                         break;
 
@@ -379,6 +381,13 @@ namespace CST.Search
                 ? list.Select(p => (p.Volume, p.Number)).ToList()
                 : new List<(int, int)>();
 
+        /// <summary>As <see cref="Pages"/>, with the id of the book div each break is in, or null outside one: the
+        /// text it belongs to, in a book whose texts each number their pages from 1 (#1205).</summary>
+        public IReadOnlyList<(int Volume, int Number, string? Div)> PagesWithDivisions(PageEdition edition) =>
+            _pages.TryGetValue(edition, out var list)
+                ? list.Select(p => (p.Volume, p.Number, p.Div)).ToList()
+                : new List<(int, int, string?)>();
+
         /// <summary>
         /// The page editions this book carries, in a stable order. Not every text was printed in every edition —
         /// the VRI set is 140 volumes and many texts were never published outside Myanmar — so this reports what
@@ -491,6 +500,15 @@ namespace CST.Search
         private static string? CurrentBook(List<(bool IsBook, string? Id, int Start)> stack)
         {
             foreach (var d in stack) if (d.IsBook && d.Id != null) return d.Id;  // outermost book div
+            return null;
+        }
+
+        // The innermost book div with an id: the text a page break is in, as tipitaka.xsl names it on the page
+        // anchor (ancestor::div[@type='book'][1]), so the reader and the local API name the same text. (#1205)
+        private static string? NearestBook(List<(bool IsBook, string? Id, int Start)> stack)
+        {
+            for (int i = stack.Count - 1; i >= 0; i--)
+                if (stack[i].IsBook && stack[i].Id != null) return stack[i].Id;
             return null;
         }
 

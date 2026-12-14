@@ -762,19 +762,21 @@ namespace CST.Avalonia.Services
         /// Opens a PDF source document for viewing.
         /// Downloads the PDF from SharePoint and displays it in a dockable tab.
         /// </summary>
-        public void OpenPdf(string bookFilename, Sources.SourceType sourceType, int? volume, int printPage)
-            => OpenPdf(bookFilename, sourceType, printPage, pdfPage: null, volume: volume);
+        public void OpenPdf(string bookFilename, Sources.SourceType sourceType, int? volume, string? division, int printPage)
+            => OpenPdf(bookFilename, sourceType, printPage, pdfPage: null, volume: volume, division: division);
 
         /// <summary>
         /// Open a book's source PDF at a printed page, or at <paramref name="pdfPage"/> as given when it is set
         /// (the local API, #1188). <paramref name="volume"/> picks the PDF of a book whose page numbers start over in
-        /// each volume (#546). Returns the pane, or null when the document dock could not take it.
+        /// each volume (#546), and <paramref name="division"/>, the id of the book div the page is in, the mapping of a
+        /// text whose page numbers start over inside one volume (#1205). Returns the pane, or null when the document
+        /// dock could not take it.
         /// </summary>
         public PdfDisplayViewModel? OpenPdf(string bookFilename, Sources.SourceType sourceType, int printPage, int? pdfPage,
-            string? sharePointPath = null, int? volume = null)
+            string? sharePointPath = null, int? volume = null, string? division = null)
         {
-            _logger.Information("Opening PDF for {BookFilename}, {SourceType}, volume {Volume}, print page {Page}, PDF page {PdfPage}",
-                bookFilename, sourceType, volume, printPage, pdfPage);
+            _logger.Information("Opening PDF for {BookFilename}, {SourceType}, volume {Volume}, div {Division}, print page {Page}, PDF page {PdfPage}",
+                bookFilename, sourceType, volume, division, printPage, pdfPage);
 
             // Get SharePointService from DI
             var sharePointService = App.ServiceProvider?.GetService<ISharePointService>();
@@ -788,7 +790,8 @@ namespace CST.Avalonia.Services
                 this,
                 pdfPage: pdfPage,
                 sharePointPath: sharePointPath,
-                volume: volume
+                volume: volume,
+                division: division
             );
 
             // Add to the document dock
@@ -3822,11 +3825,11 @@ namespace CST.Avalonia.Services
                 };
 
                 // View Source PDF buttons (1957 / 2010) — same reasoning as OpenBookRequested above.
-                bookViewModel.OpenPdfRequested += (bookFilename, sourceType, volume, printPage) =>
+                bookViewModel.OpenPdfRequested += (bookFilename, sourceType, volume, division, printPage) =>
                 {
-                    _logger.Information("OpenPdfRequested event fired for book: {BookFile}, source: {SourceType}, volume {Volume}, print page: {Page}",
-                        bookFilename, sourceType, volume, printPage);
-                    OpenPdf(bookFilename, sourceType, volume, printPage);
+                    _logger.Information("OpenPdfRequested event fired for book: {BookFile}, source: {SourceType}, volume {Volume}, div {Division}, print page: {Page}",
+                        bookFilename, sourceType, volume, division, printPage);
+                    OpenPdf(bookFilename, sourceType, volume, division, printPage);
                 };
 
                 // Keep the tab title in sync when a script change regenerates DisplayTitle, preserving

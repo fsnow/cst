@@ -289,17 +289,22 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   a book numbers each volume from 1, each volume has its own PDF, and the volume picks it: `pdf` names the one
   opened. A bare page number that more than one volume has opens the first, and `note` names the others. A
   page in a volume that has no scan opens the pane on a placeholder page; `pdf` and `pdfPage` are null and
-  `note` says so. Only a page that cannot be read, or one written in another numbering (`V...` for a
+  `note` says so. Some books hold several texts, each a book div that numbers its pages from 1 inside one
+  volume (abh02t, abh06t, abh09t): `text` names the one to find `page` in, by its div id (e.g. `abh2a`);
+  without it a page opens in the first text that has it, `note` names the others,
+  and the response's `text` says which one opened. A text with no scan opens the placeholder page too. A
+  `text` the book does not have is a 400 that lists its texts; `text` goes with `page`, not `pdfPage`.
+  Only a page that cannot be read, or one written in another numbering (`V...` for a
   Myanmar-counted PDF), is refused with a 400. Otherwise the PDF opens at the page the reader's own View
   Source would open, and the page is CHECKED against the book's page breaks: `note` says when it is outside
-  the book's range, has no page break, or comes after a point where the numbering starts over inside one
-  volume - that part is not mapped to its PDF yet, so the page shown is probably wrong. `pdfPage` is a PDF
+  the book's range, has no page break, or is in a text whose pages are not mapped to its PDF yet (abh06t's
+  later texts), so the page shown is probably wrong. `pdfPage` is a PDF
   page, used as given; for a book with a PDF per volume it opens the first volume's PDF (give a later
   volume's PDF by its path as `pdf`).
   `windowId` names a PDF tab to load this into instead of a new tab; it keeps its windowId. A book tab's
   windowId is a `400` here; use `/v1/navigate` for it. If a later request to the same tab replaces this one
   before its PDF loads, `pdfPage` is null and `note` says so.
-  Returns `{ presented, error, bookId, source, pdf, booksInPdf, pdfPage, bookPage, note, windowId }`. Several books often
+  Returns `{ presented, error, bookId, source, pdf, booksInPdf, pdfPage, bookPage, note, windowId, text }`. Several books often
   share one PDF; `booksInPdf` lists them, and a `page` is read in the numbering of the book you named.
   `pdfPage` is null while the PDF is still downloading (a scan can be hundreds of MB); the pane opens at the
   page once it arrives, and `note` says so. `note` also flags a page missing from the scan, a page with no page

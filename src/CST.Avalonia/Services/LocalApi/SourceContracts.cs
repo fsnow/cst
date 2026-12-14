@@ -12,6 +12,9 @@ namespace CST.Avalonia.Services.LocalApi;
 /// <param name="Source">"1957", "2010", "vri" or "pdf"; null for the book's first source in toolbar order.</param>
 /// <param name="Page">A book page in the numbering the PDF counts in: "120", "2.0120" or "M2.0120".</param>
 /// <param name="PdfPage">A PDF page, used as given. At most one of <paramref name="Page"/> and this.</param>
+/// <param name="Text">With <paramref name="Page"/>: the text of the book to find the page in, by the id of its book
+/// div ("abh2a"), for a book whose texts each number their pages from 1 (#1205). The response names the text a page
+/// was found in.</param>
 /// <param name="Pdf">A PDF named by its SharePoint path within the source library, as the response's
 /// <see cref="SourceResponse.Pdf"/> gives it; instead of <paramref name="BookId"/>, and opened at
 /// <paramref name="PdfPage"/> or page 1. The PDF need not be mapped to any book. [fsnow, 2026-12-05] "I would like
@@ -25,7 +28,8 @@ public sealed record SourceRequest(
     string? Page = null,
     int? PdfPage = null,
     string? Pdf = null,
-    string? WindowId = null);
+    string? WindowId = null,
+    string? Text = null);
 
 /// <summary>
 /// Result of opening a source PDF. <paramref name="Presented"/> is false, with <paramref name="Error"/>, whenever
@@ -37,6 +41,7 @@ public sealed record SourceRequest(
 /// <param name="PdfPage">The PDF page opened; null while the PDF is still downloading.</param>
 /// <param name="BookPage">The book page the PDF page was worked out from, as edition letter, volume and page
 /// ("M2.0120"); null for a raw PDF page, or when no page break in the book names the page.</param>
+/// <param name="Text">The id of the book div the page is in ("abh2a"), or null outside one (#1205).</param>
 public sealed record SourceResponse(
     bool Presented,
     string? Error,
@@ -47,7 +52,8 @@ public sealed record SourceResponse(
     int? PdfPage = null,
     string? BookPage = null,
     string? Note = null,
-    string? WindowId = null);
+    string? WindowId = null,
+    string? Text = null);
 
 /// <summary>
 /// One open tab, as the <c>windows</c> listing gives it (#1190): its id to pass back as <c>windowId</c>, and what it
