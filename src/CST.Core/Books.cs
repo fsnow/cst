@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace CST
@@ -2557,9 +2558,9 @@ namespace CST
 			bookList.Add(book);
 
 			// Saddanītippakaraṇaṃ (Suttamālā), added 2026-12 (VipassanaTech/tipitaka-xml#2540). Index 217 at the end of
-			// the list, so it is the last book in the Byākaraṇa folder: [fsnow, 2026-12-03] "Put the new book at the end
-			// of the list within that folder. I depend on this to find a file by number." Index is the list position and
-			// is stored (open windows, recent books, Assistant sessions, chapter lists), so books are never renumbered.
+			// the list: Index is the list position and is stored (open windows, recent books, Assistant sessions, chapter
+			// lists), so books are never renumbered. It is shown after the Dhātumālā, beside the other two parts of the
+			// Saddanīti (see DisplayAfter).
 			book = new Book();
 			book.Index = 217;
 			book.FileName = "e0814n.nrf.xml";
@@ -2574,7 +2575,59 @@ namespace CST
 			{
 				booksByFile[book2.FileName] = book2;
 			}
+
+			AssignDisplayOrder();
 		}
+
+		/// <summary>
+		/// Books shown somewhere other than their place in the list: key = the book, value = the book it is shown
+		/// after. A book can only be appended to the list (its Index is stored), so this is how a new book takes its
+		/// proper place in the tree.
+		/// </summary>
+		internal static readonly IReadOnlyDictionary<string, string> DisplayAfter = new Dictionary<string, string>
+		{
+			// Suttamālā goes with the Padamālā (e0803n) and Dhātumālā (e0804n). [fsnow, 2026-12-15] "Exactly there",
+			// answering whether it belongs after the Dhātumālā.
+			["e0814n.nrf.xml"] = "e0804n.nrf.xml",
+		};
+
+		private void AssignDisplayOrder()
+		{
+			var following = new Dictionary<string, List<Book>>();
+			foreach (var (file, after) in DisplayAfter)
+			{
+				if (!booksByFile.ContainsKey(file))
+					throw new InvalidOperationException($"DisplayAfter: {file} is not a book");
+				if (!booksByFile.ContainsKey(after))
+					throw new InvalidOperationException($"DisplayAfter: {file} follows {after}, which is not a book");
+				if (!following.TryGetValue(after, out var list))
+					following[after] = list = new List<Book>();
+				list.Add(booksByFile[file]);
+			}
+			foreach (var list in following.Values)
+				list.Sort((a, b) => a.Index.CompareTo(b.Index));
+
+			int next = 0;
+			void Place(Book b)
+			{
+				b.DisplayOrder = next++;
+				if (following.TryGetValue(b.FileName, out var after))
+					foreach (var f in after)
+						Place(f);
+			}
+			foreach (Book b in bookList)
+				if (!DisplayAfter.ContainsKey(b.FileName))
+					Place(b);
+			if (next != bookList.Count)
+				throw new InvalidOperationException("DisplayAfter: a book follows a book that is never placed");
+
+			displayList = bookList.OrderBy(b => b.DisplayOrder).ToList();
+		}
+
+		private List<Book> displayList = null!;
+
+		/// <summary>The books in the order the book tree shows them. Enumerating Books itself gives Index order.</summary>
+		public IReadOnlyList<Book> InDisplayOrder => displayList;
 
 		public BitArray MulaBits
 		{

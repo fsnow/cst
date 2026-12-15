@@ -217,7 +217,8 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
 
     private async Task BuildBookTreeAsync()
     {
-        var cstBooks = CST.Books.Inst;
+        // In display order, not Index order: a book appended to the list can be shown elsewhere in its folder.
+        var cstBooks = CST.Books.Inst.InDisplayOrder;
         
         var rootNodes = await Task.Run(() =>
         {
