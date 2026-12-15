@@ -22,7 +22,7 @@ namespace CST.Avalonia.Services.LocalApi
             if (skip < 0) skip = 0;
             if (take < 1) take = DefaultTake;
 
-            var filtered = Books.Inst.Where(b =>
+            var filtered = Books.Inst.InDisplayOrder.Where(b =>
                 (pitaka is null || b.Pitaka == pitaka.Value)
                 && (commentaryLevel is null || b.Matn == commentaryLevel.Value)).ToList();
 

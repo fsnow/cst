@@ -972,8 +972,8 @@ public class SearchViewModel : ReactiveTool, IActivatableViewModel, IDisposable
                 }
             }
 
-            // Sort by book index and add to collection
-            foreach (var occurrence in bookOccurrences.Values.OrderBy(o => o.Book.Index))
+            // Sort in book-tree order and add to collection
+            foreach (var occurrence in bookOccurrences.Values.OrderBy(o => o.Book.DisplayOrder))
             {
                 _logger.LogInformation("*** Adding to Occurrences collection: {DisplayName} (Count: {Count}) ***", 
                     occurrence.DisplayName, occurrence.Count);

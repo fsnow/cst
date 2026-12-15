@@ -64,7 +64,8 @@ namespace CST.Avalonia.Services.Tools
                 TotalCount: t.TotalCount,
                 // Per-book breakdown is opt-in (it's the payload weight); bookCount is always cheap to include.
                 Books: request.IncludeBooks
-                    ? t.Occurrences.Select(o => new BookHitSummary(
+                    // In book-tree order, like the desktop Search pane; the index hands them back in document order.
+                    ? t.Occurrences.OrderBy(o => o.Book?.DisplayOrder ?? int.MaxValue).Select(o => new BookHitSummary(
                         BookId: o.Book?.FileName ?? string.Empty,
                         // Nav paths are stored Devanagari; romanize to the requested script like everything else. (#186 cold test)
                         BookName: ScriptConverter.Convert(o.Book?.LongNavPath ?? string.Empty, Script.Devanagari, request.OutputScript),

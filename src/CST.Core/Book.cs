@@ -92,6 +92,14 @@ namespace CST
         }
         private int index;
 
+        /// <summary>
+        /// Where the book is shown in the book tree and in lists of books (search results, the Local API's
+        /// book list). Usually the same as <see cref="Index"/>; Books.cs sets a different place for a book that
+        /// was appended to the list but belongs elsewhere in its folder. Never store it: <see cref="Index"/> is
+        /// the book's identity.
+        /// </summary>
+        public int DisplayOrder { get; internal set; }
+
         public BookType BookType
         {
             get { return bookType; }
