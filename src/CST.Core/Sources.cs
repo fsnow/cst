@@ -1022,8 +1022,8 @@ public class Sources
 		addVersion("s0514a1.att.xml", SourceType.Burmese1957, new[] { "ZuEK6c72G7PQ4v3c7lVVQGK4XsM=" }, 5);
 		// 1957 Paṭisambhidāmagga-aṭṭhakathā-2.pdf: placeholders for print 90-91 (PDF 96-97) and the blank 324 (PDF 330), before the index.
 		addVolumeSourceVersions("s0517a.att.xml", SourceType.Burmese1957, 2, "5UAL9wz5KEYHbAGYSnqg58PAzuc=");
-		// Two builds with the same pages: the first (324 as a missing page) is the one uploaded 2026-12-14; the rebuild
-		// (324 as a blank page) is not uploaded yet.
+		// Two builds with the same pages, both uploaded 2026-12-14: the first (324 as a missing page), then the rebuild
+		// (324 as a blank page), which replaced it.
 		addVolumeVersion("s0517a.att.xml", SourceType.Burmese1957, 2, new[] { "NWYENH4ylTvJgz1j43fqKuqsbuI=", "h7mUuoUgYcdUtCYGuHHbEgSJNNU=" }, 7);
 		// 1957 Vimativinodanī-ṭīkā-2.pdf: placeholders for the blank print 66, 82 and 270 (PDF 83, 99, 287).
 		addVolumeSourceVersions("vin07t.nrf.xml", SourceType.Burmese1957, 2, "8cRar8An2c2428Me63y0ykY6XZE=");
