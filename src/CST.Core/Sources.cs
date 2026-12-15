@@ -1040,15 +1040,16 @@ public class Sources
 		addVolumeSourceVersions("vin08t.nrf.xml", SourceType.Burmese1957, 2, "GxjwE4+pLej0tF9yKqCKGqKBJDI=");
 		addVolumeVersion("vin08t.nrf.xml", SourceType.Burmese1957, 2, new[] { "IoC48HLEn/VIX/lGXDuNWHQh5Nc=" }, 12);
 		// The last four 1957 two-page scans, split 2026-12-14 into one printed page per PDF page (#1167). The start page
-		// is the right half of the spread holding print 1 [fsnow, 2026-12-01]; later folios are not checked yet. A few
+		// is the right half of the spread holding print 1 [fsnow, 2026-12-01]; on the split copies each book's first and last
+		// page were checked on screen 2026-12-14 [observed, fsnow]. A few
 		// single pages near the front of vin12t, abh06t and abh07t stayed whole. The originals keep their two-up mappings.
 		// vin08t vol. 1, Vinayalankara Tika Part - 1.pdf: 438 pages; the blank first and last halves were dropped.
 		addSourceVersions("vin08t.nrf.xml", SourceType.Burmese1957, "6ypvPvopxAvmpi5DhNe0rqD/I4c=");
 		addVersion("vin08t.nrf.xml", SourceType.Burmese1957, new[] { "74TyBRFMgakRf6dZE0kQNpv91pk=" }, 7);
-		// Pacityadiyojanapali-1-2.pdf: 786 pages. [suggestion] Print 408 and 546 stay listed as missing, as on the
-		// original; whether the split copy has them is not checked.
+		// Pacityadiyojanapali-1-2.pdf: 786 pages. Print 1-655 run straight through PDF 49-703; 408 and 546, missing
+		// from the original, are scanned blank pages here [observed, fsnow checking on screen, 2026-12-14].
 		addSourceVersions("vin12t.nrf.xml", SourceType.Burmese1957, "tVT47LilktY/UrgqGmjISdt3GD4=");
-		addVersion("vin12t.nrf.xml", SourceType.Burmese1957, new[] { "LpAWPeBo26IIBxJtVpLxFud59cY=" }, 23, missingPages: new[] { 408, 546 });
+		addVersion("vin12t.nrf.xml", SourceType.Burmese1957, new[] { "LpAWPeBo26IIBxJtVpLxFud59cY=" }, 49);
 		// Abhidhammavatara etc..pdf: 499 pages. Each of abh06t's four texts runs straight through, the later three
 		// each after two contents pages (#1205): print 1-186 at PDF 13-198, 1-160 at 201-360, 1-100 at 363-462 and
 		// 1-34 at 465-498 [observed, fsnow checking each start and end on screen, 2026-12-14]. The two-up original

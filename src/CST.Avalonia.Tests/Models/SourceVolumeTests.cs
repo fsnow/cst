@@ -145,7 +145,7 @@ namespace CST.Avalonia.Tests.Models
         // [observed] egret-cst, 2026-12-14: split copies of the last four two-page scans (#1167).
         [Theory]
         [InlineData("vin08t.nrf.xml", "6ypvPvopxAvmpi5DhNe0rqD/I4c=", 4, "74TyBRFMgakRf6dZE0kQNpv91pk=", 7)]
-        [InlineData("vin12t.nrf.xml", "tVT47LilktY/UrgqGmjISdt3GD4=", 12, "LpAWPeBo26IIBxJtVpLxFud59cY=", 23)]
+        [InlineData("vin12t.nrf.xml", "tVT47LilktY/UrgqGmjISdt3GD4=", 12, "LpAWPeBo26IIBxJtVpLxFud59cY=", 49)]
         [InlineData("abh06t.nrf.xml", "siTuduhn/+cRuzlhbIo+o1wHx+g=", 7, "aaUK7dwc8gBaXa34l4K0T9+inQQ=", 13)]
         [InlineData("abh07t.nrf.xml", "dSTfpiHAXHXdk6YqjwqTDB7gr00=", 11, "uIYQWGI7EEe50iU6s783Brg1sQ4=", 21)]
         public void A_split_two_page_scan_has_its_own_start_page(string book, string original, int originalStart,
