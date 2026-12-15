@@ -1970,6 +1970,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 - vin12t: two printed pages per PDF page (#1167); the ranges below are not valid until the scan is split
 - vin12t: print 408 is missing from this scan
 - vin12t: print 546 is missing from this scan
+- [observed, fsnow checking on screen, 2026-12-14] The split copy (hash `LpAWPeBo26IIBxJtVpLxFud59cY=`, 786 pages, #1167) runs straight through: print 1–655 at PDF 49–703, with 408 and 546 present as scanned blank pages.
 - the mapping sends print pages up to 270 page(s) past the end of the PDF
 
 ### 1957 edition/5 - Tika_/Khuddasikkhā-mūlasikkhā.pdf
