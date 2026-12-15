@@ -1539,7 +1539,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | 96–327 | s0517a print 2.92–2.323 |
 | 328–396 | non-book: back matter (index), from print 325 |
 
-- **Print 2.90–2.91 are missing from this scan** (found 2026-12-13); both carry text. PDF 95 is print 89 and PDF 96 is print 92. The mapping lists them as missing. A repaired copy with placeholders (hash `NWYENH4ylTvJgz1j43fqKuqsbuI=`, 399 pages) was uploaded to SharePoint 2026-12-14. A rebuild with 324 as a blank page (`h7mUuoUgYcdUtCYGuHHbEgSJNNU=`, same pages) is not uploaded yet; it needs a rescan of the two pages.
+- **Print 2.90–2.91 are missing from this scan** (found 2026-12-13); both carry text. PDF 95 is print 89 and PDF 96 is print 92. The mapping lists them as missing. A repaired copy with placeholders (hash `NWYENH4ylTvJgz1j43fqKuqsbuI=`, 399 pages) was uploaded to SharePoint 2026-12-14. A rebuild with 324 as a blank page (`h7mUuoUgYcdUtCYGuHHbEgSJNNU=`, same pages) replaced it on SharePoint the same day. Print 2.90–2.91 still need a rescan.
 - Print 324 is missing too: PDF 327 is print 323, the last page of the book, and PDF 328 is print 325, where the index opens. It is taken to be blank: [fsnow, 2026-12-14] "print 324 is probably blank. The index usually follows the last text page (niṭṭhitā) so a one-page back matter page of some different type is unlikely. Let's assume blank"
 
 ### 1957 edition/4 - Atthakatha/Pārājikakaṇḍa-aṭṭhakathā-1.pdf
