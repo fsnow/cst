@@ -724,6 +724,14 @@ public class Sources
 		addSource("e0810n.nrf.xml", SourceType.BurmeseAnya, 21, $"{BurmeseAnyaByakarana}/11. Abhidhānappadīpikāṭīkā.pdf");
 		addSource("e0811n.nrf.xml", SourceType.BurmeseAnya, 59, $"{BurmeseAnyaByakarana}/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf");
 		addSourceVersions("e0811n.nrf.xml", SourceType.BurmeseAnya, "k9xBQOYvUMDjuKy8egBBCIgF2Yc=");
+		// e0813n holds both volumes of the Bālāvatāra (VipassanaTech/tipitaka-xml#3413): [fsnow, 2026-12-15] "We decided to
+		// merge the new vol 2 book into vol 1. So that will be another book with one XML to 2 PDFs." Volume 1's page markers
+		// are 1.NNNN, volume 2's 2.NNNN. Volume 1's PDF was uploaded 2026-12-16, its duplicate scans already dropped: print 1
+		// at PDF 160. Volume 2's PDF is the one unlinked from e0813n in #841 when the XML held volume 1 alone, renamed
+		// 2026-12-16 from "14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf". Checked on screen 2026-12-16: volume 1 print
+		// 1/128/254/256 at PDF 160/287/413/415; volume 2 print 1/200/395 at PDF 33/232/427.
+		addSource("e0813n.nrf.xml", SourceType.BurmeseAnya, 160, $"{BurmeseAnyaByakarana}/14a. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-1).pdf");
+		addVolume("e0813n.nrf.xml", SourceType.BurmeseAnya, 2, 33, $"{BurmeseAnyaByakarana}/14b. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-2).pdf", new[] { 69 }, extraPagesAfter: new[] { 116, 116 });
 
 		// Nīti. e1002 (Nītimañjarī), e1005 (Lokanīti), e1006 (Suttantanīti) have no PDF.
 		addSource("e1001n.nrf.xml", SourceType.BurmeseAnya, 31, $"{BurmeseAnyaNiti}/6. Kavidappaṇanīti.pdf");
@@ -994,6 +1002,12 @@ public class Sources
 		// off mid-sentence at the foot of 185, before the press notice.
 		addSourceVersions("e0702n.nrf.xml", SourceType.BurmeseAnya, "m+5v4AG4s4WbEQEpPQ/ggwDpaT8=");
 		addVersion("e0702n.nrf.xml", SourceType.BurmeseAnya, new[] { "jhjEF3U+5MZM12s8GX7BWa31sg0=" }, 16, missingPages: null, extraPagesAfter: null, pageOverrides: null);
+		// Anya/6. Byākaraṇa gantha-saṅgaho/14a. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-1).pdf (e0813n volume 1)
+		addSourceVersions("e0813n.nrf.xml", SourceType.BurmeseAnya, "rK2criZgOVrqHKFKu9vgKyCYt8Y=");
+		// Anya/6. Byākaraṇa gantha-saṅgaho/14b. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-2).pdf (e0813n volume 2): the
+		// original scan, its repaired copy, and the copy SharePoint had by 2026-12-15 (bBhy…), print 1 at PDF 33 in both.
+		addVolumeSourceVersions("e0813n.nrf.xml", SourceType.BurmeseAnya, 2, "2SPnZE1BbY8ZleBOrVCALD/1Yhg=");
+		addVolumeVersion("e0813n.nrf.xml", SourceType.BurmeseAnya, 2, new[] { "rxRN4wHckH93esplANU/OzBwSRc=", "bBhySsq+hAHOfRbOymAlCr7yKPE=" }, 33);
 		// Anya/6. Byākaraṇa gantha-saṅgaho/4. Saddanītippakaraṇaṃ (dhātumālā).pdf
 		addSourceVersions("e0804n.nrf.xml", SourceType.BurmeseAnya, "zI/GF7EHnBfbh6SfcvqvJptCPX8=");
 		addVersion("e0804n.nrf.xml", SourceType.BurmeseAnya, new[] { "bXLU2EihugNPUJUiGrCsLY6Ggbs=" }, 8, missingPages: null, extraPagesAfter: null, pageOverrides: null);

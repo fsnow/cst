@@ -438,7 +438,7 @@ Path: `01 - Burmese-CST/Anya/6. Byākaraṇa gantha-saṅgaho/`
 | e0809n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 9 | Shared PDF with e0808n, e0811n |
 | e0810n.nrf.xml | 11. Abhidhānappadīpikāṭīkā.pdf | 21 |  |
 | e0811n.nrf.xml | 9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 59 | Shared PDF with e0808n, e0809n; XML markers are print − 52 (title page PDF 213); no PDF button appears (#842) |
-| e0813n.nrf.xml | — | — | No source. 14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf is Part 2 (from §270, the Ākhyātakaṇḍa); e0813n is Part 1 (§1–269), and SharePoint has no Part 1 PDF (#841) |
+| e0813n.nrf.xml | 14a. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-1).pdf; 14b. … (Vol-2).pdf | 160; 33 | Two volumes in one XML (VipassanaTech/tipitaka-xml#3413): markers 1.NNNN open Vol-1, 2.NNNN open Vol-2 |
 
 ### 7. Nīti-gantha-saṅgaho
 
