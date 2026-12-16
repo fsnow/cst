@@ -2274,6 +2274,8 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
+			// Both volumes, with a chapter div per kaṇḍa (VipassanaTech/tipitaka-xml#3413).
+			book.ChapterListTypes = "chapter";
 			// unlinked
 			bookList.Add(book);
 

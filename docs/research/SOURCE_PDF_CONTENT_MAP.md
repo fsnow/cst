@@ -214,7 +214,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | e0807n | Anya/6. Byākaraṇa gantha-saṅgaho/8. Payogasiddhipāṭha.pdf | 322 | 304 | 18 |  |
 | e0808n, e0809n, e0811n | Anya/6. Byākaraṇa gantha-saṅgaho/9. Vuttodaya 10. Abhidhānappadīpikāpātha 12. Subodhālaṅkāro.pdf | 263 | 144 | 119 |  |
 | e0810n | Anya/6. Byākaraṇa gantha-saṅgaho/11. Abhidhānappadīpikāṭīkā.pdf | 763 | 621 | 142 |  |
-| e0813n | Anya/6. Byākaraṇa gantha-saṅgaho/14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf | 559 | 256 | 303 |  |
+| e0813n | Anya/6. Byākaraṇa gantha-saṅgaho/14b. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-2).pdf | 559 | 395 | 164 | Volume 2; volume 1 is 14a (Vol-1).pdf |
 | e1001n | Anya/7. Nīti-gantha-saṅgaho/6. Kavidappaṇanīti.pdf | 278 | 229 | 49 |  |
 | e1003n | Anya/7. Nīti-gantha-saṅgaho/5. Dhammanīti.pdf | 152 | 147 | 5 |  |
 | e1004n | Anya/7. Nīti-gantha-saṅgaho/4. Mahārahanīti.pdf | 120 | 112 | 8 |  |
@@ -2463,22 +2463,25 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 
 - **XML fix (tipitaka-xml): three missing page markers.** Print 230, 538 and 556 (PDF 250, 558, 576) are text pages with no marker in the XML; the other session is adding them. [fsnow, 2026-12-07: "print 230 with text. The other session will add that marker."] The straight-run mapping is already correct, because every page is in the scan. [observed]
 
-### Anya/6. Byākaraṇa gantha-saṅgaho/14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf
+### Anya/6. Byākaraṇa gantha-saṅgaho/14a. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-1).pdf
 
-559 PDF pages · hash `rxRN4wHckH93esplANU/OzBwSRc=` · books: e0813n · status: checked 2026-12-07: **wrong volume**
+hash `rK2criZgOVrqHKFKu9vgKyCYt8Y=` (uploaded 2026-12-16, duplicate scans already dropped) · books: e0813n volume 1 · status: checked 2026-12-16
+
+- [observed, checked on screen with the maintainer 2026-12-16] Print 1 is PDF 160, 128 is PDF 287, 254 is PDF 413, 256 is PDF 415. The pages between 1 and 160 and after 415 were not looked at.
+
+### Anya/6. Byākaraṇa gantha-saṅgaho/14b. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-2).pdf
+
+559 PDF pages · hashes `2SPnZE1BbY8ZleBOrVCALD/1Yhg=` (original), `rxRN4wHckH93esplANU/OzBwSRc=` (repaired), `bBhySsq+hAHOfRbOymAlCr7yKPE=` (on SharePoint by 2026-12-15; renamed from "14. Bālāvatāra gaṇṭhipadatthavinicchayasāra.pdf" 2026-12-16) · books: e0813n volume 2 · status: checked 2026-12-16
 
 | PDF pages | content |
 |---|---|
 | 1–32 | non-book: front matter |
-| 33–? | Bālāvatāra gaṇṭhipadatthavinicchayasāra **volume 2**, starting at paragraph 270; not e0813n |
-| 289–559 | non-book: back matter |
+| 33–427 | Bālāvatāra gaṇṭhipadatthavinicchayasāra volume 2, print 1–395, from paragraph 270 |
+| 428–559 | not looked at |
 
-- **This PDF is volume 2; e0813n is volume 1.** [fsnow, 2026-12-07: "this PDF is volume two. It starts with para 270. e0813n.nrf.xml ends with 269"]
-  - [observed] e0813n holds paragraphs 1–269, and its markers run 1–256.
-  - The PDF's text opens with the section "5. Ākhyātakaṇḍa"; e0813n's last heading is "4. Taddhitakaṇḍa". [fsnow, 2026-12-07]
-  - [observed] No volume 1 PDF is among the SharePoint PDFs, so e0813n has no matching source.
-  - Today's mapping opens volume 2's pages for e0813n's page numbers, so every page it opens is wrong text.
-- **Decision** [fsnow, 2026-12-07]: "yes, remove the link". [observed] e0813n's source entries are removed from `Sources.cs` (#1198); the volume 2 PDF stays unmapped.
+- **History.** The PDF was linked to e0813n while the XML held volume 1 alone, and opened wrong text: [fsnow, 2026-12-07: "this PDF is volume two. It starts with para 270. e0813n.nrf.xml ends with 269"]. The link was removed (#841, #1198).
+- **Volume 2 merged into e0813n.** [fsnow, 2026-12-15] "We decided to merge the new vol 2 book into vol 1. So that will be another book with one XML to 2 PDFs." [observed] VipassanaTech/tipitaka-xml#3413 appends volume 2 (markers 2.0001–2.0395) and renumbers volume 1's markers to 1.0001–1.0256. Both PDFs are mapped, one per volume.
+- [observed, checked on screen with the maintainer 2026-12-16, version bBhy…] Print 1 is PDF 33, 200 is PDF 232, 395 is PDF 427.
 - Layout: most pages carry Pāli at the top and Burmese below, so the Pāli of one page is short and the markers sit close together. [fsnow]
 
 ### Anya/7. Nīti-gantha-saṅgaho/6. Kavidappaṇanīti.pdf

@@ -96,6 +96,21 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(pdfPage, v.PdfPageFor(print));
         }
 
+        // e0813n holds both volumes of the Bālāvatāra (VipassanaTech/tipitaka-xml#3413), each with its own PDF.
+        [Fact]
+        public void The_Balavatara_opens_each_volumes_own_scan()
+        {
+            var book = Sources.Inst.GetSource("e0813n.nrf.xml", Sources.SourceType.BurmeseAnya)!;
+            Assert.Same(book, book.ForVolume(1));
+            Assert.EndsWith("/14a. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-1).pdf", book.Path);
+            Assert.Equal(160, book.PdfPageFor(1));
+            Assert.Equal(415, book.PdfPageFor(256));
+            var vol2 = book.ForVolume(2)!;
+            Assert.EndsWith("/14b. Bālāvatāra gaṇṭhipadatthavinicchayasāra (Vol-2).pdf", vol2.Path);
+            Assert.Equal(33, vol2.ForVersion("bBhySsq+hAHOfRbOymAlCr7yKPE=").PdfPageFor(1));
+            Assert.Equal(33, vol2.Latest.PdfPageFor(1));
+        }
+
         [Fact]
         public void Each_volume_keeps_the_pages_its_scan_lacks()
         {
@@ -209,7 +224,7 @@ namespace CST.Avalonia.Tests.Models
                         Assert.Equal(v.MissingPages.OrderBy(p => p).Distinct().ToArray(), v.MissingPages);
                         Assert.True(v.PageStart >= 1, $"{book.FileName} volume {number}");
                     }
-            Assert.Equal(17, volumes);
+            Assert.Equal(18, volumes);   // 18 with e0813n volume 1 (no scan)
         }
     }
 }
