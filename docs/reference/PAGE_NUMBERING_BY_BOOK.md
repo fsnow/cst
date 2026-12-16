@@ -306,11 +306,11 @@ no page breaks for that edition; the number is how many it carries.
 | 178 | `e0803n.nrf.xml` | Añña (other) | · | 417 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Saddanītippakaraṇaṃ (Padamālā) |
 | 179 | `e0804n.nrf.xml` | Añña (other) | · | 388 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Saddanītippakaraṇaṃ (Dhātumālā) |
 | 180 | `e0805n.nrf.xml` | Añña (other) | · | 413 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Padarūpasiddhi |
-| 181 | `e0806n.nrf.xml` | Añña (other) | · | 285 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Mogallānapañcikā |
+| 181 | `e0806n.nrf.xml` | Añña (other) | · | 285 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Moggallānapañcikāṭīkā |
 | 182 | `e0807n.nrf.xml` | Añña (other) | · | 304 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Payogasiddhipāṭha |
 | 183 | `e0808n.nrf.xml` | Añña (other) | · | 10 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Vuttodayapāṭha |
-| 184 | `e0809n.nrf.xml` | Añña (other) | · | 99 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Abhidhānappadāpikāpāṭha |
-| 185 | `e0810n.nrf.xml` | Añña (other) | · | 618 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Abhidhānappadāpikāṭīkā |
+| 184 | `e0809n.nrf.xml` | Añña (other) | · | 99 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Abhidhānappadīpikāpāṭha |
+| 185 | `e0810n.nrf.xml` | Añña (other) | · | 618 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Abhidhānappadīpikāṭīkā |
 | 186 | `e0811n.nrf.xml` | Añña (other) | · | 34 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Subodhālaṅkārapāṭha |
 | 187 | `e0812n.nrf.xml` | Añña (other) | · | 355 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Subodhālaṅkāraṭīkā |
 | 188 | `e0813n.nrf.xml` | Añña (other) | · | 187 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Bālāvatāra Gaṇṭhipadatthavinicchayasāra |
