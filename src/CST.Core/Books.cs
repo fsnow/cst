@@ -2200,7 +2200,7 @@ namespace CST
 			book = new Book();
 			book.Index = 181;
 			book.FileName = "e0806n.nrf.xml";
-			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/मोगल्‍लानपञ्‍चिका";
+			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/मोग्गल्‍लानपञ्‍चिकाटीका";
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
@@ -2230,7 +2230,7 @@ namespace CST
 			book = new Book();
 			book.Index = 184;
 			book.FileName = "e0809n.nrf.xml";
-			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/अभिधानप्पदापिकापाठ";
+			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/अभिधानप्पदीपिकापाठ";
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
@@ -2240,7 +2240,7 @@ namespace CST
 			book = new Book();
 			book.Index = 185;
 			book.FileName = "e0810n.nrf.xml";
-			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/अभिधानप्पदापिकाटीका";
+			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/अभिधानप्पदीपिकाटीका";
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
