@@ -124,7 +124,7 @@ namespace CST.Conversion
                 return khmerStr;
 
             int n = khmerStr.Length;
-            var buf = new char[n]; // each input char -> at most 1 Deva char (the 2-char "aa" collapses to 1)
+            var buf = new char[n * 2]; // each input char -> at most 2 Deva chars (a viriam before a consonant)
             int k = 0;
             for (int i = 0; i < n; i++)
             {
@@ -140,6 +140,12 @@ namespace CST.Conversion
                     else buf[k++] = (char)0x0905;
                     continue;
                 }
+                if (c == 0x17D1 && i + 1 < n && khmerStr[i + 1] >= 0x1780 && khmerStr[i + 1] <= 0x17A1)
+                {
+                    // viriam before a consonant: a virama that does not join (#1206)
+                    buf[k++] = (char)0x094D; buf[k++] = (char)0x200C;
+                    continue;
+                }
                 char m = (c < MapLen) ? charMap[c] : '\0';
                 buf[k++] = (m != '\0') ? m : c;
             }
@@ -153,6 +159,9 @@ namespace CST.Conversion
         /// </summary>
         public static string ConvertReference(string khmerStr)
         {
+            // A viriam before a consonant is a virama that does not join: virama + ZWNJ. (#1206)
+            khmerStr = System.Text.RegularExpressions.Regex.Replace(khmerStr, "\u17D1(?=[\u1780-\u17A1])", "\u094D\u200C");
+
             StringBuilder sb = new StringBuilder();
             int i = 0;
 

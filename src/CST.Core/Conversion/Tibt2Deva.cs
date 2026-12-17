@@ -150,6 +150,9 @@ namespace CST.Conversion
             tibtStr = tibtStr.Replace("\u0F61\u0FBB", "\u0F61\u0FB1");       // yya
             tibtStr = tibtStr.Replace("\u0F5D\u0FBA", "\u0F5D\u0FAD");       // vva
             tibtStr = tibtStr.Replace("\u0F0B", "");                          // remove intersyllabic tsheg
+            // A halant still before a consonant (not jjha/yha/vha, handled above; not the vowel carrier U+0F68)
+            // does not join: virama + ZWNJ. (#1206)
+            tibtStr = Regex.Replace(tibtStr, "\u0F84(?=[\u0F40-\u0F67\u0F69-\u0F6C])", "\u094D\u200C");
 
             var sb = new StringBuilder(tibtStr.Length);
             int i = 0;
@@ -223,6 +226,10 @@ namespace CST.Conversion
 
             // Remove intersyllabic tsheg (U+0F0B)
             tibtStr = tibtStr.Replace("\u0F0B", "");
+
+            // A halant still before a consonant (not jjha/yha/vha, handled above; not the vowel carrier U+0F68)
+            // does not join: virama + ZWNJ. (#1206)
+            tibtStr = Regex.Replace(tibtStr, "\u0F84(?=[\u0F40-\u0F67\u0F69-\u0F6C])", "\u094D\u200C");
 
             StringBuilder sb = new StringBuilder();
             int i = 0;

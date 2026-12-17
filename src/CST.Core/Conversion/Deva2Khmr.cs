@@ -151,6 +151,8 @@ namespace CST.Conversion
         {
             // A visible halant (no consonant after it) is the viriam, not the subscript-forming coeng. (#1048)
             devStr = Halant.VisibleVirama.Replace(devStr, "\u17D1");
+            // A virama + ZWNJ does not join: the viriam, not the coeng, before the next consonant. (#1206)
+            devStr = devStr.Replace("\u094D\u200C", "\u17D1");
 
             StringBuilder sb = new StringBuilder();
             foreach (char c in devStr.ToCharArray())
@@ -183,7 +185,8 @@ namespace CST.Conversion
                 if (c == 0x200C || c == 0x200D) // ZWNJ / ZWJ -> removed (map to "" in the reference)
                     continue;
 
-                if (c == 0x094D && Halant.IsVisibleAt(devStr, i)) // visible halant -> viriam (#1048)
+                // A visible halant (#1048), or a virama + ZWNJ that does not join (#1206) -> viriam
+                if (c == 0x094D && (Halant.IsVisibleAt(devStr, i) || (i + 1 < n && devStr[i + 1] == 0x200C)))
                 {
                     buf[k++] = (char)0x17D1;
                     continue;

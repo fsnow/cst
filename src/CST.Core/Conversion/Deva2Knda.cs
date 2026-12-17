@@ -119,7 +119,7 @@ namespace CST.Conversion
             deva2Knda['\u096F'] = '\u0CEF';
 
             // zero-width joiners
-            deva2Knda['\u200C'] = ""; // ZWNJ (remove)
+            deva2Knda['\u200C'] = "\u200C"; // ZWNJ kept: after a virama it keeps the virama visible, with no conjunct (#1206)
             deva2Knda['\u200D'] = ""; // ZWJ (remove)
 
             // Build the fast lookup table from the same data (#86).
@@ -179,7 +179,7 @@ namespace CST.Conversion
             for (int i = 0; i < n; i++)
             {
                 char c = devStr[i];
-                if (c == 0x200C || c == 0x200D) // ZWNJ / ZWJ -> removed (map to "" in the reference)
+                if (c == 0x200D) // ZWJ -> removed; ZWNJ passes through, as in the reference (#1206)
                     continue;
 
                 string? m = (c < MapLen) ? map[c] : null;

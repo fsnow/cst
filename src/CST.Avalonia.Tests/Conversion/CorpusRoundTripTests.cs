@@ -55,10 +55,15 @@ public class CorpusRoundTripTests
             var lines = File.ReadAllText(f).Split('\n');
             foreach (var line in lines)
             {
+                var raw = back(to(line));
                 var expected = Norm(line);
-                var got = Norm(back(to(line)));
+                var got = Norm(raw);
                 if (got != expected && misses.Count < 20)
                     misses.Add($"{Path.GetFileName(f)}: {Snip(expected, got)}");
+                // Norm drops joiners, so check separately that the way back never adds a ZWNJ the source lacks:
+                // a reverse converter writes one only for a visible virama before a consonant (#1206)
+                if (raw.Count(c => c == '\u200C') > line.Count(c => c == '\u200C') && misses.Count < 20)
+                    misses.Add($"{Path.GetFileName(f)}: ZWNJ added: {Snip(line, raw)}");
             }
         }
         Assert.True(misses.Count == 0, $"{script}: lines that did not round-trip:\n" + string.Join("\n", misses));

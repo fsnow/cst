@@ -173,10 +173,13 @@ namespace CST.Conversion
                 }
 
                 // asat not followed by the stacking virama is a visible halant; before U+1039 it is the
-                // kinzi's killer and is dropped. (#1048)
+                // kinzi's killer and is dropped. (#1048) Directly before a consonant it is a virama that does
+                // not join, so a ZWNJ follows it. (#1206)
                 if (c == 0x103A && next != 0x1039)
                 {
                     k = EmitDeva(buf, k, (char)0x094D, ref prevC2Index, ref prevC1, ref prevC2);
+                    if ((next >= 0x1000 && next <= 0x1020) || next == 0x103F)
+                        k = EmitDeva(buf, k, (char)0x200C, ref prevC2Index, ref prevC1, ref prevC2);
                     continue;
                 }
 
@@ -250,6 +253,10 @@ namespace CST.Conversion
 
             // dependent e plus dependent sign aa = dependent o
 			str = str.Replace("\u1031\u102C", "\u094B");
+
+            // asat directly before a consonant is a virama that does not join: virama + ZWNJ, as the corpus encodes
+            // it (e0201n). A stacked conjunct uses U+1039, and kinzi's asat is followed by U+1039. (#1206)
+            str = Regex.Replace(str, "\u103A(?=[\u1000-\u1020\u103F])", "\u094D\u200C");
 
             // asat not followed by the stacking virama is a visible halant (#1048)
             str = Regex.Replace(str, "\u103A(?!\u1039)", "\u094D");

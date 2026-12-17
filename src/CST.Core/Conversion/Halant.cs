@@ -11,8 +11,10 @@ namespace CST.Conversion
     /// restored under #1046 add more (āsīd, yad). Scripts whose virama also forms conjuncts, such as Myanmar
     /// and Khmer, have a separate visible sign for this case, so a converter has to tell the two apart.</para>
     ///
-    /// <para>A virama followed by ZWJ or ZWNJ and then a consonant still forms a conjunct: the joiners only
-    /// choose its shape. So joiners are skipped when looking for the next consonant.</para>
+    /// <para>Joiners are skipped when looking for the next consonant, so a virama + ZWJ or ZWNJ + consonant
+    /// is not a visible halant in this sense. A virama + ZWNJ is not a conjunct, though: Myanmar writes it as the
+    /// asat, Khmer as the viriam and Tibetan as a visible halant, and Bengali, Gujarati, Gurmukhi, Kannada,
+    /// Malayalam, Odia and Telugu keep the ZWNJ (#1206).</para>
     /// </summary>
     public static class Halant
     {
