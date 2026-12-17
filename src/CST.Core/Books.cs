@@ -1870,6 +1870,8 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
 			// unlinked
+			// Each work in the file is a book div (VipassanaTech/tipitaka-xml#3412), listed by its title (#1065).
+			book.ChapterListTypes = "book";
 			bookList.Add(book);
 
 			book = new Book();
@@ -1900,6 +1902,8 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
 			// unlinked
+			// Each work in the file is a book div (VipassanaTech/tipitaka-xml#3412), listed by its title (#1065).
+			book.ChapterListTypes = "book";
 			bookList.Add(book);
 
 			book = new Book();
