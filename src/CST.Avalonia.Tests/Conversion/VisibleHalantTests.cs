@@ -58,7 +58,7 @@ public class VisibleHalantTests
         "\u0938\u0919\u094D\u0918",                   // saṅgha: Myanmar kinzi
         "\u092C\u0941\u0926\u094D\u0927",             // buddha: stacked
         "\u0915\u094D\u200D\u0915",                   // kka with ZWJ: still a conjunct
-        "\u092F\u0926\u094D\u200C\u0927",             // ZWNJ between virama and consonant: still a conjunct
+        // A virama + ZWNJ + consonant is no longer a conjunct in Myanmar or the Indic scripts: see ZwnjTests (#1206).
     };
 
     private sealed record Pair(

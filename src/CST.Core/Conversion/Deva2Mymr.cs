@@ -152,6 +152,9 @@ namespace CST.Conversion
         {
             // A visible halant (no consonant after it) is the asat, not the stacking virama. (#1048)
             devStr = Halant.VisibleVirama.Replace(devStr, "\u103A");
+            // A virama followed by ZWNJ does not join: it is the asat before the next consonant, never the stacked
+            // form or kinzi, as the print has it (e0201n: nga, asat, ka). (#1206)
+            devStr = devStr.Replace("\u094D\u200C", "\u103A");
 
             StringBuilder sb = new StringBuilder();
             foreach (char c in devStr.ToCharArray())
@@ -222,7 +225,8 @@ namespace CST.Conversion
                 if (c == 0x200C || c == 0x200D) // ZWNJ / ZWJ -> removed (virama maps to a real Myanmar char)
                     continue;
 
-                if (c == 0x094D && Halant.IsVisibleAt(devStr, i)) // visible halant -> asat (#1048)
+                // A visible halant (#1048), or a virama + ZWNJ that does not join (#1206) -> asat
+                if (c == 0x094D && (Halant.IsVisibleAt(devStr, i) || (i + 1 < n && devStr[i + 1] == 0x200C)))
                 {
                     k = Emit(buf, k, (char)0x103A);
                     continue;

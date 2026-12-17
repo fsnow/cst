@@ -150,6 +150,11 @@ namespace CST.Conversion
         /// </summary>
         public static string ConvertReference(string devStr)
         {
+            // A source virama + ZWNJ keeps the al-lakuna visible even where Sinhala would join (before ya or ra,
+            // between two ka): a private-use marker after it blocks the joiner fixups below, and is then removed.
+            // [fsnow, 2026-12-17] "Yes, keep the al-lakuna visible" (#1206)
+            devStr = devStr.Replace("\u094D\u200C", "\u094D\uE000");
+
             StringBuilder sb = new StringBuilder();
             foreach (char c in devStr.ToCharArray())
             {
@@ -172,7 +177,7 @@ namespace CST.Conversion
             // change joiners between "kk"
             str = str.Replace("\u0D9A\u0DCA\u200C\u0D9A", "\u0D9A\u0DCA\u200D\u0D9A");
 
-            return str;
+            return str.Replace("\uE000", ""); // (#1206)
         }
 
         // more generalized, reusable conversion method:
@@ -191,6 +196,8 @@ namespace CST.Conversion
             for (int i = 0; i < n; i++)
             {
                 char c = devStr[i];
+                // A ZWNJ right after a virama leaves a marker that blocks the joiner fixups, removed below (#1206)
+                if (c == 0x200C && i > 0 && devStr[i - 1] == 0x094D) { k = Emit(buf, k, (char)0xE000); continue; }
                 if (c == 0x200C || c == 0x200D) // ZWNJ / ZWJ -> removed
                     continue;
 
@@ -198,7 +205,7 @@ namespace CST.Conversion
                 if (m == null) k = Emit(buf, k, c);
                 else for (int j = 0; j < m.Length; j++) k = Emit(buf, k, m[j]);
             }
-            return new string(buf, 0, k);
+            return new string(buf, 0, k).Replace("\uE000", ""); // (#1206)
         }
 
         // Append one Sinhala char, applying the virama-joiner fixups against the buffer tail. (#86)

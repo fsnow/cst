@@ -119,10 +119,10 @@ namespace CST.Conversion
             deva2Mlym['\u096F'] = '\u0D6F';
 
             // zero-width joiners
-            deva2Mlym['\u200C'] = ""; // ZWNJ (remove)
+            deva2Mlym['\u200C'] = "\u200C"; // ZWNJ kept: after a virama it keeps the virama visible, with no conjunct (#1206)
             deva2Mlym['\u200D'] = ""; // ZWJ (remove)
 
-            // Build the fast char table from the same data (single-char values only; ZWNJ/ZWJ "" skipped). (#86)
+            // Build the fast char table from the same data (single-char values only; ZWJ "" skipped; ZWNJ maps to itself, #1206). (#86)
             foreach (var kvp in deva2Mlym)
             {
                 if (kvp.Key >= MapLen) continue;
@@ -166,8 +166,9 @@ namespace CST.Conversion
             string mlym = sb.ToString();
 
             // e and o occur in two forms in Malayalam based on pronunciation.
-            // The short forms occur before double consonants
-            mlym = Regex.Replace(mlym, "([\u0D0F\u0D13\u0D47\u0D4B])([\u0D15-\u0D39]\u0D4D[\u0D15-\u0D39])",
+            // The short forms occur before double consonants, a ZWNJ inside one included: it only stops the
+            // conjunct glyph. [fsnow, 2026-12-17] "Short vowel, as before" (#1206)
+            mlym = Regex.Replace(mlym, "([\u0D0F\u0D13\u0D47\u0D4B])([\u0D15-\u0D39]\u0D4D\u200C?[\u0D15-\u0D39])",
                     new MatchEvaluator(ConvertEOChars), RegexOptions.Compiled);
 
             return mlym;
@@ -190,22 +191,31 @@ namespace CST.Conversion
             for (int i = 0; i < n; i++)
             {
                 char c = devStr[i];
-                if (c == 0x200C || c == 0x200D) // ZWNJ / ZWJ -> removed
+                if (c == 0x200D) // ZWJ -> removed; ZWNJ passes through, as in the reference (#1206)
                     continue;
 
                 char x = (c < MapLen && map[c] != '\0') ? map[c] : c;
                 buf[k++] = x;
 
-                // short e/o before a double consonant: tail is [longVowel, C, virama, C(=x)]
-                if (x >= 0x0D15 && x <= 0x0D39 && k >= 4
-                    && buf[k - 2] == 0x0D4D && buf[k - 3] >= 0x0D15 && buf[k - 3] <= 0x0D39)
+                // short e/o before a double consonant: tail is [longVowel, C, virama, C(=x)], or with a ZWNJ
+                // after the virama [longVowel, C, virama, ZWNJ, C(=x)] (#1206)
+                if (x >= 0x0D15 && x <= 0x0D39)
                 {
-                    switch (buf[k - 4])
+                    int v = -1;
+                    if (k >= 4 && buf[k - 2] == 0x0D4D && buf[k - 3] >= 0x0D15 && buf[k - 3] <= 0x0D39)
+                        v = k - 4;
+                    else if (k >= 5 && buf[k - 2] == 0x200C && buf[k - 3] == 0x0D4D
+                             && buf[k - 4] >= 0x0D15 && buf[k - 4] <= 0x0D39)
+                        v = k - 5;
+                    if (v >= 0)
                     {
-                        case (char)0x0D0F: buf[k - 4] = (char)0x0D0E; break; // e  -> short e
-                        case (char)0x0D13: buf[k - 4] = (char)0x0D12; break; // o  -> short o
-                        case (char)0x0D47: buf[k - 4] = (char)0x0D46; break; // e sign -> short
-                        case (char)0x0D4B: buf[k - 4] = (char)0x0D4A; break; // o sign -> short
+                        switch (buf[v])
+                        {
+                            case (char)0x0D0F: buf[v] = (char)0x0D0E; break; // e  -> short e
+                            case (char)0x0D13: buf[v] = (char)0x0D12; break; // o  -> short o
+                            case (char)0x0D47: buf[v] = (char)0x0D46; break; // e sign -> short
+                            case (char)0x0D4B: buf[v] = (char)0x0D4A; break; // o sign -> short
+                        }
                     }
                 }
             }

@@ -35,13 +35,14 @@ public class OdiaConverterTests
     }
 
     [Fact]
-    public void Joiners_AreRemoved()
+    public void Zwj_IsRemoved_ZwnjIsKept()
     {
-        // kka with ZWJ, as the corpus writes it, and a ZWNJ
+        // kka with ZWJ, as the corpus writes it: the ZWJ is for Devanagari only. A ZWNJ keeps the virama
+        // visible, so it stays (#1206).
         foreach (var conv in ToOrya)
         {
             Assert.Equal("\u0B15\u0B4D\u0B15", conv("\u0915\u094D\u200D\u0915"));
-            Assert.Equal("\u0B15\u0B4D\u0B15", conv("\u0915\u094D\u200C\u0915"));
+            Assert.Equal("\u0B15\u0B4D\u200C\u0B15", conv("\u0915\u094D\u200C\u0915"));
         }
     }
 

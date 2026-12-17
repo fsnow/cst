@@ -117,8 +117,8 @@ namespace CST.Conversion
 
             // The ZWJ in some conjuncts is for Devanagari presentation only. [fsnow] "our addition
             // of 200D is for Devanagari presentation only so if he removed them for Odia then we will too."
-            deva2Orya['\u200C'] = ""; // ZWNJ (remove)
             deva2Orya['\u200D'] = ""; // ZWJ (remove)
+            deva2Orya['\u200C'] = "\u200C"; // ZWNJ kept: after a virama it keeps the virama visible, with no conjunct (#1206)
 
             // Build the fast lookup table from the same data (#86).
             foreach (var kvp in deva2Orya)
@@ -169,7 +169,7 @@ namespace CST.Conversion
             for (int i = 0; i < n; i++)
             {
                 char c = devStr[i];
-                if (c == 0x200C || c == 0x200D) // ZWNJ / ZWJ -> removed (map to "" in the reference)
+                if (c == 0x200D) // ZWJ -> removed; ZWNJ passes through, as in the reference (#1206)
                     continue;
 
                 string? m = (c < MapLen) ? map[c] : null;

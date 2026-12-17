@@ -154,6 +154,9 @@ namespace CST.Conversion
 
             foreach (char c in devStr.ToCharArray())
             {
+                // A ZWNJ is kept through the subjoining below, so a virama + ZWNJ + consonant keeps the halant
+                // visible instead of stacking; it is removed at the end. (#1206)
+                if (c == '\u200C') { sb.Append(c); continue; }
                 if (deva2Tibt.ContainsKey(c))
                     sb.Append(deva2Tibt[c]);
                 else
@@ -179,7 +182,7 @@ namespace CST.Conversion
             tib = tib.Replace("\u0F61\u0FB7", "\u0F61\u0F84\u0F67"); //yha
             tib = tib.Replace("\u0F5D\u0FB7", "\u0F5D\u0F84\u0F67"); //vha
 
-            return tib;
+            return tib.Replace("\u200C", ""); // (#1206)
         }
 
         // more generalized, reusable conversion method:
@@ -202,7 +205,10 @@ namespace CST.Conversion
             for (int i = 0; i < n; i++)
             {
                 char c = devStr[i];
-                if (c == 0x200C || c == 0x200D) { prevRaw = c; continue; } // ZWNJ/ZWJ -> "" (still break adjacency)
+                if (c == 0x200D) { prevRaw = c; continue; } // ZWJ -> "" (still breaks adjacency)
+                // ZWNJ stays in the buffer so it blocks subjoining (virama + ZWNJ keeps the halant visible), and is
+                // dropped at the end, as in the reference. (#1206)
+                if (c == 0x200C) { buf[k++] = c; prevRaw = c; continue; }
 
                 // intersyllabic tsheg between a non-virama char (U+0900-U+094C) and a following independent
                 // vowel or consonant (U+0904-U+0939) - the net effect of the reference's two tsheg passes.
@@ -230,7 +236,7 @@ namespace CST.Conversion
                 else if (x == 0x0FB7 && prev == 0x0F5D) { outp[o++] = (char)0x0F84; outp[o++] = (char)0x0F67; } // vha
                 else outp[o++] = x;
             }
-            return new string(outp, 0, o);
+            return new string(outp, 0, o).Replace("\u200C", ""); // (#1206)
         }
 
         // Append one Tibetan char, subjoining halant (U+0F84) + base consonant (U+0F40..U+0F67) into the
