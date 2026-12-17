@@ -60,7 +60,7 @@
             <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
 
                 <!-- Script Selector -->
-                <ComboBox ItemsSource="{Binding AvailableScripts}"
+                <ComboBox ItemsSource="{Binding AvailableScripts}" Classes="bookToolbarMenu"
                           SelectedItem="{Binding BookScript}"
                           MinWidth="120"
                           Margin="5"
@@ -81,7 +81,7 @@
                      row and shifting the WebView viewport mid-navigation. A constant width (within the
                      old envelope, so never wider than before) keeps the toolbar stable; long chapter
                      names ellipsize via the item template. (#196) -->
-                <ComboBox ItemsSource="{Binding Chapters}"
+                <ComboBox ItemsSource="{Binding Chapters}" Classes="bookToolbarMenu"
                           SelectedItem="{Binding SelectedChapter}"
                           Width="200"
                           Margin="5"
@@ -143,28 +143,49 @@
                     </ToggleButton>
                 </StackPanel>
 
-                <!-- Book Type Navigation (Mula/Atthakatha/Tika) -->
-                <StackPanel Orientation="Horizontal" Margin="5" VerticalAlignment="Center"
-                            IsVisible="{Binding HasLinkedBooks}">
-                    <Button Command="{Binding OpenMulaCommand}"
-                            IsEnabled="{Binding HasMula}"
-                            ToolTip.Tip="Open root text" Margin="2"
-                            AutomationProperties.AutomationId="book.open-mula">
-                        <TextBlock Text="Mula"/>
-                    </Button>
-                    <Button Command="{Binding OpenAtthakathaCommand}"
-                            IsEnabled="{Binding HasAtthakatha}"
-                            ToolTip.Tip="Open commentary" Margin="2"
-                            AutomationProperties.AutomationId="book.open-atthakatha">
-                        <TextBlock Text="Aṭṭha"/>
-                    </Button>
-                    <Button Command="{Binding OpenTikaCommand}"
-                            IsEnabled="{Binding HasTika}"
-                            ToolTip.Tip="Open sub-commentary" Margin="2"
-                            AutomationProperties.AutomationId="book.open-tika">
-                        <TextBlock Text="Ṭīkā"/>
-                    </Button>
-                </StackPanel>
+                <!-- Order: Sources, Links, Footnotes. [fsnow, 2026-12-17] "change the order: Sources, Links, Footnotes" -->
+                <!-- View Source: one Sources button listing the book's source PDFs, the same for one source as
+                     for several (#1214). [fsnow, 2026-12-17] "a button that says "Sources" with a dropdown of
+                     the available sources", and "same UI even for one source". -->
+                <Button IsVisible="{Binding HasSources}" Margin="7,5,5,5" VerticalAlignment="Center"
+                        ToolTip.Tip="View a source PDF"
+                        AutomationProperties.AutomationId="book.sources"
+                        AutomationProperties.Name="Sources">
+                    <TextBlock Text="Sources"/>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="bookToolbarMenu" ItemsSource="{Binding AvailableSources}">
+                            <MenuFlyout.ItemContainerTheme>
+                                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"
+                                              x:DataType="vm:BookDisplayViewModel+SourceButton">
+                                    <Setter Property="Header" Value="{Binding Label}"/>
+                                    <Setter Property="Command" Value="{Binding Command}"/>
+                                    <Setter Property="CommandParameter" Value="{Binding SourceType}"/>
+                                </ControlTheme>
+                            </MenuFlyout.ItemContainerTheme>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+
+                <!-- Linked books: one Links button listing the Mūla, Aṭṭhakathā and Ṭīkā this book has (#1214).
+                     [fsnow, 2026-12-17] "let's make the same change for the Mula/Attha/Tika buttons. It will be
+                     called "Links"." Each opens the linked book at the matching paragraph, as the buttons did. -->
+                <Button IsVisible="{Binding HasLinkedBooks}" Margin="7,5,5,5" VerticalAlignment="Center"
+                        ToolTip.Tip="Open a linked text: root text, commentary or sub-commentary"
+                        AutomationProperties.AutomationId="book.links"
+                        AutomationProperties.Name="Links">
+                    <TextBlock Text="Links"/>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="bookToolbarMenu" ItemsSource="{Binding LinkItems}">
+                            <MenuFlyout.ItemContainerTheme>
+                                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"
+                                              x:DataType="vm:BookDisplayViewModel+LinkItem">
+                                    <Setter Property="Header" Value="{Binding Label}"/>
+                                    <Setter Property="Command" Value="{Binding Command}"/>
+                                </ControlTheme>
+                            </MenuFlyout.ItemContainerTheme>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
 
                 <!-- #224: Footnotes (variant readings) toggle — permanent, every book has notes -->
                 <StackPanel Orientation="Horizontal" Margin="5" VerticalAlignment="Center">
@@ -175,25 +196,6 @@
                         <TextBlock Text="Footnotes"/>
                     </ToggleButton>
                 </StackPanel>
-
-                <!-- View Source PDF buttons: one per source the book actually has (1957 / 2010 / PDF). -->
-                <ItemsControl ItemsSource="{Binding AvailableSources}" Margin="5" VerticalAlignment="Center"
-                              AutomationProperties.AutomationId="book.sources">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Command="{Binding $parent[ItemsControl].((vm:BookDisplayViewModel)DataContext).ShowSourceCommand}"
-                                    CommandParameter="{Binding SourceType}"
-                                    ToolTip.Tip="View source PDF" Margin="2">
-                                <TextBlock Text="{Binding Label}"/>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
 
                 <!-- #628: book information. Requested for text-correction work — an error found while
                      reading has to be reported against the SOURCE FILE, and the reader was the one tool in
@@ -214,7 +216,7 @@
                             AutomationProperties.Name="Book information">
                         <TextBlock Text="i" FontWeight="Bold"/>
                         <Button.Flyout>
-                            <Flyout Placement="BottomEdgeAlignedLeft">
+                            <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="bookToolbarMenu">
                                 <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*"
                                       MaxWidth="460">
                                     <Grid.Styles>

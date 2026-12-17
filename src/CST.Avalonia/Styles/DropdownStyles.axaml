@@ -19,4 +19,24 @@
         <Setter Property="OverlayDismissEventPassThrough" Value="True" />
     </Style>
 
+    <!-- The book toolbar's Sources and Links menus (#1214, #1234) and its book-information flyout open over the
+         book's text. A darker border sets them off from it: [fsnow, 2026-12-17] "is there any styling we can do
+         around the dropdown menu that sets it off from the book in the background? For example, a darker
+         border ?", and: "Can we apply the border styling to the "i" information button". The brush is the
+         theme's, so it holds in light and dark. -->
+    <Style Selector="MenuFlyoutPresenter.bookToolbarMenu">
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="FlyoutPresenter.bookToolbarMenu">
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- The script and chapter lists: [fsnow, 2026-12-17] "How about the script and chapter list dropdowns ?"
+         Their list is the Fluent ComboBox template's PopupBorder. -->
+    <Style Selector="ComboBox.bookToolbarMenu /template/ Border#PopupBorder">
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
 </Styles>

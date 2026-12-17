@@ -86,4 +86,59 @@ public class DropdownStylesTests
             window.Close();
         }
     }
+
+    // The book toolbar's Sources and Links menus get a darker border, in both themes (#1214).
+    [AvaloniaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Book_toolbar_menus_have_a_darker_border(string variant)
+    {
+        var theme = variant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        var menu = new MenuFlyoutPresenter { ItemsSource = new[] { "one" } };
+        menu.Classes.Add("bookToolbarMenu");
+        var plain = new MenuFlyoutPresenter { ItemsSource = new[] { "one" } };
+        var window = StyleProbe.Show(new StackPanel { Children = { menu, plain } }, theme);
+        try
+        {
+            StyleProbe.AssertStyled(menu, TemplatedControl.BorderBrushProperty,
+                StyleProbe.Brush(menu, "SystemControlForegroundBaseMediumBrush"),
+                "The toolbar menu's border is not the darker theme brush.");
+            Assert.Equal(new Thickness(1), menu.BorderThickness);
+            StyleProbe.AssertNotStyled(plain, TemplatedControl.BorderBrushProperty,
+                StyleProbe.Brush(menu, "SystemControlForegroundBaseMediumBrush"),
+                "The rule reached a menu without the class.");
+
+            // The book-information button's flyout is a plain Flyout, so it has its own rule.
+            var info = new FlyoutPresenter { Content = new TextBlock { Text = "info" } };
+            info.Classes.Add("bookToolbarMenu");
+            ((StackPanel)menu.Parent!).Children.Add(info);
+            StyleProbe.Pump(window);
+            StyleProbe.AssertStyled(info, TemplatedControl.BorderBrushProperty,
+                StyleProbe.Brush(info, "SystemControlForegroundBaseMediumBrush"),
+                "The information flyout's border is not the darker theme brush.");
+            Assert.Equal(new Thickness(1), info.BorderThickness);
+
+            // The script and chapter lists are combo boxes: the rule reaches the border of their dropdown.
+            var combo = new ComboBox { ItemsSource = new[] { "one" } };
+            combo.Classes.Add("bookToolbarMenu");
+            var plainCombo = new ComboBox { ItemsSource = new[] { "one" } };
+            ((StackPanel)menu.Parent!).Children.Add(combo);
+            ((StackPanel)menu.Parent!).Children.Add(plainCombo);
+            StyleProbe.Pump(window);
+            // The list lives in the template's popup, whose child is the PopupBorder.
+            var border = Assert.IsType<Border>(StyleProbe.TemplatePart<Popup>(combo, "PART_Popup").Child);
+            Assert.Equal("PopupBorder", border.Name);
+            StyleProbe.AssertStyled(border, Border.BorderBrushProperty,
+                StyleProbe.Brush(combo, "SystemControlForegroundBaseMediumBrush"),
+                "The toolbar combo box's dropdown border is not the darker theme brush.");
+            Assert.Equal(new Thickness(1), border.BorderThickness);
+            StyleProbe.AssertNotStyled(Assert.IsType<Border>(StyleProbe.TemplatePart<Popup>(plainCombo, "PART_Popup").Child), Border.BorderBrushProperty,
+                StyleProbe.Brush(combo, "SystemControlForegroundBaseMediumBrush"),
+                "The rule reached a combo box without the class.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 }

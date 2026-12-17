@@ -67,6 +67,10 @@ public class ThemeDictionaryParityTests
         // Fluent's Button ControlTheme resources, which this scan does not read. Resolution is asserted by
         // AiAssistantPanelIconStyleTests (UiTests), which looks it up under a live FluentTheme.
         "ButtonForegroundDisabled",
+
+        // Fluent's, for the book toolbar's dropdown borders (#1234). Resolution in light and dark is asserted
+        // by DropdownStylesTests (UiTests) under a live FluentTheme.
+        "SystemControlForegroundBaseMediumBrush",
     };
 
     /// <summary>Our own, declared in App.axaml outside the theme dictionaries.</summary>
