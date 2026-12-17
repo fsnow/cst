@@ -32,7 +32,8 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             [Description("Optional reference to scroll to. PREFER a page anchor — 'V1.0023' = edition letter "
                 + "(V=VRI, M=Myanmar, P=PTS, T=Thai), volume, then the page zero-padded to 4 digits. A paragraph "
                 + "anchor ('para5') or chapter id also work, but paragraph numbers repeat in many books, so a "
-                + "page anchor is far more likely to land where you meant.")]
+                + "page anchor is far more likely to land where you meant. In a book whose texts repeat page numbers "
+                + "(abh02t, abh06t, abh09t, abh03a), append the text's id to choose one: 'M0.0100_abh2a'; the note names the texts.")]
             string? anchor = null,
             [Description("Optional query whose matches are highlighted in the book — same syntax as the 'search' tool.")]
             string? terms = null,

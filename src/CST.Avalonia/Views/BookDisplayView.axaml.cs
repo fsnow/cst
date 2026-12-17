@@ -1984,9 +1984,12 @@ public partial class BookDisplayView : UserControl
                                     var position = Math.round(rect.top + window.pageYOffset);
                                     // A book that holds several texts may number each from page 1, so a name can
                                     // occur more than once (#1205). Every marker goes in the sorted list, with the
-                                    // div of the text it is in; the by-name map keeps the first, which is the one
-                                    // a lookup by name finds.
-                                    if (!(anchor.name in this.pageAnchors)) this.pageAnchors[anchor.name] = position;
+                                    // div of the text it is in. The by-name map, which the reading position (#434)
+                                    // is built from, keys a marker inside a text by its id, which names the text
+                                    // (M0.0100_abh2a), so each text's pages are there to save and restore (#1215).
+                                    // A name that still repeats keeps the first, the one a lookup by name finds.
+                                    var key = anchor.id || anchor.name;
+                                    if (!(key in this.pageAnchors)) this.pageAnchors[key] = position;
                                     if (this.sortedPageAnchors[prefix]) {{
                                         this.sortedPageAnchors[prefix].push({{ name: anchor.name, position: position,
                                             div: anchor.getAttribute('data-div') || '' }});
@@ -4030,6 +4033,9 @@ public partial class BookDisplayView : UserControl
                 (function() {{
                     try {{
                         var element = document.getElementById({anchorJson}) || document.querySelector('a[name=' + JSON.stringify({anchorJson}) + ']');
+                        // A page in a named text (M0.0100_abh2a) that this text lacks: the page wherever it is (#1215).
+                        var bare = !element && /^([VMPTO]\d+\.\d+)_/.exec({anchorJson});
+                        if (bare) element = document.querySelector('a[name=' + JSON.stringify(bare[1]) + ']');
                         if (element) {{
                             element.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
                         }}
@@ -4315,6 +4321,9 @@ public partial class BookDisplayView : UserControl
                         var anchor = document.querySelector('a[name=' + JSON.stringify(__a) + ']') ||
                                     document.querySelector('a[id=' + JSON.stringify(__a) + ']') ||
                                     document.getElementById(__a);
+                        // A page in a named text (M0.0100_abh2a) that this text lacks: the page wherever it is (#1215).
+                        var __bare = !anchor && /^([VMPTO]\d+\.\d+)_/.exec(__a);
+                        if (__bare) anchor = document.querySelector('a[name=' + JSON.stringify(__bare[1]) + ']');
 
                         if (anchor) {{
                             anchor.scrollIntoView({{ behavior: ""instant"", block: ""start"" }});
@@ -4589,7 +4598,10 @@ public partial class BookDisplayView : UserControl
         var script = $@"
             (function() {{
                 var find = function(name) {{
-                    return document.querySelector('a[name=' + JSON.stringify(name) + ']') || document.getElementById(name);
+                    var el = document.querySelector('a[name=' + JSON.stringify(name) + ']') || document.getElementById(name);
+                    // A page named with its text (M0.0100_abh2a, #1215) whose text id has since changed: the bare page.
+                    var bare = !el && /^([VMPTO]\d+\.\d+)_/.exec(name);
+                    return el || (bare ? document.querySelector('a[name=' + JSON.stringify(bare[1]) + ']') : null);
                 }};
                 var aEl = find({aboveJson}), bEl = find({belowJson});
                 if (aEl) {{

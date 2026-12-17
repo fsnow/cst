@@ -332,14 +332,31 @@ namespace CST.Search
         /// composed: the HTML anchor is <c>ed + @n</c> matched exactly, so "V1.23" and "V1.0023" address the
         /// same page but only one of them resolves. (#187)
         /// </summary>
-        public bool TryGetPageAnchor(PageEdition edition, int volume, int number, out string rawN)
+        public bool TryGetPageAnchor(PageEdition edition, int volume, int number, out string rawN) =>
+            TryGetPageAnchor(edition, volume, number, null, out rawN);
+
+        /// <summary>
+        /// As above, in the text whose book div is <paramref name="division"/>; null matches a break anywhere. A
+        /// book that holds several texts may number each from page 1, so the same page can be in more than one
+        /// (#1215).
+        /// </summary>
+        public bool TryGetPageAnchor(PageEdition edition, int volume, int number, string? division, out string rawN)
         {
             if (_pages.TryGetValue(edition, out var list))
                 foreach (var p in list)
-                    if (p.Volume == volume && p.Number == number) { rawN = p.Raw; return true; }
+                    if (p.Volume == volume && p.Number == number && (division is null || p.Div == division))
+                    { rawN = p.Raw; return true; }
             rawN = string.Empty;
             return false;
         }
+
+        /// <summary>The book divs, in document order, of the texts that hold this page: more than one where the
+        /// texts of a book each number their pages from 1. A break outside any book div is not counted. (#1215)</summary>
+        public IReadOnlyList<string> DivisionsWithPage(PageEdition edition, int volume, int number) =>
+            _pages.TryGetValue(edition, out var list)
+                ? list.Where(p => p.Volume == volume && p.Number == number && p.Div is not null)
+                    .Select(p => p.Div!).Distinct().ToList()
+                : new List<string>();
 
         /// <summary>
         /// Whether the book carries any numbered paragraph (<c>&lt;p n=…&gt;</c>) at all. 15 of the 218 corpus

@@ -244,7 +244,10 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   because the anchor is rewritten to the book's own spelling once it is found. If verification cannot RUN at
   all (e.g. the corpus files are unavailable) the navigate still proceeds and says so in `note` - being unable
   to check is not the same as knowing the reference is wrong - but the anchor is then used EXACTLY as you sent
-  it, so prefer the document's own spelling (`V1.0023`) when you have it. Other anchor forms (paragraph, chapter) are NOT
+  it, so prefer the document's own spelling (`V1.0023`) when you have it. A few books hold several texts that
+  repeat page numbers (abh02t, abh06t and abh09t number each text from 1; abh03a's PTS pages repeat). There a bare page anchor is the FIRST text's page,
+  and the `note` lists the texts that have it. To reach another, append the text's id: `"M0.0100_abh2a"`. That
+  form is verified too, and a text that lacks the page is refused, naming the texts that have it. Other anchor forms (paragraph, chapter) are NOT
   verified - paragraph numbers are not unique corpus-wide - so those come back with a `note` saying the anchor
   was unchecked, and a wrong one opens the book at its start.
   `terms` is a query (same syntax as `/v1/search`) whose matches are HIGHLIGHTED in the opened book; `hit` is a
