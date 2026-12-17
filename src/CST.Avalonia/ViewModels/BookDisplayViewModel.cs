@@ -161,8 +161,11 @@ namespace CST.Avalonia.ViewModels
             _searchPositions = searchPositions;  // NEW: Store positions for two-color highlighting
             _initialAnchor = initialAnchor;
             // A file holding several works is titled by the work being read (#1065): the one it opens at, else
-            // its first, until the page reports where the reader is.
-            _currentWork = book.WorkAt(initialAnchor) ?? (book.Works is { Count: > 0 } w ? w[0] : null);
+            // its first, until the page reports where the reader is. A restored tab that is never brought forward
+            // reports nothing, so its saved position (#434) is tried before the anchor, whose bare paragraph
+            // name may not name a work.
+            _currentWork = book.WorkAt(initialPositionToken?.Above) ?? book.WorkAt(initialPositionToken?.Below)
+                ?? book.WorkAtOrFirst(initialAnchor);
             _initialPositionToken = initialPositionToken;
             // Until the reader looks at this book, its restored position IS where they are. The last-captured
             // pair is filled only by the view's scroll tracking, which runs while the book is on screen, so a
@@ -954,8 +957,9 @@ namespace CST.Avalonia.ViewModels
         public BookWork? CurrentWork => _currentWork;
 
         /// <summary>
-        /// The page reports the nearest div above the reading position. In a file that holds several works, that
-        /// div names the work, and the tab is retitled when it changes. A div before every work keeps the title.
+        /// The page reports the div at the reading position: one whose start is in the top of the view, else the
+        /// nearest above. In a file that holds several works, that div names the work, and the tab is retitled
+        /// when it changes. A div before every work keeps the title.
         /// </summary>
         public void UpdateCurrentWork(string divId)
         {

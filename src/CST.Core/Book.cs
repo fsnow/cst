@@ -124,6 +124,11 @@ namespace CST
             return null;
         }
 
+        /// <summary>The work an anchor is in, else the book's first work: a book with works is always read as
+        /// one of them. Null only for a book without works.</summary>
+        public BookWork? WorkAtOrFirst(string? anchor) =>
+            WorkAt(anchor) ?? (Works is { Count: > 0 } w ? w[0] : null);
+
         /// <summary>A work's own name, the last segment of its tree path; the book's when <paramref name="work"/>
         /// is null. Devanagari.</summary>
         public string TitleOf(BookWork? work)

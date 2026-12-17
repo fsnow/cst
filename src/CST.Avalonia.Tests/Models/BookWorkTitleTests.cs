@@ -72,12 +72,25 @@ public sealed class BookWorkTitleTests
     }
 
     [Fact]
-    public void A_book_opened_outside_its_works_is_recorded_as_the_book()
+    public void A_book_opened_outside_its_works_is_recorded_as_its_first_work()
     {
         var svc = Recents();
         svc.Record(TwoWorks());
-        Assert.Null(svc.Items.Single().WorkDivId);
-        Assert.Equal("Whole", svc.Items.Single().DisplayName);
+        Assert.Equal("w_1", svc.Items.Single().WorkDivId);
+        Assert.Equal("First", svc.Items.Single().DisplayName);
+    }
+
+    [Fact]
+    public void An_entry_saved_without_a_work_merges_with_the_first_work()
+    {
+        var svc = Recents();
+        var book = TwoWorks();
+        ((System.Collections.Generic.List<RecentBookItem>)svc.Items).Add(
+            new RecentBookItem { BookIndex = 7, BookFileName = "w.xml", DisplayName = "Whole" });   // before #1065
+        svc.Record(book, "w_1");
+
+        Assert.Equal("w_1", svc.Items.Single().WorkDivId);
+        Assert.Equal("First", RecentBooksService.DisplayName(book, Script.Devanagari, null));
     }
 
     private static BookTreeNode Leaf(Book book) =>

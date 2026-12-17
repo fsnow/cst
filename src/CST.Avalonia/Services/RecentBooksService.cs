@@ -40,14 +40,16 @@ public sealed class RecentBooksService
         if (book == null)
             return;
 
-        var work = book.WorkAt(anchor)?.DivId;
+        // A book with works is always one of them, the first when the anchor names none, as its tab is titled.
+        var work = book.WorkAtOrFirst(anchor)?.DivId;
         var list = Prefs.RecentBooks;
         // Promote, not duplicate. Match by index OR filename so a corpus reindex (indices shift between
-        // releases) can't leave a stale twin of the same file. (Fable LOW-3) Two works of one file are two entries.
+        // releases) can't leave a stale twin of the same file. (Fable LOW-3) Two works of one file are two entries;
+        // an entry saved without a work (before #1065) or at a div no longer there counts as the first work.
         list.RemoveAll(r => r != null
             && (r.BookIndex == book.Index
                 || (!string.IsNullOrEmpty(book.FileName) && r.BookFileName == book.FileName))
-            && r.WorkDivId == work);
+            && book.WorkAtOrFirst(r.WorkDivId)?.DivId == work);
 
         var max = Prefs.MaxRecentBooks;
         if (max <= 0)
@@ -110,7 +112,7 @@ public sealed class RecentBooksService
             return string.Empty;
         if (!string.IsNullOrEmpty(book.LongNavPath))
         {
-            var name = book.TitleOf(book.WorkAt(workDivId));
+            var name = book.TitleOf(book.WorkAtOrFirst(workDivId));
             return script != Script.Devanagari
                 ? ScriptConverter.Convert(name, Script.Devanagari, script, true)
                 : name;
