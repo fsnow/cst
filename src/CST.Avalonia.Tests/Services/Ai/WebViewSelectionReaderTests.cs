@@ -58,6 +58,27 @@ public class WebViewSelectionReaderTests
         Assert.Null((await Read(Answers("{\"t\":\"x\",\"p\":\"5\"}"))).Verse);
     }
 
+    /// <summary>The selection's paragraph comes with its section, which tells a repeated number apart. (#447)</summary>
+    [Fact]
+    public async Task The_section_of_the_selections_paragraph_comes_back()
+    {
+        var r = await Read(Answers("{\"t\":\"x\",\"p\":\"5\",\"s\":\"vin09t_1_1_2\"}"));
+
+        Assert.Equal(5, r.Paragraph);
+        Assert.Equal("vin09t_1_1_2", r.Section);
+    }
+
+    [Theory]
+    [InlineData("{\"t\":\"x\",\"p\":\"5\",\"s\":\"\"}")]   // no enclosing div with an id
+    [InlineData("{\"t\":\"x\",\"p\":\"5\"}")]               // no "s" at all
+    public async Task No_section_is_null(string json)
+    {
+        var r = await Read(Answers(json));
+
+        Assert.Equal(5, r.Paragraph);
+        Assert.Null(r.Section);
+    }
+
     [Fact]
     public void The_script_reads_the_verse_anchors_the_reader_writes()
     {
@@ -203,7 +224,7 @@ public class WebViewSelectionReaderTests
     [Fact]
     public void The_script_ends_in_a_top_level_return()
     {
-        Assert.Matches(new Regex(@"\breturn JSON\.stringify\(\{ t: text, p: para, v: verse \}\);\s*$"), WebViewSelectionReader.Script);
+        Assert.Matches(new Regex(@"\breturn JSON\.stringify\(\{ t: text, p: para, s: section, v: verse \}\);\s*$"), WebViewSelectionReader.Script);
         Assert.DoesNotMatch(new Regex(@"^\s*\(function"), WebViewSelectionReader.Script);
     }
 

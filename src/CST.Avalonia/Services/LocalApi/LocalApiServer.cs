@@ -747,8 +747,9 @@ namespace CST.Avalonia.Services.LocalApi
                                 ("This book has nothing the reader can number, so the passage on screen cannot be " +
                                  "identified.", "no-position-markers"),
                             Services.Ai.ReaderStateProblem.AmbiguousInMultiBook =>
-                                ("This is a multi-book volume, where a paragraph number needs a sub-book code " +
-                                 "the reader does not report — so the passage cannot be identified unambiguously.",
+                                ("This is a multi-book volume, where a paragraph number needs its sub-book, and " +
+                                 "the reader cannot say which section this paragraph is in — so the passage " +
+                                 "cannot be identified unambiguously.",
                                  "ambiguous-multi-book"),
                             Services.Ai.ReaderStateProblem.AmbiguousBookWindow =>
                                 ("More than one book window is active and none can be shown to be the one in use.",
@@ -769,9 +770,11 @@ namespace CST.Avalonia.Services.LocalApi
                                 task.Value,
                                 reader.BookId,
                                 req.OutputLanguage ?? "English",
-                                // The scroll paragraph, or the page where there is no positive one, or the verse in a book
-                                // with neither paragraph numbers nor page breaks. (#1193)
-                                reader.Position,
+                                // The same reference a turn from the panel sends: the selection's paragraph (with its
+                                // section) or verse when there is one, else the scroll position's paragraph, page or
+                                // verse. llms.txt promises a selection's own verse; Position was always the scroll's.
+                                // (#649, #1193, #447 step 2)
+                                reader.PassageReference,
                                 reader.SelectionText,
                                 req.UserQuestion,
                                 // Carried, not collapsed: a selection the reader could not read is a different

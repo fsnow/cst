@@ -2325,7 +2325,7 @@ public class AiAssistantViewModel : ReactiveTool
         ReaderStateProblem.NoPositionMarkers =>
             "This book has nothing the reader can number, so it cannot say which passage you are on.",
         ReaderStateProblem.AmbiguousInMultiBook =>
-            "This volume contains several books, and the reader cannot yet say which one this paragraph "
+            "This volume contains several books, and the reader cannot say which one this paragraph "
             + "belongs to — so the passage would be ambiguous.",
         ReaderStateProblem.AmbiguousBookWindow =>
             "More than one book window is open and none is clearly the one in use. Click into the book you "

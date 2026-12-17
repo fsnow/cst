@@ -274,14 +274,15 @@ public partial class BookDisplayView : UserControl
     /// the book was reloaded or its browser replaced while it ran — distinct from an empty string, which means
     /// the reader genuinely selected nothing. Paragraph null means no paragraph anchor precedes the selection,
     /// in which case the caller falls back to the reading position. Verse is the label of the verse the
-    /// selection starts in, in a book the app numbers by verse, and null in every other book. (#1193)
+    /// selection starts in, in a book the app numbers by verse, and null in every other book. (#1193) Section is
+    /// the paragraph's deepest enclosing div's id, null when no div with an id encloses it. (#447 step 2)
     /// </returns>
     /// <remarks>
     /// Read by evaluating a script and taking its return value, not through <c>document.title</c>, whose
     /// 4096-character cap made a medium paragraph too long to read. (#827) See
     /// <see cref="CST.Avalonia.Services.Ai.WebViewSelectionReader"/>.
     /// </remarks>
-    public async Task<(string? Text, int? Paragraph, string? Verse)> GetWebViewSelectionWithParagraphAsync()
+    public async Task<(string? Text, int? Paragraph, string? Verse, string? Section)> GetWebViewSelectionWithParagraphAsync()
     {
         // EVERY WAY THIS CAN FAIL SAYS WHICH ONE IT WAS — a failure with nowhere to report itself is the
         // shape of #817 and #824.
@@ -292,7 +293,7 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: webView={HasWebView} browserInitialized={Initialized} "
                 + "shutDown={ShutDown} tab={Tab}",
                 webView != null, _isBrowserInitialized, _isShutDown, _tabId);
-            return (null, null, null);
+            return (null, null, null, null);
         }
 
         // A read that crosses a reload, a re-script or a rebind to another book is about a document that is
@@ -317,13 +318,14 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: {Failure}{Detail} after {Elapsed}ms, load generation {Before}->{After}, tab={Tab}",
                 result.Failure, result.Detail is { } d ? " (" + d + ")" : "", result.ElapsedMs,
                 loadGeneration, Volatile.Read(ref _loadGeneration), _tabId);
-            return (null, null, null);
+            return (null, null, null, null);
         }
 
         _logger.Information(
-            "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph}, verse {Verse}, tab={Tab}",
-            result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)", result.Verse ?? "(none)", _tabId);
-        return (result.Text, result.Paragraph, result.Verse);
+            "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph} section {Section}, verse {Verse}, tab={Tab}",
+            result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)",
+            result.Section ?? "(none)", result.Verse ?? "(none)", _tabId);
+        return (result.Text, result.Paragraph, result.Verse, result.Section);
     }
 
     /// <summary>
@@ -1668,7 +1670,7 @@ public partial class BookDisplayView : UserControl
                     // 200ms scroll tick simply retries. (#423)
                     if (!window.cstAnchorCache || !window.cstAnchorCache.isBuilt) {{ return; }}
 
-                    var vri = '*', myanmar = '*', pts = '*', thai = '*', other = '*', para = '*', divs = ',,,,';
+                    var vri = '*', myanmar = '*', pts = '*', thai = '*', other = '*', para = '*', section = '*', divs = ',,,,';
                     
                     // Try to get page references
                     try {{
@@ -1688,6 +1690,7 @@ public partial class BookDisplayView : UserControl
                     try {{
                         if (window.cstAnchorCache && window.cstAnchorCache.getCurrentParagraph) {{
                             para = window.cstAnchorCache.getCurrentParagraph(scrollY);
+                            if (window.cstAnchorCache.getCurrentSection) section = window.cstAnchorCache.getCurrentSection(scrollY);
                         }}
                     }} catch(paraError) {{
                     }}
@@ -1835,7 +1838,7 @@ public partial class BookDisplayView : UserControl
                         }}
                     }} catch(hvErr) {{ }}
 
-                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|DIVS=' + divs + '|PARA=' + para + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
+                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|DIVS=' + divs + '|PARA=' + para + '|SECTION=' + section + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
                 }} catch(e) {{
                     // Emit nothing on error — an all-'*' title would clobber a good readout (#432
                     // constraint). The next scroll tick retries. (#423)
@@ -1949,6 +1952,9 @@ public partial class BookDisplayView : UserControl
                         // Add properties to hold the pre-sorted lists for performance
                         sortedPageAnchors: {{ V: [], M: [], P: [], T: [], O: [] }},
                         sortedParagraphAnchors: [],
+                        // Every paragraph anchor, repeated names included, position-sorted: what the readout and
+                        // the saved reading position are found from. (#447)
+                        paragraphMarks: [],
                         sortedChapterAnchors: [],
                         sortedAllAnchors: [],   // merged page+para+chapter, position-sorted (#434 token bracket lookup)
                         // The verses the app numbers, in a book with neither paragraph numbers nor page breaks
@@ -1966,6 +1972,7 @@ public partial class BookDisplayView : UserControl
                             this.chapterAnchors = {{}};
                             this.sortedPageAnchors = {{ V: [], M: [], P: [], T: [], O: [] }};
                             this.sortedParagraphAnchors = [];
+                            this.paragraphMarks = [];
                             this.sortedChapterAnchors = [];
                             this.sortedAllAnchors = [];
                             this.sortedVerseAnchors = [];
@@ -2004,7 +2011,14 @@ public partial class BookDisplayView : UserControl
                                     var rect = anchor.getBoundingClientRect();
                                     // THE FIX: Add window.pageYOffset to get the absolute document position.
                                     var position = Math.round(rect.top + window.pageYOffset);
-                                    this.paragraphAnchors[anchor.name] = position;
+                                    // A paragraph number repeats within a book wherever the print restarts its
+                                    // numbering per section, so para5 (and para5_kn1) can name several
+                                    // paragraphs. The map keeps the FIRST, because restoring by name lands on
+                                    // the first match in the document; keeping the last made a saved name and
+                                    // its restore disagree. Every occurrence goes into paragraphMarks, which is
+                                    // what the readout uses. (#447)
+                                    if (!(anchor.name in this.paragraphAnchors)) this.paragraphAnchors[anchor.name] = position;
+                                    this.paragraphMarks.push({{ name: anchor.name, position: position }});
                                 }}
                             }}.bind(this));
 
@@ -2042,6 +2056,9 @@ public partial class BookDisplayView : UserControl
                                 this.sortedParagraphAnchors.push({{ name: name, position: this.paragraphAnchors[name] }});
                             }}
                             this.sortedParagraphAnchors.sort(function(a, b) {{ return a.position - b.position; }});
+                            // Stable, so the anchors at one paragraph keep document order: bare, then each enclosing
+                            // div outermost first. The last at a position is the deepest. (#447)
+                            this.paragraphMarks.sort(function(a, b) {{ return a.position - b.position; }});
 
                             // Pre-sort chapter anchors
                             for (var name in this.chapterAnchors) {{
@@ -2284,46 +2301,43 @@ public partial class BookDisplayView : UserControl
                             return window.cstPageRefs(vriAnchor, myanmarAnchor, ptsAnchor, thaiAnchor, otherAnchor);
                         }},
                         
-                        getCurrentParagraph: function(scrollY) {{
-                            // PERFORMANCE OPTIMIZATION: Use pre-sorted paragraph anchors for fast lookup
+                        // The paragraph mark the readout is on: the last one at or above the fold, or the first
+                        // when the view is above every paragraph (front matter, a heading before it; #423). At a
+                        // paragraph's position the last mark is its deepest anchor, para5_kn1_2 rather than para5.
+                        currentParagraphMark: function(scrollY) {{
+                            var marks = this.paragraphMarks;
+                            if (!marks || marks.length === 0) return null;
                             var docPos = scrollY + 100; // Offset to find the anchor just above the fold
-                            
-                            if (!this.sortedParagraphAnchors || this.sortedParagraphAnchors.length === 0) {{
-                                return '*';
+                            var best = null;
+                            for (var i = 0; i < marks.length; i++) {{
+                                if (marks[i].position <= docPos) best = marks[i];
+                                else break; // sorted
                             }}
-                            
-                            // Perform a fast linear search on the pre-sorted list - NO MORE EXPENSIVE LOOP!
-                            var bestPara = null;
-                            for (var i = 0; i < this.sortedParagraphAnchors.length; i++) {{
-                                if (this.sortedParagraphAnchors[i].position <= docPos) {{
-                                    bestPara = this.sortedParagraphAnchors[i];
-                                }} else {{
-                                    // The list is sorted, so we can stop searching
-                                    break;
-                                }}
-                            }}
+                            if (best) return best;
+                            // Above every paragraph: the first paragraph's deepest anchor, not its bare one, so
+                            // the section is still known at the top of a Multi volume (vin02t's para1_vin2_1).
+                            var first = marks[0];
+                            for (var j = 1; j < marks.length && marks[j].position === marks[0].position; j++) first = marks[j];
+                            return first;
+                        }},
 
-                            // Above the first paragraph marker (front matter / a heading that precedes it):
-                            // resolve to the FIRST paragraph instead of '*' — same above-first-marker gap as
-                            // getPageReferences, no scroll threshold. (#423)
-                            if (!bestPara) {{
-                                bestPara = this.sortedParagraphAnchors[0];
-                            }}
+                        getCurrentParagraph: function(scrollY) {{
+                            var mark = this.currentParagraphMark(scrollY);
+                            if (!mark || mark.name.indexOf('para') !== 0) return '*';
+                            var paraText = mark.name.substring(4);
+                            var underscoreIndex = paraText.indexOf('_');
+                            // The number only, 548 or 548-9, without its qualifier
+                            return underscoreIndex === -1 ? paraText : paraText.substring(0, underscoreIndex);
+                        }},
 
-                            if (bestPara) {{
-                                // Extract paragraph number, handling both simple and range formats
-                                var paraName = bestPara.name;
-                                if (paraName.startsWith(""para"")) {{
-                                    var paraText = paraName.substring(4); // Remove ""para"" prefix
-                                    var underscoreIndex = paraText.indexOf(""_"");
-                                    if (underscoreIndex !== -1) {{
-                                        paraText = paraText.substring(0, underscoreIndex); // Remove book code suffix
-                                    }}
-                                    return paraText; // Returns ""548"" or ""548-9""
-                                }}
-                            }}
-                            
-                            return ""*"";
+                        // The section the readout's paragraph is in: its deepest enclosing div's id (kn1_2),
+                        // which is what tells a repeated number apart. '*' when no div with an id encloses
+                        // it. (#447 step 2)
+                        getCurrentSection: function(scrollY) {{
+                            var mark = this.currentParagraphMark(scrollY);
+                            if (!mark || mark.name.indexOf('para') !== 0) return '*';
+                            var underscoreIndex = mark.name.indexOf('_');
+                            return underscoreIndex === -1 ? '*' : mark.name.substring(underscoreIndex + 1);
                         }},
 
                         // The verse at the top of the viewport, in a book the app numbers (#1193): its label,
@@ -2355,17 +2369,18 @@ public partial class BookDisplayView : UserControl
                             var bestAnchor = null;
                             var bestDistance = Infinity;
 
-                            // Check paragraph anchors
-                            for (var i = 0; i < this.sortedParagraphAnchors.length; i++) {{
-                                var anchor = this.sortedParagraphAnchors[i];
-                                if (anchor.position >= searchStart && anchor.position <= searchEnd) {{
-                                    var distance = Math.abs(anchor.position - scrollY);
-                                    if (distance < bestDistance) {{
-                                        bestDistance = distance;
-                                        bestAnchor = anchor.name;
-                                    }}
-                                }} else if (anchor.position > searchEnd) {{
-                                    break; // List is sorted, no need to continue
+                            // Check paragraph anchors. Only an occurrence its NAME restores to counts: a repeated
+                            // name restores to its first occurrence, so saving it from a later one moves the reader.
+                            // On a tie the later mark wins, which at one paragraph is its deepest anchor. (#447)
+                            var marks = this.paragraphMarks || [];
+                            for (var i = 0; i < marks.length; i++) {{
+                                var anchor = marks[i];
+                                if (anchor.position > searchEnd) break; // sorted
+                                if (anchor.position < searchStart || this.paragraphAnchors[anchor.name] !== anchor.position) continue;
+                                var distance = Math.abs(anchor.position - scrollY);
+                                if (distance <= bestDistance) {{
+                                    bestDistance = distance;
+                                    bestAnchor = anchor.name;
                                 }}
                             }}
 
@@ -2392,10 +2407,10 @@ public partial class BookDisplayView : UserControl
                             // Check all sorted lists and find the closest one
                             var candidates = [];
 
-                            // Last paragraph before scroll position
-                            for (var i = this.sortedParagraphAnchors.length - 1; i >= 0; i--) {{
-                                if (this.sortedParagraphAnchors[i].position <= scrollY) {{
-                                    candidates.push(this.sortedParagraphAnchors[i]);
+                            // Last paragraph before scroll position that its name restores to (see above)
+                            for (var i = marks.length - 1; i >= 0; i--) {{
+                                if (marks[i].position <= scrollY && this.paragraphAnchors[marks[i].name] === marks[i].position) {{
+                                    candidates.push(marks[i]);
                                     break;
                                 }}
                             }}
@@ -2405,6 +2420,21 @@ public partial class BookDisplayView : UserControl
                                 if (this.sortedChapterAnchors[i].position <= scrollY) {{
                                     candidates.push(this.sortedChapterAnchors[i]);
                                     break;
+                                }}
+                            }}
+
+                            // Last page break before scroll position, per edition, by the key it restores by: the
+                            // id that names its text (M0.0100_abh2a, #1215), else its name. In a book without
+                            // sections a repeated paragraph name cannot be saved from its later occurrences, and
+                            // without a page break the nearest candidate could be a whole section back. (#447)
+                            for (var pfx in this.sortedPageAnchors) {{
+                                var pl = this.sortedPageAnchors[pfx];
+                                for (var i = pl.length - 1; i >= 0; i--) {{
+                                    if (pl[i].position <= scrollY) {{
+                                        var pkey = pl[i].div ? pl[i].name + '_' + pl[i].div : pl[i].name;
+                                        if (this.pageAnchors[pkey] === pl[i].position) candidates.push({{ name: pkey, position: pl[i].position }});
+                                        break;
+                                    }}
                                 }}
                             }}
 
@@ -2899,7 +2929,7 @@ public partial class BookDisplayView : UserControl
                 _logger.Debug("Processing status update message");
 
                 // Parse message components
-                string vri = "*", myanmar = "*", pts = "*", thai = "*", other = "*", para = "*", chapter = "*", anchor = "*";
+                string vri = "*", myanmar = "*", pts = "*", thai = "*", other = "*", para = "*", section = "*", chapter = "*", anchor = "*";
                 string verse = "*";   // #1193: only a book the app numbers reports one
                 string? divs = null;  // #1205: the div of each edition's page, "vri,myanmar,pts,thai,other"
                 string ptA = "", ptAP = "", ptB = "", ptBP = "";   // #434 rolling reading-position bracket
@@ -2915,6 +2945,7 @@ public partial class BookDisplayView : UserControl
                     else if (part.StartsWith("OTHER=")) other = part.Substring(6);
                     else if (part.StartsWith("DIVS=")) divs = part.Substring(5);
                     else if (part.StartsWith("PARA=")) para = part.Substring(5);
+                    else if (part.StartsWith("SECTION=")) section = part.Substring(8);
                     else if (part.StartsWith("VERSE=")) verse = part.Substring(6);
                     else if (part.StartsWith("CHAPTER=")) chapter = part.Substring(8);
                     else if (part.StartsWith("ANCHOR=")) anchor = part.Substring(7);
@@ -3039,7 +3070,7 @@ public partial class BookDisplayView : UserControl
                         {
                             _logger.Debug("Updating ViewModel on UI thread");
                             _viewModel.UpdatePageReferences(vri, myanmar, pts, thai, other, divs);
-                            _viewModel.UpdateCurrentParagraph($"para{para}");
+                            _viewModel.UpdateCurrentParagraph($"para{para}", section);
                             _viewModel.UpdateCurrentVerse(verse);   // a no-op in a book the app does not number
 
                             // Update current chapter if we have a valid chapter ID
@@ -4087,7 +4118,8 @@ public partial class BookDisplayView : UserControl
                 (function() {{
                     var refName = (window.cstAnchorCache && window.cstAnchorCache.getCurrentAnchor)
                         ? window.cstAnchorCache.getCurrentAnchor(window.pageYOffset) : null;
-                    var refEl = refName ? document.querySelector('a[name=""' + refName + '""]') : null;
+                    // A page-break reference is the anchor's id (M0.0100_abh2a), not its name.
+                    var refEl = refName ? (document.querySelector('a[name=""' + refName + '""]') || document.getElementById(refName)) : null;
                     var refOffset = refEl ? refEl.getBoundingClientRect().top : null;
 
                     document.querySelectorAll('.note').forEach(function(n) {{ n.style.display = {display}; }});

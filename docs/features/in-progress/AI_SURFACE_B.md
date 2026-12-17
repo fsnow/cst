@@ -516,8 +516,9 @@ Ordered by dependency. **UI-free** items are `dotnet test`-verifiable and need n
 
 **B8 includes input plumbing that is easy to miss**: the bundler's inputs are
 `(bookId, reference-or-null, selectionText-or-null)`, and producing them is UI work — `CurrentParagraph` is
-scroll-derived and can be `"*"` (unknown), and multi-book files need the sub-book code
-(`GetCurrentParagraphAnchorWithBookCode` exists).
+scroll-derived and can be `"*"` (unknown), and a paragraph number needs its section to be unambiguous: the
+reader reports it as `BookDisplayViewModel.CurrentSection` (#447), which in a multi-book file lies inside the
+sub-book.
 
 **B1, B3, and B3a are independent** and can run in parallel. B3 is the highest-value one.
 

@@ -53,8 +53,9 @@ public enum ReaderStateProblem
     NoPositionMarkers,
 
     /// <summary>
-    /// The book is a Multi volume, where a paragraph number needs a sub-book code to be unambiguous, and the
-    /// reader does not report one. See <see cref="ReaderStateService"/> for why this refuses rather than guesses.
+    /// The book is a Multi volume, where a paragraph number needs its sub-book to be unambiguous, and the reader
+    /// cannot say which section the paragraph is in: no div with an id encloses it. See
+    /// <see cref="ReaderStateService"/> for why this refuses rather than guesses.
     /// </summary>
     AmbiguousInMultiBook,
 
@@ -127,6 +128,13 @@ public enum ReaderStateProblem
 /// <param name="SelectionVerse">In a book the app numbers by verse, the verse the SELECTION starts in, from its
 /// own position in the document, as <paramref name="SelectionParagraph"/> is for a paragraph book. Null when
 /// there is no selection, in every other book, and when the read could not place it. (#1193)</param>
+/// <param name="Section">
+/// The section <paramref name="Paragraph"/> is in: its deepest enclosing div's id ("kn1_2", "an5_3"), or null
+/// when no div with an id encloses it. A printed paragraph number repeats within a book wherever the print
+/// restarts its numbering per section, so the number is only a reference together with this. (#447 step 2)
+/// </param>
+/// <param name="SelectionSection">The section <paramref name="SelectionParagraph"/> is in, read from the
+/// selection's own anchor; null when there is no selection paragraph or no enclosing div with an id.</param>
 public sealed record ReaderState(
     string BookId,
     int? Paragraph,
@@ -136,13 +144,15 @@ public sealed record ReaderState(
     Models.ReadingPositionToken? ReadingPosition = null,
     NavigationReference.Page? Page = null,
     NavigationReference.Verse? Verse = null,
-    NavigationReference.Verse? SelectionVerse = null)
+    NavigationReference.Verse? SelectionVerse = null,
+    string? Section = null,
+    string? SelectionSection = null)
 {
     /// <summary>Where the viewport is, as a reference the passage tool resolves: the paragraph, or the page where
     /// there is no positive paragraph number, or the verse in a book with neither. (#1193)</summary>
     public NavigationReference Position =>
         Paragraph is int paragraph
-            ? new NavigationReference.Paragraph(paragraph)
+            ? new NavigationReference.Paragraph(paragraph, Section)
             : (NavigationReference?)Page ?? Verse
               ?? throw new InvalidOperationException("A reader state carries a paragraph, a page or a verse.");
 
@@ -159,14 +169,18 @@ public sealed record ReaderState(
     /// <para>In a book the app numbers by verse, the SELECTION's verse, for the same reason and more: e0608n's
     /// verses nearly all end with the same half-line, so a search from the verse at the top of the screen found
     /// the first copy of a refrain rather than the one selected. (#1193)</para>
+    ///
+    /// <para>A paragraph travels with its own section: the selection's number with the selection's section, the
+    /// scroll's with the scroll's, never mixed. The scroll's section names where the viewport is, and pairing it
+    /// with the selection's number could point at a paragraph in neither place. (#447 step 2)</para>
     /// </summary>
     public NavigationReference PassageReference =>
-        SelectionParagraph is int selected ? new NavigationReference.Paragraph(selected)
+        SelectionParagraph is int selected ? new NavigationReference.Paragraph(selected, SelectionSection)
         : SelectionVerse ?? Position;
 
     /// <summary>The position for a log line: "paragraph 12", "Myanmar page 0.3" or "verse 2.14".</summary>
     internal string DescribePosition() =>
-        Paragraph is int p ? $"paragraph {p}"
+        Paragraph is int p ? (Section is { } s ? $"paragraph {p} ({s})" : $"paragraph {p}")
         : Page is { } pg ? $"{pg.Edition} page {pg.Volume}.{pg.Number}"
         : Verse is { } v ? (v.ChapterNumber > 0 ? $"verse {v.ChapterNumber}.{v.Number}" : $"verse {v.Number}")
         : "(none)";
@@ -243,11 +257,11 @@ public interface IReaderStateService
 /// the BOOK START, so falling through would answer confidently about the wrong passage, with an app-rendered
 /// citation vouching for it. "Unknown" means not known yet; a missing or non-positive paragraph number is not that, and
 /// reports its page instead — see <see cref="ResolvePosition"/>. (#1193)</item>
-/// <item><b>Multi volumes.</b> Paragraph numbering restarts per sub-book, so a bare number is ambiguous — and
-/// <c>BookMarkers.PositionOfParagraph(n, null)</c> returns the FIRST match across all of them rather than
-/// reporting the ambiguity. The reader's status pipeline strips the <c>_bookcode</c> suffix before it reaches
-/// here, so the disambiguating code is genuinely unavailable; reviving that plumbing is follow-up work. Until
-/// then a refusal is right and a plausible wrong answer is not.</item>
+/// <item><b>Multi volumes without a section.</b> Paragraph numbering restarts per sub-book, so a bare number is
+/// ambiguous — and <c>BookMarkers.PositionOfParagraph(n, null)</c> returns the FIRST match across all of them
+/// rather than reporting the ambiguity. The reader reports the section a paragraph is in, which lies inside its
+/// sub-book (#447 step 2, #596), so this refuses only when there is no section to report. A plausible wrong
+/// answer is not an option.</item>
 /// <item><b>Which window.</b> A floated book can be the one being read, so the main dock alone is not the
 /// answer.</item>
 /// </list>
@@ -269,28 +283,42 @@ public sealed class ReaderStateService : IReaderStateService
 
         ct.ThrowIfCancellationRequested();
 
-        var (selection, unavailable, selectionParagraph, selectionVerse) = await ReadSelectionAsync(document, ct);
+        var (selection, unavailable, selectionParagraph, selectionVerse, selectionSection) =
+            await ReadSelectionAsync(document, ct);
 
         // Logged at Information because the difference between these two numbers is the whole of #649: the
         // scroll paragraph is where the viewport is, the selection paragraph is where the reader pointed, and
         // a context built from the first is the defect. If they differ and the window still follows the
         // scroll, the anchor is not arriving.
         _logger.LogInformation(
-            "Reader state: scroll position {ScrollPosition}, selection paragraph {SelectionPara}, " +
+            "Reader state: scroll position {ScrollPosition}, selection paragraph {SelectionPara} ({SelectionSection}), " +
             "selection verse {SelectionVerse}, selection {Length} char(s), unavailable {Unavailable}",
-            result.State.DescribePosition(), selectionParagraph?.ToString() ?? "(none)",
+            result.State.DescribePosition(), selectionParagraph?.ToString() ?? "(none)", selectionSection ?? "-",
             selectionVerse is { } sv ? $"{sv.ChapterNumber}.{sv.Number}" : "(none)",
             selection?.Length ?? 0, unavailable);
 
-        return ReaderStateResult.Ok(
-            result.State with
-            {
-                SelectionText = selection,
-                SelectionUnavailable = unavailable,
-                SelectionParagraph = selectionParagraph,
-                // Only for a selection: with nothing selected the window follows the scroll position.
-                SelectionVerse = string.IsNullOrEmpty(selection) ? null : selectionVerse,
-            });
+        var state = result.State with
+        {
+            SelectionText = selection,
+            SelectionUnavailable = unavailable,
+            SelectionParagraph = selectionParagraph,
+            SelectionSection = selectionParagraph is null ? null : selectionSection,
+            // Only for a selection: with nothing selected the window follows the scroll position.
+            SelectionVerse = string.IsNullOrEmpty(selection) ? null : selectionVerse,
+        };
+
+        // The scroll position had a section, but the paragraph a turn actually uses may be the selection's, and
+        // that may not. In a Multi volume a bare number is the first match across every sub-book, so the same
+        // refusal applies to it as to the scroll position. (#447 step 2)
+        if (document.Book.BookType == BookType.Multi
+            && state.PassageReference is NavigationReference.Paragraph { BookCode: null })
+        {
+            _logger.LogDebug("Reader state: {Book} is a Multi volume and the selection's paragraph has no section",
+                document.Book.FileName);
+            return ReaderStateResult.Fail(ReaderStateProblem.AmbiguousInMultiBook);
+        }
+
+        return ReaderStateResult.Ok(state);
     }
 
     /// <summary>
@@ -371,14 +399,6 @@ public sealed class ReaderStateService : IReaderStateService
             return (ReaderStateResult.Fail(ReaderStateProblem.AmbiguousBookWindow), null);
         }
 
-        if (document.Book.BookType == BookType.Multi)
-        {
-            _logger.LogDebug(
-                "Reader state: {Book} is a Multi volume; a bare paragraph number is ambiguous",
-                document.Book.FileName);
-            return (ReaderStateResult.Fail(ReaderStateProblem.AmbiguousInMultiBook), null);
-        }
-
         var (paragraph, page, verse, problem) = ResolvePosition(
             document.CurrentParagraph, document.Editions, document.PageFor, document.CurrentVerse,
             document.HasPositionMarkers);
@@ -393,6 +413,18 @@ public sealed class ReaderStateService : IReaderStateService
             return (ReaderStateResult.Fail(refused), null);
         }
 
+        // Checked after the position, so a Multi volume still waiting for its readout is refused as transient, not
+        // as this. A paragraph number with its section is a reference; a bare one is the first match across every
+        // sub-book. A page has no such problem. (#447 step 2)
+        var section = document.CurrentSection;
+        if (document.Book.BookType == BookType.Multi && paragraph is not null && section is null)
+        {
+            _logger.LogDebug(
+                "Reader state: {Book} is a Multi volume and the reader reports no section; a bare paragraph number is ambiguous",
+                document.Book.FileName);
+            return (ReaderStateResult.Fail(ReaderStateProblem.AmbiguousInMultiBook), null);
+        }
+
         return (ReaderStateResult.Ok(new ReaderState(
                     document.Book.FileName,
                     paragraph,
@@ -402,7 +434,8 @@ public sealed class ReaderStateService : IReaderStateService
                     // round trip: see the note on the parameter. (#849)
                     ReadingPosition: document.LastPositionToken,
                     Page: page,
-                    Verse: verse)),
+                    Verse: verse,
+                    Section: paragraph is null ? null : section)),
                 document);
     }
 
@@ -501,25 +534,25 @@ public sealed class ReaderStateService : IReaderStateService
     /// <para>Run on the UI thread: the read checks, after its answer arrives, that the browser and its document
     /// are the ones it started on, and those are UI-thread state.</para>
     /// </summary>
-    private static async Task<(string? Text, bool Unavailable, int? Paragraph, NavigationReference.Verse? Verse)>
-        ReadSelectionAsync(BookDisplayViewModel document, CancellationToken ct)
+    private static async Task<(string? Text, bool Unavailable, int? Paragraph, NavigationReference.Verse? Verse,
+        string? Section)> ReadSelectionAsync(BookDisplayViewModel document, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        var (raw, paragraph, verseLabel) = await Dispatcher.UIThread.InvokeAsync(async () =>
+        var (raw, paragraph, verseLabel, section) = await Dispatcher.UIThread.InvokeAsync(async () =>
         {
             var control = document.BookDisplayControl;
             return control is null
-                ? ((string?)null, (int?)null, (string?)null)
+                ? ((string?)null, (int?)null, (string?)null, (string?)null)
                 : await control.GetWebViewSelectionWithParagraphAsync();
         });
         ct.ThrowIfCancellationRequested();
 
         // null = could not read it; "" = read it, and there was nothing to read.
-        if (raw is null) return (null, true, null, null);
+        if (raw is null) return (null, true, null, null, null);
 
         var verse = GeneratedVerses.TryParseLabel(verseLabel, out var chapter, out var number)
             ? new NavigationReference.Verse(number, chapter)
             : null;
-        return (SelectionPipeline.Normalize(raw, document.BookScript), false, paragraph, verse);
+        return (SelectionPipeline.Normalize(raw, document.BookScript), false, paragraph, verse, section);
     }
 }

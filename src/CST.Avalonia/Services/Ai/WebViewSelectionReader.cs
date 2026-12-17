@@ -36,14 +36,19 @@ public static class WebViewSelectionReader
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// The selection, the paragraph it starts in and the verse it starts in, as JSON:
-    /// <c>{"t": text, "p": paragraph, "v": verse}</c>.
+    /// The selection, the paragraph it starts in, that paragraph's section and the verse it starts in, as JSON:
+    /// <c>{"t": text, "p": paragraph, "s": section, "v": verse}</c>.
     ///
     /// <para><b>The paragraph is found in DOCUMENT ORDER, not by geometry.</b> Comparing the selection's pixel top
     /// with an anchor's was a race between an empty inline <c>&lt;a&gt;</c> box and a text line, with anchor
     /// positions rounded when the cache was built — so a selection at the very start of a paragraph resolved to
     /// the previous one, which can be in the previous sutta. Anchor names carry a book-code suffix in Multi
     /// volumes (<c>para548_dn1</c>) and can be a printed range (<c>para548-9</c>). (#649)</para>
+    ///
+    /// <para><b>The section is the last anchor's qualifier.</b> A paragraph carries one anchor per enclosing div,
+    /// outermost first (<c>para5</c>, <c>para5_kn1</c>, <c>para5_kn1_2</c>), so the last anchor preceding the
+    /// selection is the deepest, and its suffix is the section that tells a repeated paragraph number apart.
+    /// Empty when no div with an id encloses the paragraph. (#447 step 2)</para>
     ///
     /// <para><b>The verse the same way</b>, in a book the app numbers by verse (#1193): the last verse anchor
     /// before the selection in document order, its label ("312", "2.14"). Not the scroll position: e0608n's
@@ -58,6 +63,7 @@ public static class WebViewSelectionReader
         var sel = window.getSelection ? window.getSelection() : null;
         var text = sel ? sel.toString() : '';
         var para = '';
+        var section = '';
         var verse = '';
         if (sel && sel.rangeCount > 0 && text.length > 0) {
             var startNode = sel.getRangeAt(0).startContainer;
@@ -86,18 +92,24 @@ public static class WebViewSelectionReader
                 for (var j = 0; j < anchors.length; j++) {
                     if (anchors[j].name && anchors[j].name.indexOf('para') === 0) { best = anchors[j]; break; }
                 }
+                // Its deeper forms follow it (para1, para1_vin2, para1_vin2_1): take the deepest, so a
+                // selection above the first paragraph of a Multi volume still has a section.
+                for (var k = j + 1; best && k < anchors.length; k++) {
+                    if (anchors[k].name && anchors[k].name.indexOf(best.name + '_') === 0) best = anchors[k];
+                    else break;
+                }
             }
             var name = best ? (best.name || '') : '';
             if (name.indexOf('para') === 0) {
                 var t = name.substring(4);
                 var underscore = t.indexOf('_');
-                if (underscore !== -1) t = t.substring(0, underscore);
+                if (underscore !== -1) { section = t.substring(underscore + 1); t = t.substring(0, underscore); }
                 var dash = t.indexOf('-');
                 if (dash !== -1) t = t.substring(0, dash);
                 para = t;
             }
         }
-        return JSON.stringify({ t: text, p: para, v: verse });";
+        return JSON.stringify({ t: text, p: para, s: section, v: verse });";
 
     /// <summary>Why a read produced no selection. <see cref="None"/> means it did.</summary>
     public enum Failure
@@ -119,8 +131,11 @@ public static class WebViewSelectionReader
 
     /// <param name="Verse">The label of the verse the selection starts in, in a book the app numbers by verse;
     /// null in every other book. (#1193)</param>
+    /// <param name="Section">The section <paramref name="Paragraph"/> is in, its deepest enclosing div's id; null
+    /// when no div with an id encloses it. (#447 step 2)</param>
     public readonly record struct Result(
-        string? Text, int? Paragraph, Failure Failure, string? Detail, long ElapsedMs, string? Verse = null);
+        string? Text, int? Paragraph, Failure Failure, string? Detail, long ElapsedMs, string? Verse = null,
+        string? Section = null);
 
     /// <summary>
     /// Run <see cref="Script"/> through <paramref name="evaluate"/> and decode the answer.
@@ -172,12 +187,12 @@ public static class WebViewSelectionReader
 
         return Parse(raw) is { } selection
             ? new Result(selection.Text, selection.Paragraph, Failure.None, null, watch.ElapsedMilliseconds,
-                selection.Verse)
+                selection.Verse, selection.Section)
             : Fail(Failure.Parse, raw.Length > 80 ? raw[..80] + "…" : raw, watch);
     }
 
-    /// <summary>The script's JSON as text, paragraph and verse; null if it is not that JSON.</summary>
-    public static (string Text, int? Paragraph, string? Verse)? Parse(string raw)
+    /// <summary>The script's JSON as text, paragraph, verse and section; null if it is not that JSON.</summary>
+    public static (string Text, int? Paragraph, string? Verse, string? Section)? Parse(string raw)
     {
         try
         {
@@ -191,7 +206,10 @@ public static class WebViewSelectionReader
             string? verse = doc.RootElement.TryGetProperty("v", out var v)
                             && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: > 0 } label
                 ? label : null;
-            return (t.GetString()!, paragraph, verse);
+            string? section = doc.RootElement.TryGetProperty("s", out var s)
+                              && s.ValueKind == JsonValueKind.String && s.GetString() is { Length: > 0 } id
+                ? id : null;
+            return (t.GetString()!, paragraph, verse, section);
         }
         // Not only JsonException: GetString() throws InvalidOperationException on a lone surrogate, and
         // JSON.stringify writes one for an unpaired half in the page. Any reply that is not the script's JSON is
