@@ -419,6 +419,7 @@ Path: `01 - Burmese-CST/Anya/5. Vaṃsa-gantha-saṅgaho/`
 |----------|----------|-----------|-------------|
 | e0702n.nrf.xml | 3. Sāsanavaṃsappadīpikā.pdf | 16 |  |
 | e0703n.nrf.xml | 2. Mahāvaṃsa (Vol-1).pdf | 7 | Vol 1 only (#76) |
+| e0704n.nrf.xml | 4. Chakesadhātuvaṃsa.pdf | 2 | Text runs from print 9 (PDF 10) to print 27 (PDF 28) |
 
 ### 6. Byākaraṇa gantha-saṅgaho
 

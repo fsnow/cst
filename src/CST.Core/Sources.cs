@@ -700,6 +700,9 @@ public class Sources
 		// Vaṃsa. e0701 (Cūḷagandhavaṃsa) has no PDF. e0703 (Mahāvaṃsa) is multi-vol → Vol 1.
 		addSource("e0702n.nrf.xml", SourceType.BurmeseAnya, 16, $"{BurmeseAnyaVamsa}/3. Sāsanavaṃsappadīpikā.pdf", new[] { 186, 187 }, extraPagesAfter: new[] { 161, 161 });
 		addSource("e0703n.nrf.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaVamsa}/2. Mahāvaṃsa (Vol-1).pdf", new[] { 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 253 });
+		// e0704n (Chakesadhātuvaṃsa) was transcribed from this print (tipitaka-xml#3420). Its text runs from print 9 to 27;
+		// print 9 is PDF 10, checked on screen with the maintainer 2026-12-17.
+		addSource("e0704n.nrf.xml", SourceType.BurmeseAnya, 2, $"{BurmeseAnyaVamsa}/4. Chakesadhātuvaṃsa.pdf");
 
 		// Byākaraṇa (grammar). e0808/e0809/e0811 share one combined PDF (offsets to distinguish → deferred).
 		// e0812 (Subodhālaṅkāraṭīkā) has no PDF.
