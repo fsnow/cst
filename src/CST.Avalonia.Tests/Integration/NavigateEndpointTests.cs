@@ -329,6 +329,61 @@ namespace CST.Avalonia.Tests.Integration
             Assert.Equal("V1.0001", target.Name);
         }
 
+        // ---- a page in one of several texts that each number their pages from 1 (#1215) ----
+        // The commentary fixture holds two texts, dn1 and dn1b, each with V1.0001.
+
+        [Fact]
+        public async Task A_bare_page_in_several_texts_lands_in_the_first_and_names_them()
+        {
+            var (status, body) = await PostAsync(new { bookId = _api.AtthaBook, anchor = "V1.0001" });
+
+            Assert.Equal(HttpStatusCode.OK, status);
+            Assert.Contains("dn1, dn1b", body!.Note);
+            Assert.Contains("V1.0001_dn1b", body.Note);
+            Assert.Equal("V1.0001", Assert.IsType<PresentationTarget.Anchor>(_reader.Last!.Target).Name);
+        }
+
+        [Fact]
+        public async Task A_page_anchor_naming_its_text_is_verified_and_spelled_as_the_document_does()
+        {
+            var (status, body) = await PostAsync(new { bookId = _api.AtthaBook, anchor = "V1.1_dn1b" });
+
+            Assert.Equal(HttpStatusCode.OK, status);
+            Assert.Null(body!.Note);
+            Assert.Equal("V1.0001_dn1b", Assert.IsType<PresentationTarget.Anchor>(_reader.Last!.Target).Name);
+        }
+
+        [Fact]
+        public async Task A_page_anchor_naming_a_text_without_that_page_is_refused()
+        {
+            var (status, body) = await PostAsync(new { bookId = _api.AtthaBook, anchor = "V1.0001_nope" });
+
+            Assert.Equal(HttpStatusCode.BadRequest, status);
+            Assert.Contains("dn1, dn1b", body!.Error);
+            Assert.Empty(_reader.Requests);
+        }
+
+        [Fact]
+        public async Task A_text_named_for_a_page_outside_every_text_is_refused_with_the_bare_anchor()
+        {
+            // The commentary fixture's V1.0002 follows both texts.
+            var (status, body) = await PostAsync(new { bookId = _api.AtthaBook, anchor = "V1.0002_dn1" });
+
+            Assert.Equal(HttpStatusCode.BadRequest, status);
+            Assert.Contains("in no named text", body!.Error);
+            Assert.Contains("'V1.0002'", body.Error);
+            Assert.Empty(_reader.Requests);
+        }
+
+        [Fact]
+        public async Task A_page_in_one_text_only_carries_no_caveat()
+        {
+            var (status, body) = await PostAsync(new { bookId = _api.MulaBook, anchor = "V1.0001" });
+
+            Assert.Equal(HttpStatusCode.OK, status);
+            Assert.Null(body!.Note);
+        }
+
         [Fact]
         public async Task A_page_anchor_the_book_does_not_have_is_refused()
         {

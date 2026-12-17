@@ -397,13 +397,18 @@ p {
 
 <!-- A page marker's anchor. A book that holds several texts may number each from page 1 (abh02t, abh06t, abh09t),
      so the same name occurs more than once; data-div names the text, by the id of the book div that holds the
-     marker, so the page readout and View Source can tell them apart (#1205). -->
+     marker, so the page readout and View Source can tell them apart (#1205). Such a marker also gets an id that
+     names its text, {ed}{n}_{book div id} (M0.0100_abh2a), as a paragraph's anchors do (#447): it is what Go To,
+     navigate and the reading position use to reach a page in a text other than the first (#1215). -->
 <xsl:template match="pb">
 <a>
 <xsl:attribute name="name">
 <xsl:value-of select="@ed"/><xsl:value-of select="@n"/>
 </xsl:attribute>
 <xsl:if test="ancestor::div[@type='book'][1]/@id">
+<xsl:attribute name="id">
+<xsl:value-of select="@ed"/><xsl:value-of select="@n"/><xsl:text>_</xsl:text><xsl:value-of select="ancestor::div[@type='book'][1]/@id"/>
+</xsl:attribute>
 <xsl:attribute name="data-div">
 <xsl:value-of select="ancestor::div[@type='book'][1]/@id"/>
 </xsl:attribute>

@@ -118,6 +118,33 @@ public class SourceDivisionTests
             BookMarkers.Build(TwoTexts).PagesWithDivisions(PageEdition.Vri));
     }
 
+    [Fact]
+    public void BookMarkers_finds_a_page_in_a_named_text()
+    {
+        var m = BookMarkers.Build(TwoTexts);
+        Assert.True(m.TryGetPageAnchor(PageEdition.Myanmar, 0, 2, "x_2", out var raw));
+        Assert.Equal("0.0002", raw);
+        Assert.False(m.TryGetPageAnchor(PageEdition.Myanmar, 0, 2, "x_3", out _));
+        Assert.True(m.TryGetPageAnchor(PageEdition.Myanmar, 0, 2, null, out _));
+        Assert.Equal(new[] { "x_1", "x_2" }, m.DivisionsWithPage(PageEdition.Myanmar, 0, 1));
+        // A page outside any text names none.
+        Assert.Empty(m.DivisionsWithPage(PageEdition.Vri, 0, 9));
+    }
+
+    [Fact]
+    public void Go_To_a_page_names_the_text_being_read()
+    {
+        Assert.Equal("M0.0100_abh2a", GoToDialogViewModel.BuildPageAnchor("M", "100", "150", "abh2a"));
+        Assert.Equal("M0.0100", GoToDialogViewModel.BuildPageAnchor("M", "100", "150", null));
+
+        var vm = new BookDisplayViewModel(Books.Inst["abh02t.tik.xml"]);
+        vm.UpdatePageReferences("*", "M0.0150", "*", "*", "*", ",abh2a,,,");
+        global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var goTo = new GoToDialogViewModel(vm, NavigationType.MyanmarPage) { InputNumber = "100" };
+        goTo.NavigateCommand.Execute().Subscribe();
+        Assert.Equal("M0.0100_abh2a", goTo.ConstructedAnchor);
+    }
+
     private static string Render(string book)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -138,10 +165,12 @@ public class SourceDivisionTests
     public void A_page_anchor_names_the_book_div_it_is_in()
     {
         var html = Render(TwoTexts);
-        var anchors = Regex.Matches(html, "<a name=\"M0\\.000(\\d)\"(?: data-div=\"([^\"]*)\")?")
-            .Select(m => (m.Groups[1].Value, m.Groups[2].Value)).ToList();
-        // Inside a nested chapter div the text is still the book div's.
-        Assert.Equal(new[] { ("1", "x_1"), ("2", "x_1"), ("1", "x_2"), ("2", "x_2") }, anchors);
+        var anchors = Regex.Matches(html, "<a name=\"M0\\.000(\\d)\"(?: id=\"([^\"]*)\" data-div=\"([^\"]*)\")?")
+            .Select(m => (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value)).ToList();
+        // Inside a nested chapter div the text is still the book div's. The id names the text, so each text's
+        // page can be reached by it (#1215).
+        Assert.Equal(new[] { ("1", "M0.0001_x_1", "x_1"), ("2", "M0.0002_x_1", "x_1"),
+                             ("1", "M0.0001_x_2", "x_2"), ("2", "M0.0002_x_2", "x_2") }, anchors);
         // A marker outside any book div has no data-div.
         Assert.Matches("<a name=\"V0\\.0009\"\\s*>", html);
         // Each text's start is marked for the page tracker, a chapter div's is not.

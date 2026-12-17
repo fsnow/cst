@@ -19,6 +19,7 @@ namespace CST.Avalonia.ViewModels
         private readonly string _ptsPage;
         private readonly string _thaiPage;
         private readonly string _otherPage;
+        private readonly BookDisplayViewModel _bookViewModel;
 
         private string _inputNumber = "";
         private NavigationType _selectedType = NavigationType.Paragraph;
@@ -38,6 +39,7 @@ namespace CST.Avalonia.ViewModels
         {
             _logger = Log.ForContext<GoToDialogViewModel>();
             _book = bookViewModel.Book;
+            _bookViewModel = bookViewModel;
             _currentParagraph = bookViewModel.CurrentParagraph;
             _vriPage = bookViewModel.VriPage;
             _myanmarPage = bookViewModel.MyanmarPage;
@@ -179,11 +181,13 @@ namespace CST.Avalonia.ViewModels
 
                     return anchor;
 
-                case NavigationType.VriPage:     return BuildPageAnchor("V", input, _vriPage);
-                case NavigationType.MyanmarPage: return BuildPageAnchor("M", input, _myanmarPage);
-                case NavigationType.PtsPage:     return BuildPageAnchor("P", input, _ptsPage);
-                case NavigationType.ThaiPage:    return BuildPageAnchor("T", input, _thaiPage);
-                case NavigationType.OtherPage:   return BuildPageAnchor("O", input, _otherPage);
+                // In a book holding several texts, the page in the text being read (#1215), as a paragraph in a
+                // Multi book is the one in the current sub-book above.
+                case NavigationType.VriPage:     return BuildPageAnchor("V", input, _vriPage, _bookViewModel.DivisionFor(PageEdition.Vri));
+                case NavigationType.MyanmarPage: return BuildPageAnchor("M", input, _myanmarPage, _bookViewModel.DivisionFor(PageEdition.Myanmar));
+                case NavigationType.PtsPage:     return BuildPageAnchor("P", input, _ptsPage, _bookViewModel.DivisionFor(PageEdition.Pts));
+                case NavigationType.ThaiPage:    return BuildPageAnchor("T", input, _thaiPage, _bookViewModel.DivisionFor(PageEdition.Thai));
+                case NavigationType.OtherPage:   return BuildPageAnchor("O", input, _otherPage, _bookViewModel.DivisionFor(PageEdition.Other));
 
                 default:
                     _logger.Warning("Unknown navigation type: {Type}", SelectedType);
@@ -215,8 +219,13 @@ namespace CST.Avalonia.ViewModels
         /// "&lt;volume&gt;.&lt;page padded to 4&gt;". The input may be a bare page ("23") - the volume is then
         /// derived from the page currently shown for this edition - or an explicit "volume.page" ("2.23").
         /// Corpus volumes run 0-7, so the volume must never be hardcoded. (#66)
+        /// <para><paramref name="division"/> is the book div of the text being read, or null outside one. With it
+        /// the anchor names that text ("M0.0100_abh2a"), the id a page marker inside a text carries, so a book
+        /// whose texts each number their pages from 1 lands in the current text, not the first; where the text
+        /// lacks the page, the reader falls back to the page wherever it is. (#1215)</para>
         /// </summary>
-        internal static string BuildPageAnchor(string prefix, string input, string? currentPageDisplay)
+        internal static string BuildPageAnchor(string prefix, string input, string? currentPageDisplay,
+            string? division = null)
         {
             input = (input ?? "").Trim();
             int volume, page;
@@ -234,7 +243,8 @@ namespace CST.Avalonia.ViewModels
                 volume = DeriveVolume(currentPageDisplay);
             }
 
-            return $"{prefix}{volume}.{page:D4}";
+            var anchor = $"{prefix}{volume}.{page:D4}";
+            return string.IsNullOrEmpty(division) ? anchor : $"{anchor}_{division}";
         }
 
         /// <summary>

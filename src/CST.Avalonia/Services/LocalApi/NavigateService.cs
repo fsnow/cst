@@ -72,7 +72,9 @@ namespace CST.Avalonia.Services.LocalApi
             a is null ? b : b is null ? a : a + " " + b;
 
         // The page-anchor form the XSL emits and the reader looks up: edition letter, volume, '.', page.
-        private static readonly Regex PageAnchorRx = new(@"^([VMPTO])(\d+)\.(\d+)$", RegexOptions.Compiled);
+        // An optional "_{book div id}" names the text, in a book whose texts each number their pages from 1:
+        // "M0.0100_abh2a" (#1215).
+        private static readonly Regex PageAnchorRx = new(@"^([VMPTO])(\d+)\.(\d+)(?:_(.+))?$", RegexOptions.Compiled);
 
         public async Task<(NavigateOutcome Outcome, NavigateResponse Response)> NavigateAsync(
             NavigateRequest req, CancellationToken ct = default)
@@ -227,8 +229,29 @@ namespace CST.Avalonia.Services.LocalApi
                 "T" => PageEdition.Thai,
                 _ => PageEdition.Other
             };
-            if (markers.TryGetPageAnchor(edition, volume, page, out var rawN))
-                return (null, null, m.Groups[1].Value + rawN);
+            string? division = m.Groups[4].Success ? m.Groups[4].Value : null;
+            var texts = markers.DivisionsWithPage(edition, volume, page);
+            if (division is not null)
+            {
+                if (markers.TryGetPageAnchor(edition, volume, page, division, out var inText))
+                    return (null, null, m.Groups[1].Value + inText + "_" + division);
+                if (texts.Count > 0)
+                    return ($"No page anchor '{m.Value}' in '{bookFileName}': page {volume}.{page} is not in the text " +
+                            $"'{division}'. The texts that have it: {string.Join(", ", texts)}.", null, null);
+                if (markers.TryGetPageAnchor(edition, volume, page, out var outside))
+                    return ($"No page anchor '{m.Value}' in '{bookFileName}': page {volume}.{page} is in no named text " +
+                            $"of this book. Send it without the text: '{m.Groups[1].Value}{outside}'.", null, null);
+            }
+            else if (markers.TryGetPageAnchor(edition, volume, page, out var rawN))
+            {
+                // The texts of this book each number their pages from 1: the bare anchor is the first text's page.
+                string? several = texts.Count > 1
+                    ? $"Page {volume}.{page} is in {texts.Count} texts of this book ({string.Join(", ", texts)}); " +
+                      $"this is the one in '{texts[0]}'. Name the text to choose another: " +
+                      $"'{m.Groups[1].Value}{rawN}_{texts[1]}'."
+                    : null;
+                return (null, several, m.Groups[1].Value + rawN);
+            }
 
             // Report which editions the book actually carries. Not every text was printed in every edition, so
             // the useful answer is usually "that edition isn't in this book" rather than "that page is missing".

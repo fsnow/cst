@@ -103,7 +103,11 @@ namespace CST.Avalonia.Tests.TestSupport
                 "<body><div id=\"dn1\" type=\"book\">" +
                 "<pb ed=\"V\" n=\"1.0001\"/>" +
                 "<p rend=\"bodytext\" n=\"1\">" + Deva("dhamma", "magga") + "</p>" +
-                "</div></body>";
+                "</div>" +
+                // A second text that numbers its pages from 1 again, as abh02t's and abh06t's do, and a page in no
+                // text (#1215). Only page breaks, so no search count changes.
+                "<div id=\"dn1b\" type=\"book\"><pb ed=\"V\" n=\"1.0001\"/></div>" +
+                "<pb ed=\"V\" n=\"1.0002\"/></body>";
 
             await File.WriteAllTextAsync(Path.Combine(xmlDir, mula.FileName), mulaXml, Encoding.Unicode);
             await File.WriteAllTextAsync(Path.Combine(xmlDir, attha.FileName), atthaXml, Encoding.Unicode);
