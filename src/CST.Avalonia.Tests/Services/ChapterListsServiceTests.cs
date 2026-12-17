@@ -170,6 +170,19 @@ public class ChapterListsServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_div_without_its_own_head_borrows_a_title_that_is_not_listed_elsewhere()
+    {
+        // abh5_1 in abh03m3: the vagga has no head and its katha divs are not listed, so it keeps the first
+        // katha's title rather than leaving the list without its first vagga.
+        WriteRaw("<div id=\"y\" type=\"book\"><head>Book</head><div id=\"y_1\" type=\"sutta\">" +
+                 "<div id=\"y_1_1\" type=\"katha\"><head>First</head></div></div>" +
+                 "<div id=\"y_2\" type=\"sutta\"><head>Second</head></div></div>");
+
+        Assert.Equal(new[] { "Book", "First", "Second" }, Headings(Service()));
+        Assert.Equal(new[] { ("y", 0), ("y_1", 1), ("y_2", 1) }, Indents(Service()));
+    }
+
+    [Fact]
     public void A_top_level_id_with_an_underscore_is_not_indented()
     {
         // abh06t_1 and e0813n_1: the underscore is part of the name, not a level.

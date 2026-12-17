@@ -606,15 +606,17 @@ namespace CST.Avalonia.Services
                     var now = DateTime.UtcNow;
                     var timeSinceLastOpen = now - _lastRegularOpenTime;
                     
-                    // Prevent duplicate opens of the same book within 1 second (for rapid double-clicks/events)
-                    if (book.FileName == _lastRegularOpenedBook && timeSinceLastOpen.TotalMilliseconds < 1000)
+                    // Prevent duplicate opens of the same book within 1 second (for rapid double-clicks/events).
+                    // Keyed with the anchor: one file can hold several works, each its own tree entry (#1065).
+                    var openKey = anchor == null ? book.FileName : book.FileName + "#" + anchor;
+                    if (openKey == _lastRegularOpenedBook && timeSinceLastOpen.TotalMilliseconds < 1000)
                     {
                         _logger.Debug("Duplicate book open prevented: {BookFile} (opened {TimeAgo}ms ago)", book.FileName, timeSinceLastOpen.TotalMilliseconds);
                         return false;
                     }
                     
                     _lastRegularOpenTime = now;
-                    _lastRegularOpenedBook = book.FileName;
+                    _lastRegularOpenedBook = openKey;
                 }
 
                 // Record only fresh opens (windowId == null) — session RESTORE passes a windowId and must not

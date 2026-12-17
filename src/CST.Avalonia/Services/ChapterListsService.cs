@@ -245,7 +245,7 @@ public class ChapterListsService
                     // Listed: a type the book lists, with a heading
                     if (IsListed(divNode, chapterTypes))
                     {
-                        string heading = ExtractHeadingFromDiv(divNode);
+                        string heading = ExtractHeadingFromDiv(divNode, chapterTypes);
 
                         // One level per enclosing div that is itself listed. The underscores in the id counted
                         // every enclosing div, so one that is not listed (a type the book does not list, or a div
@@ -274,14 +274,18 @@ public class ChapterListsService
     /// <summary>
     /// Extracts heading text from a div element
     /// </summary>
-    private string ExtractHeadingFromDiv(XmlNode divNode)
+    private string ExtractHeadingFromDiv(XmlNode divNode, ICollection<string> chapterTypes)
     {
-        // The div's own head: the first one not inside a nested div. A div with none is not listed. ".//head"
-        // took the first head anywhere inside, so a head-less div was listed under its first child's title, which
-        // then appeared twice (kn18 in s0518m, abh5_1 in abh03m3; the head-less Bhikkhupātimokkhavaṇṇanā in
-        // vin09t, #1065).
-        var headElement = divNode.SelectNodes(".//head")?.Cast<XmlNode>()
-            .FirstOrDefault(h => NearestDiv(h) == divNode);
+        // The div's own head (the first not inside a nested div) if it has one. Otherwise the first head inside
+        // it, as before, unless that head's div is itself listed: then the title would appear twice, once
+        // borrowed and once under its own div, so the head-less div is not listed (kn18 in s0518m; the head-less
+        // Bhikkhupātimokkhavaṇṇanā in vin09t, #1065). abh5_1 in abh03m3 still borrows "१. पुग्गलकथा", since
+        // its katha divs are not listed and the vagga's name is only in a trailer.
+        var heads = divNode.SelectNodes(".//head")?.Cast<XmlNode>().ToList() ?? new List<XmlNode>();
+        var headElement = heads.FirstOrDefault(h => NearestDiv(h) == divNode);
+        if (headElement == null && heads.Count > 0 && NearestDiv(heads[0]) is XmlNode owner &&
+            !IsListed(owner, chapterTypes))
+            headElement = heads[0];
         if (headElement != null)
         {
             // Drop any <note> (footnote) descendants BEFORE reading the text. InnerText already strips
@@ -313,7 +317,7 @@ public class ChapterListsService
     /// <summary>Whether a div is in the chapter list: an id, a listed type and a non-empty heading.</summary>
     private bool IsListed(XmlNode div, ICollection<string> chapterTypes) =>
         div.Attributes?["type"]?.Value is string type && chapterTypes.Contains(type.ToLowerInvariant()) &&
-        div.Attributes?["id"]?.Value is not null && !string.IsNullOrEmpty(ExtractHeadingFromDiv(div));
+        div.Attributes?["id"]?.Value is not null && !string.IsNullOrEmpty(ExtractHeadingFromDiv(div, chapterTypes));
 
     /// <summary>How many of a div's enclosing divs are in the chapter list: its indentation.</summary>
     private int ListedAncestors(XmlNode div, ICollection<string> chapterTypes)

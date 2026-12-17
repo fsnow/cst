@@ -2005,11 +2005,12 @@ public partial class BookDisplayView : UserControl
                                 }}
                             }}.bind(this));
 
-                            // Collect chapter anchors (anchor elements with names like 'dn1', 'dn1_1', etc.)
-                            // Exclude paragraph anchors (which start with 'para') and page anchors (which start with V, M, P, T)
+                            // Collect chapter anchors (div ids: 'dn1', 'dn1_1', and ids with letters after the number,
+                            // 'vin09t_1_1_2', 'e0813n_1', #1065). Exclude paragraph anchors (which start with 'para') and
+                            // page anchors (which start with V, M, P, T)
                             var chapterAnchors = document.querySelectorAll('a[name]');
                             chapterAnchors.forEach(function(anchor) {{
-                                if (anchor.name && anchor.name.match(/^[a-z]+\d+(_\d+)*$/) &&
+                                if (anchor.name && anchor.name.match(/^[a-z]+\d+[a-z]*(_\d+)*$/) &&
                                     !anchor.name.startsWith('para') && 
                                     !anchor.name.match(/^[VMPTO]/)) {{
                                     var rect = anchor.getBoundingClientRect();
