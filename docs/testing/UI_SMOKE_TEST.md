@@ -66,7 +66,8 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
   - [ ] Cyrillic
 - [ ] Each script shows **real glyphs, no tofu (□) / missing-glyph boxes**, on the base OS with **no manually-installed fonts**.  ⊞
 - [ ] Scroll a long book smoothly; the view doesn't go **blank/black** and stay that way (see §10).  ⊞
-- [ ] Mul / Aṭṭhakathā / Ṭīkā (Attha/Tika) buttons navigate between the linked layers.
+- [ ] The toolbar's **Links** menu lists the book's Mūla / Aṭṭhakathā / Ṭīkā, and each item opens that text at the matching paragraph.
+- [ ] The toolbar's **Sources** menu lists the book's source PDFs (1957 first), and each item opens its PDF at the current page.
 - [ ] Book linking (cross-references) opens the target.
 
 ## 5. Search & result highlighting  ⭐

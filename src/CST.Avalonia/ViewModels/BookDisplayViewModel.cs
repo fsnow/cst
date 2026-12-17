@@ -277,9 +277,9 @@ namespace CST.Avalonia.ViewModels
                 .Select(_ => SourcePagesKnown(Sources.Inst.GetAvailableSources(_book.FileName)));
             ShowSourceCommand = ReactiveCommand.Create<Sources.SourceType>(ShowSource, canShowSource);
 
-            // Populate the source buttons from what this book actually has (empty → no buttons shown).
+            // The Sources menu lists what this book actually has (empty → no Sources button). (#1214)
             foreach (var st in Sources.Inst.GetAvailableSources(_book.FileName))
-                AvailableSources.Add(new SourceButton(st));
+                AvailableSources.Add(new SourceButton(st, ShowSourceCommand));
 
             // Subscribe to script changes - reload from source like CST4 does
             this.WhenAnyValue(x => x.BookScript)
@@ -439,22 +439,46 @@ namespace CST.Avalonia.ViewModels
         public ReactiveCommand<Unit, Unit> OpenTikaCommand { get; }
         public ReactiveCommand<Unit, Unit> CopyCommand { get; }
         public ReactiveCommand<Unit, Unit> SelectAllCommand { get; }
-        // View Source PDF: one command parameterised by source type, one button per source the book
-        // actually has. Canonical Mūla → "1957"/"2010"; Aṭṭhakathā/Ṭīkā → "1957" only (2010 is Mūla-only);
-        // Anya (extra-canonical) → a single "PDF". (#418)
+        // View Source PDF: one command parameterised by source type. The toolbar's Sources button lists the
+        // sources the book actually has (#1214): canonical Mūla → 1957 and 2010; Aṭṭhakathā/Ṭīkā → 1957 only
+        // (2010 is Mūla-only); Anya (extra-canonical) → its one Myanmar print. (#418)
         public ReactiveCommand<Sources.SourceType, Unit> ShowSourceCommand { get; }
 
-        /// <summary>The source-PDF buttons to render for this book, in display order (may be empty).</summary>
+        /// <summary>The items of the toolbar's Sources menu, in display order (may be empty). (#1214)</summary>
         public ObservableCollection<SourceButton> AvailableSources { get; } = new();
 
+        /// <summary>The items of the toolbar's Links menu (may be empty). (#1214)</summary>
+        public ObservableCollection<LinkItem> LinkItems { get; } = new();
+
+        /// <summary>One item of the Links menu: a linked book (Mūla, Aṭṭhakathā or Ṭīkā) and the command that opens it.</summary>
+        public sealed class LinkItem
+        {
+            public string Label { get; }
+            public System.Windows.Input.ICommand Command { get; }
+            public LinkItem(string label, System.Windows.Input.ICommand command)
+            {
+                Label = label;
+                Command = command;
+            }
+        }
+
+        /// <summary>Whether the book has any source PDF, and so a Sources button.</summary>
+        public bool HasSources => AvailableSources.Count > 0;
+
+        /// <summary>
+        /// One item of the Sources menu. It carries the command itself because a flyout's items do not sit in
+        /// the toolbar's visual tree, so a binding up to the view model from inside one finds nothing.
+        /// </summary>
         public sealed class SourceButton
         {
             public Sources.SourceType SourceType { get; }
             public string Label { get; }
-            public SourceButton(Sources.SourceType sourceType)
+            public System.Windows.Input.ICommand? Command { get; }
+            public SourceButton(Sources.SourceType sourceType, System.Windows.Input.ICommand? command = null)
             {
                 SourceType = sourceType;
-                Label = Sources.GetSourceLabel(sourceType);
+                Label = Sources.GetSourceMenuLabel(sourceType);
+                Command = command;
             }
         }
 
@@ -1288,6 +1312,25 @@ namespace CST.Avalonia.ViewModels
 
         private void CheckLinkedBooks()
         {
+            try { CheckLinkedBooksCore(); }
+            finally { RefreshLinkItems(); }
+        }
+
+        /// <summary>
+        /// The items of the toolbar's Links menu: the linked books this book has, Mūla, Aṭṭhakathā, Ṭīkā in that
+        /// order. [fsnow, 2026-12-17] "let's make the same change for the Mula/Attha/Tika buttons. It will be called
+        /// "Links". The same available/enabled links will be listed in the manu" (#1214)
+        /// </summary>
+        internal void RefreshLinkItems()
+        {
+            LinkItems.Clear();
+            if (HasMula) LinkItems.Add(new LinkItem("M\u016Bla", OpenMulaCommand));
+            if (HasAtthakatha) LinkItems.Add(new LinkItem("A\u1E6D\u1E6Dhakath\u0101", OpenAtthakathaCommand));
+            if (HasTika) LinkItems.Add(new LinkItem("\u1E6C\u012Bk\u0101", OpenTikaCommand));
+        }
+
+        private void CheckLinkedBooksCore()
+        {
             // Port of CST4 FormBookDisplay.Init() logic (L112-122)
             // Check if the current Book object has any defined links
             if (_book.MulaIndex < 0 && _book.AtthakathaIndex < 0 && _book.TikaIndex < 0)
@@ -1306,7 +1349,6 @@ namespace CST.Avalonia.ViewModels
                 HasAtthakatha = _book.AtthakathaIndex >= 0;
                 HasTika = _book.TikaIndex >= 0;
                 HasLinkedBooks = HasMula || HasAtthakatha || HasTika;
-                
                 _logger.Debug("Linked books - Book: {FileName}, Mula={HasMula} (index={MulaIndex}), " +
                                  $"Atthakatha={HasAtthakatha} (index={_book.AtthakathaIndex}), " +
                                  $"Tika={HasTika} (index={_book.TikaIndex})");

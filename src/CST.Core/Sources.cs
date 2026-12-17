@@ -1287,13 +1287,14 @@ public class Sources
 		BurmeseAnya
 	}
 
-	// Fixed display order for a book's source buttons (dated editions first, then the undated Anya PDF).
+	// Fixed display order of a book's sources in the Sources menu: dated editions first, then the undated Anya PDF.
+	// [fsnow, 2026-12-17] "1957 should be first in the list" (#1214)
 	private static readonly SourceType[] sourceOrder =
 		{ SourceType.Burmese1957, SourceType.Burmese2010, SourceType.VriPrint, SourceType.BurmeseAnya };
 
 	/// <summary>
 	/// The source editions available for a book, in display order. Empty if the book has no source PDF.
-	/// The UI renders one button per entry (labelled via <see cref="GetSourceLabel"/>).
+	/// The book toolbar's Sources menu lists one item per entry (labelled via <see cref="GetSourceMenuLabel"/>).
 	/// </summary>
 	public IReadOnlyList<SourceType> GetAvailableSources(string filename)
 	{
@@ -1306,7 +1307,22 @@ public class Sources
 		return result;
 	}
 
-	/// <summary>Short toolbar-button label for a source type ("1957" / "2010" / "PDF").</summary>
+	/// <summary>
+	/// The source's name in the book toolbar's Sources menu (#1214). [fsnow, 2026-12-17] chose the long names.
+	/// </summary>
+	public static string GetSourceMenuLabel(SourceType sourceType) => sourceType switch
+	{
+		SourceType.Burmese1957 => "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)",
+		SourceType.Burmese2010 => "2010 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)",
+		SourceType.VriPrint => "VRI print",
+		SourceType.BurmeseAnya => "Myanmar print",
+		_ => sourceType.ToString()
+	};
+
+	/// <summary>
+	/// Short name for a source type ("1957" / "2010" / "VRI" / "PDF"): the Local API's source names (lower-cased)
+	/// and the native menu's View Source items.
+	/// </summary>
 	public static string GetSourceLabel(SourceType sourceType) => sourceType switch
 	{
 		SourceType.Burmese1957 => "1957",

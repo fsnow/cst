@@ -2250,7 +2250,7 @@ public partial class App : Application
             };
 
             // View Source as app-level shortcuts so they work without the WebView having focus. (Cmd+E/Shift+Cmd+E)
-            var viewSource1957Item = new NativeMenuItem { Header = "View Source (1957 ed.)", Gesture = PlatformGesture.Parse("E") };
+            var viewSource1957Item = new NativeMenuItem { Header = "View Source", Gesture = PlatformGesture.Parse("E") };
             viewSource1957Item.Click += (s, e) => OnViewSourceFromFloatingWindow(window, source2010: false);
             var viewSource2010Item = new NativeMenuItem { Header = "View Source (2010 ed.)", Gesture = PlatformGesture.Parse("Shift+E") };
             viewSource2010Item.Click += (s, e) => OnViewSourceFromFloatingWindow(window, source2010: true);
