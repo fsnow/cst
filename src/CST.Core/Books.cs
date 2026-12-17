@@ -2602,6 +2602,20 @@ namespace CST
 			// unlinked
 			bookList.Add(book);
 
+			// Chakesadhātuvaṃsa, added 2026-12 (VipassanaTech/tipitaka-xml#3420), transcribed from a Myanmar-script
+			// print. Index 218 at the end of the list, so it is the last book in the Vaṃsa folder, after the Mahāvaṃsa;
+			// no DisplayAfter entry. [fsnow, 2026-12-15] "Wouldn't it go after Mahāvaṃsa by default ?" Its Myanmar
+			// page markers stand at the page boundaries, not in footnote position (#1222).
+			book = new Book();
+			book.Index = 218;
+			book.FileName = "e0704n.nrf.xml";
+			book.LongNavPath = "अञ्‍ञ/वंस-गन्थ-सङ्गहो/छकेसधातुवंस";
+			book.ShortNavPath = book.LongNavPath;
+			book.Matn = CommentaryLevel.Other;
+			book.Pitaka = Pitaka.Other;
+			// unlinked
+			bookList.Add(book);
+
 			foreach (Book book2 in bookList)
 			{
 				booksByFile[book2.FileName] = book2;

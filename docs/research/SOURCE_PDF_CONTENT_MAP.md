@@ -205,6 +205,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | e0602n | Anya/4. Buddha-vandanā gantha-saṅgaho/2. Mahāpaṇāmapāṭha.pdf | 222 | 174 | 48 |  |
 | e0702n | Anya/5. Vaṃsa-gantha-saṅgaho/3. Sāsanavaṃsappadīpikā.pdf | 204 | 187 | 17 |  |
 | e0703n | Anya/5. Vaṃsa-gantha-saṅgaho/2. Mahāvaṃsa (Vol-1).pdf | 399 | 392 | 7 |  |
+| e0704n | Anya/5. Vaṃsa-gantha-saṅgaho/4. Chakesadhātuvaṃsa.pdf | 116 | 19 | 97 |  |
 | e0801n | Anya/6. Byākaraṇa gantha-saṅgaho/2. Moggallānabyākaraṇaṃ.pdf | 309 | 292 | 17 |  |
 | e0802n | Anya/6. Byākaraṇa gantha-saṅgaho/1. Kaccāyanabyākaraṇaṃ_1990.pdf | 421 | 315 | 106 |  |
 | e0803n | Anya/6. Byākaraṇa gantha-saṅgaho/3. Saddanītippakaraṇaṃ (padamālā).pdf | 473 | 418 | 55 |  |
@@ -2344,6 +2345,18 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 
 - **Print 186 and 187 (PDF 201–202) are "missing from this scan" placeholders and need a rescan.** They are the last two pages of the book. The scan stops at print 185 (PDF 200), mid-sentence: "…Buddhassa bhagavato parinibbānato dvisatādhikānaṃ dvinnaṃ". The mapping is correct. [fsnow, 2026-12-06]
 
+### Anya/5. Vaṃsa-gantha-saṅgaho/4. Chakesadhātuvaṃsa.pdf
+
+116 PDF pages · hash `TsEk3zsMaT3Dm0xP4VnvbqHEsoE=` · books: e0704n · status: confirmed 2026-12-17 (first and last book page checked against the scan)
+
+| PDF pages | content |
+|---|---|
+| 1–9 | non-book: not identified (print 1–8 would be PDF 2–9) |
+| 10–28 | e0704n print 9–27 |
+| 29–116 | non-book: not identified |
+
+- e0704n was transcribed from this print in 2026-12 (VipassanaTech/tipitaka-xml#3420). Its Myanmar page markers stand at the page boundaries, not in footnote position (#1222). Print 9 is PDF 10 and print 27 is PDF 28. [fsnow, 2026-12-17]
+
 ### Anya/5. Vaṃsa-gantha-saṅgaho/2. Mahāvaṃsa (Vol-1).pdf
 
 399 PDF pages · hash `uBf/vd4TenEO5I00YLCQfZMwxDo=` · books: e0703n · status: confirmed 2026-12-06 (start, end and the three duplicate markers checked against the scan)
@@ -2709,7 +2722,6 @@ hash `rK2criZgOVrqHKFKu9vgKyCYt8Y=` (uploaded 2026-12-16, duplicate scans alread
 | Anya/4. Buddha-vandanā gantha-saṅgaho/9. Buddhasahassanāmavālī.pdf | 63 | `dWmEHt0BMX319Fmu6bymg21vSzo=` |
 | Anya/5. Vaṃsa-gantha-saṅgaho/2. Mahāvaṃsa (Vol-2).pdf | 333 | `PTKdvy0R2nUt1ciWTatvYpeXPGg=` |
 | Anya/5. Vaṃsa-gantha-saṅgaho/3. Sāsanavaṃsappadīpikā_VRI.pdf | 201 | `y3RpbLA/G2dpwQHGSpkRn+Z9Irs=` |
-| Anya/5. Vaṃsa-gantha-saṅgaho/4. Chakesadhātuvaṃsa.pdf | 116 | `TsEk3zsMaT3Dm0xP4VnvbqHEsoE=` |
 | Anya/6. Byākaraṇa gantha-saṅgaho/1. Kaccāyanabyākaraṇaṃ_1974.pdf | 430 | `nbO1DRz/RPNhEOTMmGHASjD4sUs=` |
 | Anya/6. Byākaraṇa gantha-saṅgaho/Kaccāyana and Padarūpasiddhi documents for correction/1. Kaccāyanabyākaraṇaṃ_comparison.pdf | 120 | `faf1gsdNjzivq5C0dLgF4be27FQ=` |
 | Anya/6. Byākaraṇa gantha-saṅgaho/Kaccāyana and Padarūpasiddhi documents for correction/1. Kaccāyanabyākaraṇaṃ_edited printed from CST 4.1.pdf | 343 | `CkSAqU5QhH+QfXXqqMz7W2/IUuc=` |
