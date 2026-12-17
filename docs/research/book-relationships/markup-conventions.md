@@ -66,7 +66,9 @@ No unmarked file contains a `<head>` or a `<trailer>`.
 - **`id`**: the parent's id + `_` + the section's ordinal (`dn1` ⊃ `dn1_1` … `dn1_13`). The prefix is
   the division and book number (`dn1`, `mn3`, `an8`, `kn10`). Every id in the corpus extends its
   parent's id.
-  - The underscore count is the nesting depth. `ChapterListsService` indents the chapter list by it.
+  - The underscore count is the nesting depth in the XML. The chapter list does not indent by it: an entry's
+    indent is the number of enclosing divs that are themselves listed (#1065). A div that is not listed adds
+    no level, and an id that carries an underscore in its name (`abh06t_1`) is level 0.
   - The same id names the same section at every commentary level: `dn1_2` is the Sāmaññaphala in
     `s0101m`, `s0101a` and `s0101t`.
 - **`n`**: repeats `id`.
@@ -98,8 +100,9 @@ There are seven opening sections in the corpus (ganthārambha / nidāna, with id
 | `s0201t.tik.xml` | `mn1_0` | `<head rend="subsubhead">` | yes |
 | `s0301t.tik.xml` | `sn1_0` | `<head rend="subsubhead">` | yes |
 
-The "in the chapter list" column follows from `ChapterListsService`'s rule (listed when the div's type
-is in `ChapterListTypes` and it has a `.//head`). It has not been checked in the app.
+The "in the chapter list" column follows from `ChapterListsService`'s rule: a div is listed when its type
+is in `ChapterListTypes` and it has a heading (see "What the app does with the markup"). It has not been
+checked in the app.
 
 [fsnow, 2026-10-12] "I see inconsistencies in my markup -- I think you already noticed these -- like
 for example the "0" section has a <head> in the DN1 Atthakatha, but not in mul or tika." [observed] The
@@ -260,6 +263,28 @@ and the Netti ṭīkās followed (VipassanaTech/tipitaka-xml#2731), then the 21 
 - **Where to start.** [fsnow, 2026-10-19] "we will begin with the four AN ṭīkās. I would want you to study
   the s01, s02, s03 books to understand the conventions." Then `s0404a` before `s0404t`, because `s0404t`
   takes its ids from it: [fsnow] "ah, so we should do s0404a first".
+- **Order of work: the books that link back to the mūla, then the islands.** [fsnow, 2026-11-22] "My
+  first concern is to handle all of the books whose parallels link back to mula. Outside of that, there
+  are islands that disconnected from mula, but have their own linkages. Eventually I do want to model all
+  of those as well. Visuddhimagga is one such island, I think, with its own commentaries." And on the
+  term: [fsnow, 2026-11-22] "let's not use the "añña" term here, as it doesn't clarify the situation". A
+  book belongs to the first group by its correspondences, not by the folder it is filed in.
+  - [observed] The Vinaya ṭīkās `vin02t`, `vin06t` and `vin07t` follow the Samantapāsādikā's paragraph
+    numbers, which follow the mūla's, so they link back to the mūla. Checked by matching each ṭīkā
+    paragraph's bold lemmas against the same-numbered aṭṭhakathā paragraph.
+  - [observed] Islands named so far: the Visuddhimagga (`e0101n`–`e0104n`; see the [README](README.md));
+    on the Vinaya shelf the Vinayasaṅgaha (`vin05t` → `vin08t`), the Vinayavinicchaya (`vin10t` →
+    `vin11t`) and `vin13t`; on the Abhidhamma shelf `abh06t` → `abh08t`, and `abh07t`.
+  - **Two works on the same book in one file need different book ids.** On "The case that needs a
+    different id is two works on the same book in one file": [fsnow, 2026-11-22] "Yes, that's the case
+    I was thinking of". Otherwise ids repeat across files on purpose: `vin3` is the Mahāvagga in the
+    mūla, the aṭṭhakathā and every ṭīkā, and the file says which text it is. [observed] The precedent is
+    `abh02t`, whose mūlaṭīkā is `abh2` and anuṭīkā `abh2a`. Files that will need it: `abh08t` and `vin09t`
+    (two ṭīkās on one text each) and `vin13t`. [observed] In the Vinaya files each work's book div is
+    `<file>_N` (`vin09t_1`, `vin09t_2`; tipitaka-xml#3418, 2026-12-16). `abh08t`'s is not decided.
+  - The Pātimokkha line (#1065): `vin04t` holds the two Pātimokkhas and the Kaṅkhāvitaraṇī, which
+    `vin09t`'s two ṭīkās follow in the book tree. It follows the Vibhaṅga's rule order but numbers by
+    rule, not by the Vibhaṅga's paragraphs.
 - **`rend` is never changed.** [fsnow, 2026-10-19] "always preserve the "rend" values that are there". A
   `<p rend="X">` becomes `<head rend="X">` or `<trailer rend="X">`.
 - **Opening sections have a `<head>`.** See [Opening sections](#opening-sections).
@@ -329,7 +354,8 @@ Applied in the diffs fsnow reviewed, not separately decided [suggestion]:
 
 #### Abhidhamma
 
-None of the 21 files (`abh01`–`abh05`) had divs. `abh06t`–`abh09t` (the añña texts) are not marked.
+None of the 21 files (`abh01`–`abh05`) had divs. `abh06t` and `abh09t` have book divs only (tipitaka-xml#3412);
+`abh07t` and `abh08t` are not marked.
 
 - **Ids.** [fsnow, 2026-10-22] "ok, I am think "abh"": `abh1`–`abh7` for the seven books in canonical
   order. A book split over files repeats its id in each (the Yamaka is `abh6` in `abh03m4`–`m6`). The
@@ -362,7 +388,7 @@ None of the 21 files (`abh01`–`abh05`) had divs. `abh06t`–`abh09t` (the añ�
   the ṭīkās' `_0` has a counterpart. In `abh03a`, `abh5_0` opens at the gāthās; its head "निदानकथा" comes
   later.
 - **A container with no heading gets a type that is not listed**, or `ChapterListsService` labels it with
-  the first heading inside it: the Dhātukathā mūla's `niddesa` (`abh3_2`), the Dhammasaṅgaṇī commentaries'
+  the first heading inside it (or leaves it out, when that heading's own div is listed): the Dhātukathā mūla's `niddesa` (`abh3_2`), the Dhammasaṅgaṇī commentaries'
   `matika` (`abh1_1_0`), the Paṭṭhāna's `paccaya` container (`abh7_1_1_0`) [picked "Rename it 'paccaya'"]
   and `method` divs. `patthana` is left out of the shared files' lists [picked "Don't list patthana in
   abh03a", and "Yes, leave it out" for the ṭīkās]. The Kathāvatthu mūla's vagga 1 has no heading and is
@@ -428,7 +454,7 @@ VS Code's diff view reads the UTF-16 files directly.
 
 | Consumer | Uses |
 |---|---|
-| `ChapterListsService` | One chapter-list entry per div whose `type` is in `ChapterListTypes`. Heading text comes from its `.//head`, and the indent from the id's underscore count. `.//head` searches the whole div: a listed div with no `<head>` of its own is labelled with the first heading inside it, and is skipped only if it contains none. |
+| `ChapterListsService` | One chapter-list entry per div whose `type` is in `ChapterListTypes` and that has a heading. The heading is the div's own `<head>`, the first not inside a nested div. A div with none takes the first `<head>` inside it, unless that head's div is itself listed: then the div is left out, since the title would appear twice (kn18 in `s0518m`, the Bhikkhu halves of `vin09t`). The indent is the number of enclosing divs that are listed, not the id's underscore count (#1065). |
 | `tipitaka.xsl` | `<a name="{id}">` for each div. Every numbered paragraph also gets `para{n}_{bookId}` from its enclosing `type="book"` div, which keeps anchors unique when numbers restart per book. |
 | `BookDisplayView` (#542) | Div starts are section starts, so the status bar shows a section heading's own page. |
 | `BookMarkers` / `TeiPassageReader` / `PassageTool` | The innermost div bounds AI passage context. A file without markup is one section. |
