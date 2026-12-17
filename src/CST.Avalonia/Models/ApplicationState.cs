@@ -386,6 +386,8 @@ public class RecentBookItem
 {
     public int BookIndex { get; set; }
     public string BookFileName { get; set; } = string.Empty;
+    /// <summary>The work opened, for a file that holds several (its div id, #1065); null for the whole book.</summary>
+    public string? WorkDivId { get; set; }
     public string DisplayName { get; set; } = string.Empty;
     public DateTime LastOpened { get; set; } = DateTime.UtcNow;
 }

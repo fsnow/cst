@@ -459,11 +459,11 @@ namespace CST.Avalonia.Services
         // Record a genuine (user-initiated) book open into the recent-books MRU list (#44). Best-effort:
         // a failure here must never break opening a book. Session-RESTORE opens are excluded by the caller
         // (OpenBook only records when windowId == null, i.e. a fresh open, not a restored one).
-        private static void TryRecordRecent(CST.Book book)
+        private static void TryRecordRecent(CST.Book book, string? anchor = null)
         {
             try
             {
-                App.ServiceProvider?.GetService<RecentBooksService>()?.Record(book);
+                App.ServiceProvider?.GetService<RecentBooksService>()?.Record(book, anchor);
             }
             catch (Exception ex)
             {
@@ -622,7 +622,7 @@ namespace CST.Avalonia.Services
                 // Record only fresh opens (windowId == null) — session RESTORE passes a windowId and must not
                 // reshuffle the MRU on every launch. Inside this block so a duplicate open (returned above)
                 // isn't recorded. (#44)
-                TryRecordRecent(book);
+                TryRecordRecent(book, anchor);
             }
 
             var bookDisplayViewModel = CreateBookViewModel(book, anchor, bookScript, windowId, searchTerms, docId,

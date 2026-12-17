@@ -330,22 +330,24 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
         }
     }
 
-    private int CalculateChildCountRecursive(BookTreeNode node)
+    // A folder's count is the books (files) under it, each once: a file that holds several works has an entry
+    // for each, all in one folder (#1065), so counting entries would no longer add up to TotalBooks.
+    internal static HashSet<int> CalculateChildCountRecursive(BookTreeNode node)
     {
         if (node.NodeType == BookTreeNodeType.Book)
         {
             node.BookCount = 1;
-            return 1;
+            return node.CstBook != null ? new HashSet<int> { node.CstBook.Index } : new HashSet<int>();
         }
 
-        var totalBooks = 0;
+        var books = new HashSet<int>();
         foreach (var child in node.Children)
         {
-            totalBooks += CalculateChildCountRecursive(child);
+            books.UnionWith(CalculateChildCountRecursive(child));
         }
 
-        node.BookCount = totalBooks;
-        return totalBooks;
+        node.BookCount = books.Count;
+        return books;
     }
 
     private async Task RefreshTreeAsync()

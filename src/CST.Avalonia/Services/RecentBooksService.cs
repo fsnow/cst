@@ -33,17 +33,21 @@ public sealed class RecentBooksService
     /// and trim to <see cref="ApplicationPreferences.MaxRecentBooks"/>. When the cap is 0 the feature is
     /// disabled — the list is cleared and stays empty.
     /// </summary>
-    public void Record(CST.Book book)
+    /// <param name="anchor">Where the book was opened. In a file that holds several works it picks the work,
+    /// which is then its own entry, named and reopened as that work (#1065).</param>
+    public void Record(CST.Book book, string? anchor = null)
     {
         if (book == null)
             return;
 
+        var work = book.WorkAt(anchor)?.DivId;
         var list = Prefs.RecentBooks;
         // Promote, not duplicate. Match by index OR filename so a corpus reindex (indices shift between
-        // releases) can't leave a stale twin of the same file. (Fable LOW-3)
+        // releases) can't leave a stale twin of the same file. (Fable LOW-3) Two works of one file are two entries.
         list.RemoveAll(r => r != null
             && (r.BookIndex == book.Index
-                || (!string.IsNullOrEmpty(book.FileName) && r.BookFileName == book.FileName)));
+                || (!string.IsNullOrEmpty(book.FileName) && r.BookFileName == book.FileName))
+            && r.WorkDivId == work);
 
         var max = Prefs.MaxRecentBooks;
         if (max <= 0)
@@ -57,7 +61,8 @@ public sealed class RecentBooksService
         {
             BookIndex = book.Index,
             BookFileName = book.FileName ?? string.Empty,
-            DisplayName = DisplayName(book),
+            WorkDivId = work,
+            DisplayName = DisplayName(book, Script.Latin, work),
             LastOpened = DateTime.UtcNow
         });
         if (list.Count > max)
@@ -98,14 +103,14 @@ public sealed class RecentBooksService
     /// converted from Devanagari to <paramref name="script"/> (capitalized), falling back to the filename.
     /// (Kept in sync with BookDisplayViewModel.GetBookDisplayName.)
     /// </summary>
-    public static string DisplayName(CST.Book book, Script script = Script.Latin)
+    /// <param name="workDivId">A work of the book's file (#1065): its name is used in place of the book's.</param>
+    public static string DisplayName(CST.Book book, Script script = Script.Latin, string? workDivId = null)
     {
         if (book == null)
             return string.Empty;
         if (!string.IsNullOrEmpty(book.LongNavPath))
         {
-            var parts = book.LongNavPath.Split('/');
-            var name = parts[^1];
+            var name = book.TitleOf(book.WorkAt(workDivId));
             return script != Script.Devanagari
                 ? ScriptConverter.Convert(name, Script.Devanagari, script, true)
                 : name;

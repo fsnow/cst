@@ -57,6 +57,7 @@ namespace CST.Avalonia.ViewModels
         private readonly List<string>? _searchTerms;
         private readonly List<TermPosition>? _searchPositions;  // NEW: Store positions with IsFirstTerm flags
         private readonly string? _initialAnchor;
+        private BookWork? _currentWork;
         private readonly ReadingPositionToken? _initialPositionToken; // #434 cross-run restore token (preferred over _initialAnchor)
         private readonly int? _initialCurrentHitIndex; // saved search hit to restore (null = fresh open)
         private readonly int? _docId;
@@ -159,6 +160,9 @@ namespace CST.Avalonia.ViewModels
             _searchTerms = searchTerms;
             _searchPositions = searchPositions;  // NEW: Store positions for two-color highlighting
             _initialAnchor = initialAnchor;
+            // A file holding several works is titled by the work being read (#1065): the one it opens at, else
+            // its first, until the page reports where the reader is.
+            _currentWork = book.WorkAt(initialAnchor) ?? (book.Works is { Count: > 0 } w ? w[0] : null);
             _initialPositionToken = initialPositionToken;
             // Until the reader looks at this book, its restored position IS where they are. The last-captured
             // pair is filled only by the view's scroll tracking, which runs while the book is on screen, so a
@@ -946,6 +950,21 @@ namespace CST.Avalonia.ViewModels
         public Book Book => _book;
         public string DisplayTitle => GetBookDisplayName(_book);
 
+        /// <summary>The work the reader is in, for a file that holds several (#1065); null otherwise.</summary>
+        public BookWork? CurrentWork => _currentWork;
+
+        /// <summary>
+        /// The page reports the nearest div above the reading position. In a file that holds several works, that
+        /// div names the work, and the tab is retitled when it changes. A div before every work keeps the title.
+        /// </summary>
+        public void UpdateCurrentWork(string divId)
+        {
+            if (_book.WorkAt(divId) is not { } work || work == _currentWork)
+                return;
+            _currentWork = work;
+            this.RaisePropertyChanged(nameof(DisplayTitle));
+        }
+
         // Search data properties (for state restoration)
         public List<string>? SearchTerms => _searchTerms;
         public int? DocId => _docId;
@@ -986,8 +1005,7 @@ namespace CST.Avalonia.ViewModels
             
             if (!string.IsNullOrEmpty(book.LongNavPath))
             {
-                var parts = book.LongNavPath.Split('/');
-                bookName = parts[parts.Length - 1];
+                bookName = book.TitleOf(_currentWork);
                 
                 // Convert from Devanagari to current script with capitalization
                 if (_bookScript != Script.Devanagari)
@@ -2340,6 +2358,8 @@ namespace CST.Avalonia.ViewModels
                 try
                 {
                     // Use case-insensitive comparison for robustness against data source inconsistencies.
+                    UpdateCurrentWork(chapterId);
+
                     var chapter = Chapters.FirstOrDefault(c => c.Id.Equals(chapterId, StringComparison.OrdinalIgnoreCase));
 
                     if (chapter != null && chapter != SelectedChapter)

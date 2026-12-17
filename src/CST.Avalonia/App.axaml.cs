@@ -2544,7 +2544,7 @@ public partial class App : Application
             {
                 var book = Books.Inst[item.BookIndex];
                 if (book.FileName == item.BookFileName)
-                    return RecentBooksService.DisplayName(book, script);
+                    return RecentBooksService.DisplayName(book, script, item.WorkDivId);
             }
         }
         catch { /* fall through to the stored name */ }
@@ -2577,7 +2577,8 @@ public partial class App : Application
             if (MainWindow?.DataContext is LayoutViewModel layoutViewModel)
             {
                 ActivateWindow(MainWindow);
-                layoutViewModel.OpenBook(book);
+                // A work's entry reopens at the work; a div no longer in the file just opens the book (#1065)
+                layoutViewModel.OpenBook(book, initialAnchor: book.WorkAt(item.WorkDivId)?.DivId);
             }
         }
         catch (Exception ex)
