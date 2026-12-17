@@ -100,6 +100,12 @@ namespace CST
         /// </summary>
         public int DisplayOrder { get; internal set; }
 
+        /// <summary>
+        /// The separately titled works the book's file holds, each shown in the book tree under its own title and
+        /// opening at its own div, in place of the book's single entry (#1065). Null for a book that is one entry.
+        /// </summary>
+        public IReadOnlyList<BookWork>? Works { get; internal set; }
+
         public BookType BookType
         {
             get { return bookType; }

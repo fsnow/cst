@@ -178,7 +178,8 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
     public ICommand CloseCommand { get; }
 
     // Events
-    public event Action<CstBook>? BookOpenRequested;
+    /// <summary>A book to open, and the anchor to open it at: a work's div for a work's entry (#1065), else null.</summary>
+    public event Action<CstBook, string?>? BookOpenRequested;
     public event Action? CloseRequested;
 
     // Script properties
@@ -217,17 +218,18 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
 
     private async Task BuildBookTreeAsync()
     {
-        // In display order, not Index order: a book appended to the list can be shown elsewhere in its folder.
-        var cstBooks = CST.Books.Inst.InDisplayOrder;
+        // In display order, not Index order: a book appended to the list can be shown elsewhere in its folder. One
+        // entry per book, or one per work for a book whose file holds several (#1065).
+        var entries = CST.Books.Inst.TreeEntries;
         
         var rootNodes = await Task.Run(() =>
         {
             var nodes = new Dictionary<string, BookTreeNode>();
 
             // Build tree exactly like FormSelectBook does
-            foreach (var book in cstBooks)
+            foreach (var entry in entries)
             {
-                string[] parts = book.LongNavPath.Split('/');
+                string[] parts = entry.NavPath.Split('/');
                 
                 // Add root node if it doesn't exist
                 BookTreeNode? node = null;
@@ -260,10 +262,11 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
                             NodeType = (i == parts.Length - 1) ? BookTreeNodeType.Book : BookTreeNodeType.Category
                         };
 
-                        // If this is a leaf node, attach the book
+                        // If this is a leaf node, attach the book, and the work's div where the entry is one
                         if (i == parts.Length - 1)
                         {
-                            node2.CstBook = book;
+                            node2.CstBook = entry.Book;
+                            node2.DivId = entry.DivId;
                         }
 
                         node.Children.Add(node2);
@@ -285,9 +288,9 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
             var seenRootNames = new HashSet<string>();
             
             // Iterate through books in order to preserve root node insertion order
-            foreach (var book in cstBooks)
+            foreach (var entry in entries)
             {
-                string rootName = book.LongNavPath.Split('/')[0];
+                string rootName = entry.NavPath.Split('/')[0];
                 if (!seenRootNames.Contains(rootName))
                 {
                     seenRootNames.Add(rootName);
@@ -300,7 +303,7 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
                 BookTree.Add(rootNode);
             }
 
-            TotalBooks = cstBooks.Count();
+            TotalBooks = CST.Books.Inst.Count;
             CalculateChildCounts();
             
             // Debug logging
@@ -412,7 +415,7 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
 
         _logger.LogInformation("Opening book: {BookFileName}", node.CstBook.FileName);
         _logger.LogDebug("[OpenBookDialog] Invoking BookOpenRequested event for: {FileName}", node.CstBook.FileName);
-        BookOpenRequested?.Invoke(node.CstBook);
+        BookOpenRequested?.Invoke(node.CstBook, node.DivId);
         _logger.LogDebug("[OpenBookDialog] BookOpenRequested event invocation completed");
     }
 
@@ -443,7 +446,8 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
             if (SelectedNode?.CstBook != null)
             {
                 var dialogState = _stateService.Current.OpenBookDialog;
-                dialogState.SelectedBookPath = SelectedNode.CstBook.LongNavPath;
+                // The entry's path, which for a work is not its book's (#1065).
+                dialogState.SelectedBookPath = SelectedNode.FullPath;
                 _stateService.UpdateOpenBookDialogState(dialogState);
             }
 
@@ -557,7 +561,7 @@ public class OpenBookDialogViewModel : ReactiveTool, IDisposable
     {
         foreach (var node in nodes)
         {
-            if (node.CstBook?.LongNavPath == path)
+            if (node.CstBook != null && node.FullPath == path)
                 return node;
                 
             if (node.Children.Count > 0)
@@ -691,6 +695,9 @@ public class BookTreeNode : INotifyPropertyChanged
 
     // Data references  
     public CstBook? CstBook { get; set; }
+
+    /// <summary>The div a work's entry opens at, or null for an entry that is a whole book (#1065).</summary>
+    public string? DivId { get; set; }
 
     // Tree structure
     public BookTreeNode? Parent { get; set; }

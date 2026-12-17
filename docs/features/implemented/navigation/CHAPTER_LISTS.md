@@ -17,6 +17,13 @@ The chapter list dropdown (`tscbChapterList`) is a `ToolStripComboBox` located o
 
 ---
 
+## Where CST Reader differs (`ChapterListsService`, #1065)
+
+The rest of this document describes CST4. CST Reader keeps the same listing (a `div` whose `type` is in the book's `ChapterListTypes`), with two differences:
+
+- **Indentation** is the number of enclosing divs that are themselves listed, not the underscores in the id. Under CST4's rule, a div that was not listed (a type the book does not list, or one with no heading) pushed what was inside it a level deeper than its neighbours. An id such as `abh06t_1`, which carries an underscore as part of its name, is level 0.
+- **Heading** is the div's own `<head>`, meaning the first one not inside a nested div. A div with no head of its own takes the first head inside it, as CST4 did, unless that head's div is itself listed. In that case the div is not listed, because the title would otherwise appear twice (kn18 in s0518m; the Bhikkhu halves of vin09t).
+
 ## File Interactions
 
 ### 1. `src/Cst4/FormBookDisplay.cs`
