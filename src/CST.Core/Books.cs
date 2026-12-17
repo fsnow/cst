@@ -1688,6 +1688,11 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			// unlinked
+			// Each work in the file has its own tree entry, opening at its book div (VipassanaTech/tipitaka-xml#3418, #1065).
+			book.Works = Works(VinayaTikaFolder,
+				("भिक्खुपातिमोक्खपाळि", "vin04t_1"),
+				("भिक्खुनीपातिमोक्खपाळि", "vin04t_2"),
+				("कङ्खावितरणी-अट्ठकथा", "vin04t_3"));
 			bookList.Add(book);
 
 			book = new Book();
@@ -1738,6 +1743,14 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			// unlinked
+			book.Works = Works(VinayaTikaFolder,
+				("कङ्खावितरणीपुराण-टीका", "vin09t_1"),
+				("कङ्खावितरणी-अभिनवटीका", "vin09t_2"));
+			// Each ṭīkā's Bhikkhu half is a subbook with no head, so it is not
+			// listed and its kaṇḍas sit beside the Ganthārambhakathā; the
+			// Bhikkhunī half has a head and its kaṇḍas sit under it
+			// (tipitaka-xml#3418, #1065).
+			book.ChapterListTypes = "book,subbook,kanda";
 			bookList.Add(book);
 
 			book = new Book();
@@ -1748,6 +1761,9 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			// unlinked
+			book.Works = Works(VinayaTikaFolder,
+				("विनयविनिच्छयो", "vin10t_1"),
+				("उत्तरविनिच्छयो", "vin10t_2"));
 			bookList.Add(book);
 
 			book = new Book();
@@ -1758,6 +1774,9 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			// unlinked
+			book.Works = Works(VinayaTikaFolder,
+				("विनयविनिच्छय-टीका", "vin11t_1"),
+				("उत्तरविनिच्छय-टीका", "vin11t_2"));
 			bookList.Add(book);
 
 			book = new Book();
@@ -1778,6 +1797,12 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			// unlinked
+			book.Works = Works(VinayaTikaFolder,
+				("खुद्दसिक्खा", "vin13t_1"),
+				("खुद्दसिक्खा-पुराणटीका", "vin13t_2"),
+				("खुद्दसिक्खा-अभिनवटीका", "vin13t_3"),
+				("मूलसिक्खा", "vin13t_4"),
+				("मूलसिक्खा-टीका", "vin13t_5"));
 			bookList.Add(book);
 
 			book = new Book();
@@ -2582,49 +2607,85 @@ namespace CST
 		}
 
 		/// <summary>
-		/// Books shown somewhere other than their place in the list: key = the book, value = the book it is shown
-		/// after. A book can only be appended to the list (its Index is stored), so this is how a new book takes its
-		/// proper place in the tree.
+		/// Tree entries shown somewhere other than their place in the list: key = the entry, value = the entry it is
+		/// shown after. An entry is a book's file name, or "file#div id" for one of its works (<see cref="Book.Works"/>).
+		/// A book can only be appended to the list (its Index is stored), so this is how a new book takes its proper
+		/// place in the tree, and how works from different files are grouped (#1065).
 		/// </summary>
 		internal static readonly IReadOnlyDictionary<string, string> DisplayAfter = new Dictionary<string, string>
 		{
 			// Suttamālā goes with the Padamālā (e0803n) and Dhātumālā (e0804n). [fsnow, 2026-12-15] "Exactly there",
 			// answering whether it belongs after the Dhātumālā.
 			["e0814n.nrf.xml"] = "e0804n.nrf.xml",
+
+			// The Vinaya ṭīkā folder, in the order agreed for #1065 (2026-12-16): the Samantapāsādikā's ṭīkās, then
+			// each other text followed by its commentary and its ṭīkās, so that related works sit together though
+			// they are in different files. A reviewer: "related works may be spread across different XML files, but
+			// their tree entries should be grouped together."
+			["vin06t.nrf.xml"] = "vin02t.tik.xml",
+			["vin07t.nrf.xml"] = "vin06t.nrf.xml",
+			["vin12t.nrf.xml"] = "vin07t.nrf.xml",
+			["vin09t.nrf.xml#vin09t_1"] = "vin04t.nrf.xml#vin04t_3",
+			["vin09t.nrf.xml#vin09t_2"] = "vin09t.nrf.xml#vin09t_1",
+			["vin08t.nrf.xml"] = "vin05t.nrf.xml",
+			["vin11t.nrf.xml#vin11t_1"] = "vin10t.nrf.xml#vin10t_1",
+			["vin10t.nrf.xml#vin10t_2"] = "vin11t.nrf.xml#vin11t_1",
+			["vin11t.nrf.xml#vin11t_2"] = "vin10t.nrf.xml#vin10t_2",
 		};
+
+		private const string VinayaTikaFolder = "टीका/विनयपिटक (टीका)";
+
+		private static BookWork[] Works(string folder, params (string Title, string DivId)[] works) =>
+			works.Select(w => new BookWork(folder + "/" + w.Title, w.DivId)).ToArray();
 
 		private void AssignDisplayOrder()
 		{
-			var following = new Dictionary<string, List<Book>>();
-			foreach (var (file, after) in DisplayAfter)
+			var entries = bookList.SelectMany(BookEntry.Of).ToList();
+			var byKey = new Dictionary<string, BookEntry>();
+			foreach (var e in entries)
+				if (!byKey.TryAdd(e.Key, e))
+					throw new InvalidOperationException($"Two tree entries are named {e.Key}");
+
+			var following = new Dictionary<string, List<BookEntry>>();
+			foreach (var (key, after) in DisplayAfter)
 			{
-				if (!booksByFile.ContainsKey(file))
-					throw new InvalidOperationException($"DisplayAfter: {file} is not a book");
-				if (!booksByFile.ContainsKey(after))
-					throw new InvalidOperationException($"DisplayAfter: {file} follows {after}, which is not a book");
+				if (!byKey.ContainsKey(key))
+					throw new InvalidOperationException($"DisplayAfter: {key} is not a tree entry");
+				if (!byKey.ContainsKey(after))
+					throw new InvalidOperationException($"DisplayAfter: {key} follows {after}, which is not a tree entry");
 				if (!following.TryGetValue(after, out var list))
-					following[after] = list = new List<Book>();
-				list.Add(booksByFile[file]);
+					following[after] = list = new List<BookEntry>();
+				list.Add(byKey[key]);
 			}
 			foreach (var list in following.Values)
-				list.Sort((a, b) => a.Index.CompareTo(b.Index));
+				list.Sort((a, b) => entries.IndexOf(a).CompareTo(entries.IndexOf(b)));
 
-			int next = 0;
-			void Place(Book b)
+			var placed = new List<BookEntry>(entries.Count);
+			void Place(BookEntry e)
 			{
-				b.DisplayOrder = next++;
-				if (following.TryGetValue(b.FileName, out var after))
+				placed.Add(e);
+				if (following.TryGetValue(e.Key, out var after))
 					foreach (var f in after)
 						Place(f);
 			}
-			foreach (Book b in bookList)
-				if (!DisplayAfter.ContainsKey(b.FileName))
-					Place(b);
-			if (next != bookList.Count)
-				throw new InvalidOperationException("DisplayAfter: a book follows a book that is never placed");
+			foreach (var e in entries)
+				if (!DisplayAfter.ContainsKey(e.Key))
+					Place(e);
+			if (placed.Count != entries.Count)
+				throw new InvalidOperationException("DisplayAfter: an entry follows an entry that is never placed");
 
-			displayList = bookList.OrderBy(b => b.DisplayOrder).ToList();
+			treeEntries = placed;
+			// A book is listed where its first entry is shown.
+			displayList = placed.Select(e => e.Book).Distinct().ToList();
+			for (int i = 0; i < displayList.Count; i++)
+				displayList[i].DisplayOrder = i;
 		}
+
+		private List<BookEntry> treeEntries = null!;
+
+		/// <summary>The entries of the book tree, in the order it shows them: one per book, or one per work for a
+		/// book whose file holds several (#1065).</summary>
+		public IReadOnlyList<BookEntry> TreeEntries => treeEntries;
 
 		private List<Book> displayList = null!;
 

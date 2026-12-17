@@ -132,6 +132,65 @@ public class ChapterListsServiceTests : IDisposable
         Assert.Equal(new[] { "Book", "One" }, Headings(Service()));
     }
 
+    // --- Indentation: one level per enclosing div that is itself listed (#1065) ---------------------------------
+
+    private void WriteRaw(string body)
+    {
+        File.WriteAllText(BookPath,
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?><TEI.2><text><body>" + body + "</body></text></TEI.2>");
+        File.SetLastWriteTimeUtc(BookPath, new DateTime(2026, 12, 16, 12, 0, 0, DateTimeKind.Utc));
+    }
+
+    private (string Id, int Indent)[] Indents(ChapterListsService s) =>
+        s.GetChapterList(Book.Index)!.Select(c => (c.Id, c.IndentLevel)).ToArray();
+
+    [Fact]
+    public void A_div_inside_one_that_is_not_listed_sits_beside_its_neighbours()
+    {
+        // vin09t's shape: a sutta with no head (not listed) holds suttas; they belong at the level of the sutta
+        // listed before it, not under it.
+        WriteRaw("<div id=\"x\" type=\"book\"><head>B</head>" +
+                 "<div id=\"x_0\" type=\"sutta\"><head>Intro</head></div>" +
+                 "<div id=\"x_1\" type=\"sutta\"><p>no head</p>" +
+                 "<div id=\"x_1_1\" type=\"sutta\"><head>K1</head></div></div>" +
+                 "<div id=\"x_2\" type=\"sutta\"><head>Second</head>" +
+                 "<div id=\"x_2_1\" type=\"sutta\"><head>K2</head></div></div></div>");
+
+        Assert.Equal(new[] { ("x", 0), ("x_0", 1), ("x_1_1", 1), ("x_2", 1), ("x_2_1", 2) }, Indents(Service()));
+    }
+
+    [Fact]
+    public void A_div_without_its_own_head_is_not_listed_under_its_childs_title()
+    {
+        // kn18 in s0518m: a head-less book div was listed with its first chapter's title, which then appeared twice.
+        WriteRaw("<div id=\"y\" type=\"book\"><div id=\"y_1\" type=\"sutta\"><head>Only</head></div></div>");
+
+        Assert.Equal(new[] { "Only" }, Headings(Service()));
+        Assert.Equal(new[] { ("y_1", 0) }, Indents(Service()));
+    }
+
+    [Fact]
+    public void A_top_level_id_with_an_underscore_is_not_indented()
+    {
+        // abh06t_1 and e0813n_1: the underscore is part of the name, not a level.
+        WriteRaw("<div id=\"w_1\" type=\"book\"><head>One</head></div><div id=\"w_2\" type=\"book\"><head>Two</head></div>");
+
+        Assert.Equal(new[] { ("w_1", 0), ("w_2", 0) }, Indents(Service()));
+    }
+
+    [Fact]
+    public void A_list_cached_with_underscore_indentation_is_rebuilt()
+    {
+        WriteRaw("<div id=\"w_1\" type=\"book\"><head>One</head></div>");
+        Service().GetChapterList(Book.Index);
+        var root = JsonNode.Parse(File.ReadAllText(_cache))!;
+        root["Format"] = 2;
+        root["Books"]![Book.Index.ToString()]!["Chapters"]![0]!["IndentLevel"] = 1;
+        File.WriteAllText(_cache, root.ToJsonString());
+
+        Assert.Equal(new[] { ("w_1", 0) }, Indents(Service()));
+    }
+
     private void EditCachedEntry(Action<JsonNode> edit)
     {
         var root = JsonNode.Parse(File.ReadAllText(_cache))!;

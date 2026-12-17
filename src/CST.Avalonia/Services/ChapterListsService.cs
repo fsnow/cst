@@ -33,8 +33,9 @@ public class ChapterListsService
     }
 
     /// <summary>The file's format. A file without it (the format before #1075) carries no source record, so
-    /// its lists cannot be checked and are rebuilt as each book is opened.</summary>
-    private const int FileFormat = 2;
+    /// its lists cannot be checked and are rebuilt as each book is opened. 3: indentation counts listed
+    /// ancestors, not underscores in the id (#1065), so lists cached in format 2 are rebuilt.</summary>
+    private const int FileFormat = 3;
 
     private readonly ILogger<ChapterListsService> _logger;
     private readonly ISettingsService? _settingsService;
@@ -241,23 +242,23 @@ public class ChapterListsService
                 if (divNode.Attributes?["type"]?.Value is string divType && 
                     divNode.Attributes?["id"]?.Value is string divId)
                 {
-                    // Check if this div type should be included
-                    if (chapterTypes.Contains(divType.ToLowerInvariant()))
+                    // Listed: a type the book lists, with a heading
+                    if (IsListed(divNode, chapterTypes))
                     {
-                        // Find the heading text
                         string heading = ExtractHeadingFromDiv(divNode);
-                        if (!string.IsNullOrEmpty(heading))
-                        {
-                            // Calculate indentation level from ID (count underscores)
-                            int indentLevel = CountUnderscores(divId);
-                            
-                            // Add indentation spaces (3 spaces per level like CST4)
-                            string indentedHeading = new string(' ', indentLevel * 3) + heading;
-                            
-                            _logger.LogInformation("Adding chapter: ID='{Id}', Type='{Type}', Heading='{Heading}'", 
-                                                 divId, divType, heading);
-                            divTags.Add(new DivTag(divId, indentedHeading, indentLevel));
-                        }
+
+                        // One level per enclosing div that is itself listed. The underscores in the id counted
+                        // every enclosing div, so one that is not listed (a type the book does not list, or a div
+                        // with no head) pushed what is inside it a level deeper than the entries beside it, under
+                        // whatever was listed before it. (#1065)
+                        int indentLevel = ListedAncestors(divNode, chapterTypes);
+
+                        // Add indentation spaces (3 spaces per level like CST4)
+                        string indentedHeading = new string(' ', indentLevel * 3) + heading;
+
+                        _logger.LogInformation("Adding chapter: ID='{Id}', Type='{Type}', Heading='{Heading}'",
+                                             divId, divType, heading);
+                        divTags.Add(new DivTag(divId, indentedHeading, indentLevel));
                     }
                 }
             }
@@ -275,8 +276,12 @@ public class ChapterListsService
     /// </summary>
     private string ExtractHeadingFromDiv(XmlNode divNode)
     {
-        // Look for head element within the div
-        var headElement = divNode.SelectSingleNode(".//head");
+        // The div's own head: the first one not inside a nested div. A div with none is not listed. ".//head"
+        // took the first head anywhere inside, so a head-less div was listed under its first child's title, which
+        // then appeared twice (kn18 in s0518m, abh5_1 in abh03m3; the head-less Bhikkhupātimokkhavaṇṇanā in
+        // vin09t, #1065).
+        var headElement = divNode.SelectNodes(".//head")?.Cast<XmlNode>()
+            .FirstOrDefault(h => NearestDiv(h) == divNode);
         if (headElement != null)
         {
             // Drop any <note> (footnote) descendants BEFORE reading the text. InnerText already strips
@@ -297,12 +302,27 @@ public class ChapterListsService
         return "";
     }
 
-    /// <summary>
-    /// Counts underscores in an ID to determine indentation level
-    /// </summary>
-    private int CountUnderscores(string id)
+    private static XmlNode? NearestDiv(XmlNode node)
     {
-        return id.Count(c => c == '_');
+        for (var a = node.ParentNode; a != null; a = a.ParentNode)
+            if (a.Name == "div")
+                return a;
+        return null;
+    }
+
+    /// <summary>Whether a div is in the chapter list: an id, a listed type and a non-empty heading.</summary>
+    private bool IsListed(XmlNode div, ICollection<string> chapterTypes) =>
+        div.Attributes?["type"]?.Value is string type && chapterTypes.Contains(type.ToLowerInvariant()) &&
+        div.Attributes?["id"]?.Value is not null && !string.IsNullOrEmpty(ExtractHeadingFromDiv(div));
+
+    /// <summary>How many of a div's enclosing divs are in the chapter list: its indentation.</summary>
+    private int ListedAncestors(XmlNode div, ICollection<string> chapterTypes)
+    {
+        int n = 0;
+        for (var a = div.ParentNode; a != null; a = a.ParentNode)
+            if (a.Name == "div" && IsListed(a, chapterTypes))
+                n++;
+        return n;
     }
 
     /// <summary>

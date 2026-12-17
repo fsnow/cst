@@ -372,13 +372,13 @@ public partial class App : Application
 
 
             // Handle book open requests - now they open as documents in the dockable layout
-            openBookViewModel.BookOpenRequested += book =>
+            openBookViewModel.BookOpenRequested += (book, anchor) =>
             {
-                Log.Information("BookOpenRequested event received for: {BookFile} - {NavPath}", book.FileName, book.LongNavPath);
+                Log.Information("BookOpenRequested event received for: {BookFile} - {NavPath} at {Anchor}", book.FileName, book.LongNavPath, anchor ?? "start");
                 
-                // Open book via LayoutViewModel
+                // Open book via LayoutViewModel; a work's entry opens at the work (#1065)
                 Log.Debug("Opening book via LayoutViewModel: {BookFile}", book.FileName);
-                layoutViewModel.OpenBook(book);
+                layoutViewModel.OpenBook(book, initialAnchor: anchor);
                 Log.Debug("LayoutViewModel.OpenBook completed for: {BookFile}", book.FileName);
             };
 
