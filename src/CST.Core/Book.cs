@@ -106,6 +106,37 @@ namespace CST
         /// </summary>
         public IReadOnlyList<BookWork>? Works { get; internal set; }
 
+        /// <summary>
+        /// The work an anchor is in: a div id that is the work's div or inside it ("vin13t_3", "vin13t_3_2"), or a
+        /// paragraph anchor qualified by it ("para12_vin13t_3"). Null when the book has no works or the anchor is
+        /// in none of them.
+        /// </summary>
+        public BookWork? WorkAt(string? anchor)
+        {
+            if (Works is null || string.IsNullOrEmpty(anchor))
+                return null;
+            var id = anchor.StartsWith("para", StringComparison.Ordinal) && anchor.IndexOf('_') is int u and > 0
+                ? anchor.Substring(u + 1)
+                : anchor;
+            foreach (var w in Works)
+                if (id == w.DivId || id.StartsWith(w.DivId + "_", StringComparison.Ordinal))
+                    return w;
+            return null;
+        }
+
+        /// <summary>The work an anchor is in, else the book's first work: a book with works is always read as
+        /// one of them. Null only for a book without works.</summary>
+        public BookWork? WorkAtOrFirst(string? anchor) =>
+            WorkAt(anchor) ?? (Works is { Count: > 0 } w ? w[0] : null);
+
+        /// <summary>A work's own name, the last segment of its tree path; the book's when <paramref name="work"/>
+        /// is null. Devanagari.</summary>
+        public string TitleOf(BookWork? work)
+        {
+            var path = work?.NavPath ?? LongNavPath;
+            return string.IsNullOrEmpty(path) ? "" : path.Substring(path.LastIndexOf('/') + 1);
+        }
+
         public BookType BookType
         {
             get { return bookType; }
