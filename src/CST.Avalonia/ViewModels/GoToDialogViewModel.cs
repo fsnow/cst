@@ -13,7 +13,6 @@ namespace CST.Avalonia.ViewModels
     {
         private readonly ILogger _logger;
         private readonly Book _book;
-        private readonly string _currentParagraph;
         private readonly string _vriPage;
         private readonly string _myanmarPage;
         private readonly string _ptsPage;
@@ -40,7 +39,6 @@ namespace CST.Avalonia.ViewModels
             _logger = Log.ForContext<GoToDialogViewModel>();
             _book = bookViewModel.Book;
             _bookViewModel = bookViewModel;
-            _currentParagraph = bookViewModel.CurrentParagraph;
             _vriPage = bookViewModel.VriPage;
             _myanmarPage = bookViewModel.MyanmarPage;
             _ptsPage = bookViewModel.PtsPage;
@@ -168,10 +166,12 @@ namespace CST.Avalonia.ViewModels
                     var anchor = $"para{paraDigits}";
 
                     // Handle Multi-type books (CST4 pattern: use book code from current position)
-                    // E.g., if currently at "para100_an5", Go To para 200 navigates to "para200_an5"
+                    // E.g., if currently in an5, Go To para 200 navigates to "para200_an5". The code is the book div
+                    // of the section the reader reports; the paragraph it reports is a bare number, so reading the
+                    // code from that never found one and Go To always landed in the first sub-book. (#596)
                     if (_book.BookType == BookType.Multi)
                     {
-                        var bookCode = ExtractBookCode(_currentParagraph);
+                        var bookCode = _bookViewModel.CurrentBookDiv;
                         if (!string.IsNullOrEmpty(bookCode))
                         {
                             anchor += $"_{bookCode}";
@@ -261,24 +261,6 @@ namespace CST.Avalonia.ViewModels
                     return v;
             }
             return 0;
-        }
-
-        /// <summary>
-        /// Extract book code from paragraph anchor (CST4 pattern)
-        /// E.g., "para123_an5" → "an5"
-        /// </summary>
-        private string ExtractBookCode(string paragraphAnchor)
-        {
-            if (string.IsNullOrEmpty(paragraphAnchor))
-                return "";
-
-            int underscoreIndex = paragraphAnchor.IndexOf('_');
-            if (underscoreIndex > 0 && underscoreIndex < paragraphAnchor.Length - 1)
-            {
-                return paragraphAnchor.Substring(underscoreIndex + 1);
-            }
-
-            return "";
         }
     }
 

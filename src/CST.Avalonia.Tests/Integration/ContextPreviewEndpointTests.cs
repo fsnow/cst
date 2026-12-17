@@ -257,8 +257,9 @@ public class ContextPreviewEndpointTests
     [Fact]
     public async Task A_multi_book_volume_is_refused_rather_than_guessed_at()
     {
-        // Paragraph numbering restarts per sub-book and the reader does not report the sub-book code, so a bare
-        // number would resolve to the FIRST sub-book carrying it — a confident answer about a different passage.
+        // Paragraph numbering restarts per sub-book. When the reader cannot report the section a paragraph is in,
+        // a bare number would resolve to the FIRST sub-book carrying it — a confident answer about a different
+        // passage. (No installed Multi volume has such a paragraph today; the refusal stays for one that does.)
         var bundler = new RecordingBundler();
         await using var server = await LocalApiTestServer.StartAsync(
             contextBundler: bundler,

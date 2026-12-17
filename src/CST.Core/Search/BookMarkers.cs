@@ -417,8 +417,9 @@ namespace CST.Search
             return eds;
         }
 
-        /// <summary>The distinct sub-book codes in this book, in first-appearance order (empty for a non-Multi
-        /// book, whose paragraphs carry no book-div code).</summary>
+        /// <summary>The distinct ids of the outermost book divs this book's paragraphs sit in, in first-appearance
+        /// order: a Multi volume's sub-books, or the works of a file that holds several. Empty for a book with no book
+        /// divs.</summary>
         public IReadOnlyList<string> DistinctBookCodes()
         {
             var codes = new List<string>();

@@ -877,6 +877,44 @@ namespace CST.Avalonia.ViewModels
             get => _currentParagraph;
             set => this.RaiseAndSetIfChanged(ref _currentParagraph, value);
         }
+
+        /// <summary>
+        /// The section <see cref="CurrentParagraph"/> is in: the id of its deepest enclosing div ("kn1_2"), or null
+        /// when no div with an id encloses it or the position is not known yet. A printed paragraph number repeats
+        /// within a book wherever the print restarts its numbering per section, so the number alone does not say
+        /// which paragraph the reader is on; the number and this section do. (#447 step 2)
+        /// </summary>
+        public string? CurrentSection
+        {
+            get => _currentSection;
+            private set => this.RaiseAndSetIfChanged(ref _currentSection, value);
+        }
+        private string? _currentSection;
+
+        // The ids of the book divs paragraphs sit in, read with the book's markers: a Multi volume's sub-books.
+        private IReadOnlyList<string> _bookCodes = Array.Empty<string>();
+
+        /// <summary>
+        /// The book div <see cref="CurrentSection"/> is in ("an5" for "an5_3"): in a Multi volume, the sub-book whose
+        /// paragraph numbers the reader is in (#596). Null when the section or the book's divs are unknown.
+        /// </summary>
+        internal string? CurrentBookDiv => BookDivOf(CurrentSection, _bookCodes);
+
+        /// <summary>
+        /// The book div a section is in: the one whose id is the section's or begins it, followed by "_", since every
+        /// div id extends its parent's. Matched against the book's own ids, not cut at the first underscore: a book
+        /// div's id can itself hold one ("vin09t_1"). The longest wins. (#447 step 2)
+        /// </summary>
+        internal static string? BookDivOf(string? section, IReadOnlyList<string> bookDivs)
+        {
+            if (string.IsNullOrEmpty(section)) return null;
+            string? best = null;
+            foreach (var id in bookDivs)
+                if ((section == id || section.StartsWith(id + "_", StringComparison.Ordinal))
+                    && (best is null || id.Length > best.Length))
+                    best = id;
+            return best;
+        }
         
         // Store raw anchor name for position preservation
         public string CurrentVriAnchor { get; private set; } = "";
@@ -1394,6 +1432,7 @@ namespace CST.Avalonia.ViewModels
                     // not vary with whether the reader arrived here from a search.
                     var markers = BookMarkers.Build(xmlContent);
                     _editions = markers.Editions();
+                    _bookCodes = markers.DistinctBookCodes();
                     // Verses before the paragraph flag: HasPositionMarkers reads all three, and is null until
                     // the flag is set.
                     _verses = markers.Verses;
@@ -2333,7 +2372,9 @@ namespace CST.Avalonia.ViewModels
         }
         
         // Method to update current paragraph from JavaScript bridge
-        public void UpdateCurrentParagraph(string paragraphAnchor)
+        /// <param name="section">The paragraph's deepest enclosing div's id, as the page reports it; "*" or empty when
+        /// none encloses it. (#447 step 2)</param>
+        public void UpdateCurrentParagraph(string paragraphAnchor, string? section = null)
         {
             _logger.Debug("UpdateCurrentParagraph called - {DisplayTitle} with: {ParagraphAnchor}", DisplayTitle, paragraphAnchor);
             
@@ -2345,6 +2386,7 @@ namespace CST.Avalonia.ViewModels
                 
                 // Store the raw paragraph anchor and parse it for display
                 CurrentParagraph = ParseParagraph(paragraphAnchor);
+                CurrentSection = string.IsNullOrEmpty(section) || section == "*" ? null : section;
                 
                 _logger.Debug("Paragraph updated - {DisplayTitle}: '{OldParagraph}' -> '{CurrentParagraph}'", DisplayTitle, oldParagraph, CurrentParagraph);
                 

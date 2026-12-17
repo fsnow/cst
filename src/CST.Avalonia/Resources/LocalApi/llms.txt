@@ -343,9 +343,10 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   book has no paragraph numbers, page breaks or verses the app can number - NOT transient; no installed book is
   like this today); `ambiguous-book-window`
   (more than one book window is active and none can be shown to be the one in use - ask the user to close or
-  focus one); `ambiguous-multi-book` (a Multi volume, where paragraph numbers restart per sub-book and the
-  reader does not report the sub-book code, so the passage cannot be identified - NOT transient, and it affects
-  every Multi volume); `passage-unavailable` (the paragraph could not be read - most often a RANGED paragraph
+  focus one); `ambiguous-multi-book` (a Multi volume, where paragraph numbers restart per sub-book, and the
+  reader cannot say which section the paragraph is in because no division with an id encloses it, so the
+  passage cannot be identified - NOT transient; no installed book is like this today, since every paragraph of
+  every Multi volume is in a marked section); `passage-unavailable` (the paragraph could not be read - most often a RANGED paragraph
   anchor, which the marker index does not carry, or a book whose XML is not installed). Only `position-unknown`
   is worth retrying; treat the rest as "this position cannot be previewed" and say so plainly rather than
   looping.
