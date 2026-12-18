@@ -2616,6 +2616,18 @@ namespace CST
 			// unlinked
 			bookList.Add(book);
 
+			// Mukhamattadīpanī (Nyāsa), added 2026-12. Index 219 at the end of the list; shown after the Kaccāyana
+			// (see DisplayAfter). [fsnow, 2026-12-18] "placed after Kaccāyana in the grammars"
+			book = new Book();
+			book.Index = 219;
+			book.FileName = "e0815n.nrf.xml";
+			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/मुखमत्तदीपनी (न्यास)";
+			book.ShortNavPath = book.LongNavPath;
+			book.Matn = CommentaryLevel.Other;
+			book.Pitaka = Pitaka.Other;
+			// unlinked
+			bookList.Add(book);
+
 			foreach (Book book2 in bookList)
 			{
 				booksByFile[book2.FileName] = book2;
@@ -2635,6 +2647,10 @@ namespace CST
 			// Suttamālā goes with the Padamālā (e0803n) and Dhātumālā (e0804n). [fsnow, 2026-12-15] "Exactly there",
 			// answering whether it belongs after the Dhātumālā.
 			["e0814n.nrf.xml"] = "e0804n.nrf.xml",
+
+			// Mukhamattadīpanī (Nyāsa), the commentary on the Kaccāyana. [fsnow, 2026-12-18] "placed after Kaccāyana in
+			// the grammars"
+			["e0815n.nrf.xml"] = "e0802n.nrf.xml",
 
 			// The Vinaya ṭīkā folder, in the order agreed for #1065 (2026-12-16): the Samantapāsādikā's ṭīkās, then
 			// each other text followed by its commentary and its ṭīkās, so that related works sit together though

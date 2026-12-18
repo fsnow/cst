@@ -587,7 +587,7 @@ namespace CST.Avalonia.Tests.Integration
             Assert.Contains(_api.MulaBook, ToolText(books));
             using var booksDoc = ToolJson(books);
             int total = booksDoc.RootElement.GetProperty("total").GetInt32();
-            Assert.True(total > 200, "the full catalog is 219 books");
+            Assert.True(total > 200, "the full catalog is 220 books");
 
             // Filtering narrows the catalog (the overflow fix) - Abhidhamma is a small subset.
             var abhi = await client.CallToolAsync("books",
