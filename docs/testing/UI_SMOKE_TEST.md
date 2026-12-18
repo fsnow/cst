@@ -69,6 +69,7 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
 - [ ] The toolbar's **Links** menu lists the book's Mūla / Aṭṭhakathā / Ṭīkā, and each item opens that text at the matching paragraph.
 - [ ] The toolbar's **Sources** menu lists the book's source PDFs (1957 first), and each item opens its PDF at the current page.
 - [ ] Book linking (cross-references) opens the target.
+- [ ] Edit an open book's XML file in an editor and save: within a second the book reloads with the edit, at the same place and the same chapter selected (#1239).  ⊞
 
 ## 5. Search & result highlighting  ⭐
 

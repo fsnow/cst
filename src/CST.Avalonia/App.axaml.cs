@@ -1624,6 +1624,8 @@ public partial class App : Application
         services.AddSingleton<ActiveDocumentTracker>();
         services.AddSingleton<IApplicationStateService, ApplicationStateService>();
         services.AddSingleton<ChapterListsService>();
+        // Reloads an open book when its XML file changes on disk (#1239).
+        services.AddSingleton<BookFileWatcher>();
         // Recently-opened-books (MRU) list backing the File → Open Recent menu (#44).
         services.AddSingleton<RecentBooksService>();
         // services.AddSingleton<IBookService, BookService>();

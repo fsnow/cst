@@ -50,6 +50,8 @@ namespace CST.Avalonia.ViewModels
         // service locator (this VM is constructed directly, not via DI); handler unsubscribed in Dispose.
         private readonly IScriptService? _scriptService;
         private Action<Script>? _globalScriptChangedHandler;
+        private BookFileWatcher? _bookFileWatcher;
+        private Action<string>? _bookFileChangedHandler;
         // #618: the toolbar zoom control's state. Resolved from the service locator like _scriptService
         // above, and disposed in Dispose — it holds a subscription on the singleton zoom service.
         private readonly BookZoomReadout? _zoomReadout;
@@ -394,6 +396,20 @@ namespace CST.Avalonia.ViewModels
                 _globalScriptChangedHandler = newScript =>
                     Dispatcher.UIThread.Post(() => BookScript = newScript);
                 _scriptService.ScriptChanged += _globalScriptChangedHandler;
+            }
+
+            // #1239: reload when this book's XML file changes on disk - an edit by hand, by another session, or by
+            // the updater. The watcher reports a file once it has settled; unsubscribed in Dispose.
+            _bookFileWatcher = App.ServiceProvider?.GetService<BookFileWatcher>();
+            if (_bookFileWatcher != null)
+            {
+                _bookFileChangedHandler = name =>
+                {
+                    if (string.Equals(name, _book.FileName, StringComparison.OrdinalIgnoreCase))
+                        Dispatcher.UIThread.Post(async () => await ReloadFromFileAsync());
+                };
+                _bookFileWatcher.BookFileChanged += _bookFileChangedHandler;
+                _bookFileWatcher.EnsureWatching();
             }
 
             // #618: the toolbar zoom readout. Subscribing here rather than reusing the View's subscription
@@ -1272,6 +1288,75 @@ namespace CST.Avalonia.ViewModels
             _logger.Debug("ViewModel initialization complete. Navigation enabled.");
         }
 
+        /// <summary>
+        /// Reloads the book from its XML file, keeping the reading position and the selected chapter (#1239). The
+        /// same steps as a script change, without the script: capture the exact position while the old page is still
+        /// rendered, rebuild the chapter list (its cache goes by the file's time and length) and the page, and
+        /// restore the position when the new page is ready.
+        /// </summary>
+        internal async Task ReloadFromFileAsync()
+        {
+            if (_disposed) return;
+            try
+            {
+                _logger.Information("{FileName} changed on disk - reloading", _book.FileName);
+
+                ReadingPositionToken? savedToken = null;
+                var control = BookDisplayControl;
+                if (control != null)
+                    savedToken = await control.GetCurrentPositionTokenAsync();
+                savedToken ??= _lastPositionToken;
+
+                // Queued at once, not after the chapter parse below: a move that comes in meanwhile (the reader
+                // scrolling, or another session moving this tab through the local API, #1190) then clears it, as
+                // it clears any queued restore. And never over a move already queued, which it would win over.
+                if (savedToken != null)
+                {
+                    lock (_anchorGate)
+                    {
+                        if (_pendingAnchorNavigation == null && _pendingHitNavigation == null)
+                            _pendingPositionToken ??= savedToken;
+                    }
+                }
+
+                await ReloadChaptersKeepingSelectionAsync();
+                await LoadBookContentAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error reloading {FileName} after it changed on disk", _book.FileName);
+            }
+        }
+
+        private async Task ReloadChaptersKeepingSelectionAsync()
+        {
+            var chapters = await Task.Run(() =>
+                (_chapterListsService?.GetChapterList(_book.Index) ?? new List<DivTag>())
+                    .Select(c => new DivTag(c.Id, c.Heading, c.IndentLevel)).ToList());
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                var selectedId = SelectedChapter?.Id;
+                // Replacing the list and the selection must not navigate: the position restore does that.
+                _updatingChapterFromScroll = true;
+                try
+                {
+                    Chapters.Clear();
+                    foreach (var chapter in chapters)
+                    {
+                        chapter.BookScript = _bookScript;
+                        Chapters.Add(chapter);
+                    }
+                    HasChapters = chapters.Count > 0;
+                    SelectedChapter = Chapters.FirstOrDefault(c => c.Id == selectedId) ?? Chapters.FirstOrDefault();
+                }
+                finally
+                {
+                    _updatingChapterFromScroll = false;
+                }
+            });
+        }
+
         private async Task LoadChaptersAsync()
         {
             // Load chapters from ChapterListsService
@@ -1355,8 +1440,13 @@ namespace CST.Avalonia.ViewModels
             }
         }
 
+        // Counts renders, so that one overtaken by a later render does not put its older page on screen (#1239:
+        // the file watcher makes back-to-back reloads routine).
+        private int _renderGeneration;
+
         private async Task LoadBookContentAsync()
         {
+            var generation = System.Threading.Interlocked.Increment(ref _renderGeneration);
             await Dispatcher.UIThread.InvokeAsync(() => IsLoading = true);
 
             // #613: the face this render is ATTEMPTING, recorded before it starts and left alone however it
@@ -1371,6 +1461,11 @@ namespace CST.Avalonia.ViewModels
                 var htmlContent = await GenerateHtmlContentAsync();
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
+                    if (generation != System.Threading.Volatile.Read(ref _renderGeneration))
+                    {
+                        _logger.Debug("Render {Generation} was overtaken by a later one - not shown", generation);
+                        return;
+                    }
                     HtmlContent = htmlContent;
                     PageStatusText = "Content loaded";
                     EditionsRead(_editions);
@@ -2616,6 +2711,9 @@ namespace CST.Avalonia.ViewModels
 
             if (_scriptService != null && _globalScriptChangedHandler != null)
                 _scriptService.ScriptChanged -= _globalScriptChangedHandler;
+
+            if (_bookFileWatcher != null && _bookFileChangedHandler != null)
+                _bookFileWatcher.BookFileChanged -= _bookFileChangedHandler;
 
             // Releases the ZoomChanged subscription on the singleton zoom service (#618).
             _zoomReadout?.Dispose();
