@@ -359,8 +359,8 @@ namespace CST.Search
                 : new List<string>();
 
         /// <summary>
-        /// Whether the book carries any numbered paragraph (<c>&lt;p n=…&gt;</c>) at all. 15 of the 219 corpus
-        /// books carry none [observed, 2026-12-06]; for them a paragraph number is not a position that is
+        /// Whether the book carries any numbered paragraph (<c>&lt;p n=…&gt;</c>) at all. 15 of the 220 corpus
+        /// books carry none [observed, 2026-12-06; e0815n, added 2026-12-18, has them]; for them a paragraph number is not a position that is
         /// still to come, it is one that does not exist. (#1193)
         /// </summary>
         public bool HasParagraphs => _paras.Count > 0;
