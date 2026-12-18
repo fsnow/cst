@@ -714,9 +714,9 @@ public class Sources
 		// page 1: [fsnow, 2026-12-03] "it is page 1. There is no cover or front matter."
 		addSource("e0814n.nrf.xml", SourceType.BurmeseAnya, 1, $"{BurmeseAnyaByakarana}/5. Saddanītippakaraṇaṃ (suttamālā).pdf");
 		// e0815n (Mukhamattadīpanī, the Nyāsa) is mapped at the PDF's current place, to be moved into this folder.
-		// [fsnow, 2026-12-18] "let's use the current PDF path for now." The start page is provisional until it is
-		// checked on screen.
-		addSource("e0815n.nrf.xml", SourceType.BurmeseAnya, 1, $"{BurmeseAnyaByakarana}/Other grammar books not yet in CST/Mukhamattadīpanī or Nyāsa/Vimalabuddhi_-_Nyasa_path_1933_text.pdf");
+		// [fsnow, 2026-12-18] "let's use the current PDF path for now." Print 1 is PDF 39: [fsnow, 2026-12-18] "PDF
+		// page 39 is print 1".
+		addSource("e0815n.nrf.xml", SourceType.BurmeseAnya, 39, $"{BurmeseAnyaByakarana}/Other grammar books not yet in CST/Mukhamattadīpanī or Nyāsa/Vimalabuddhi_-_Nyasa_path_1933_text.pdf");
 		addSource("e0805n.nrf.xml", SourceType.BurmeseAnya, 36, $"{BurmeseAnyaByakarana}/6. Padarūpasiddhi.pdf");
 		addSource("e0806n.nrf.xml", SourceType.BurmeseAnya, 4, $"{BurmeseAnyaByakarana}/7. Moggallānapañcikā.pdf", extraPagesAfter: new[] { 211 });
 		addSource("e0807n.nrf.xml", SourceType.BurmeseAnya, 17, $"{BurmeseAnyaByakarana}/8. Payogasiddhipāṭha.pdf");
