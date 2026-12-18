@@ -77,10 +77,10 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
 
 - `GET  /v1/status` - app version, API version, readiness.
 <!--doc:reading-->
-- `GET  /v1/books` - the catalog (219 books - LARGE, so it is FILTERABLE and PAGED). Query params:
+- `GET  /v1/books` - the catalog (220 books - LARGE, so it is FILTERABLE and PAGED). Query params:
   `?pitaka=` (`Vinaya`/`Sutta`/`Abhidhamma`/`Other`), `?commentaryLevel=` (`Mula`/`Atthakatha`/`Tika`/`Other`),
   `?skip=`/`?take=` (default take 100), `?script=Devanagari` (etc.; names romanized by default). FILTER to
-  avoid pulling all 219 at once (e.g. `?pitaka=Abhidhamma`). Returns `{ books, returnedCount, total, hasMore }`
+  avoid pulling all 220 at once (e.g. `?pitaka=Abhidhamma`). Returns `{ books, returnedCount, total, hasMore }`
   where each book is `{ bookId, name, shortName, pitaka, commentaryLevel, bookType, bookCodes }`. Classify with
   `commentaryLevel` and `pitaka`; `bookType` is a legacy field, often `Unknown` - do not rely on it. For a
   Multi book (several works in one file), `bookCodes` lists its valid sub-book codes, e.g.
