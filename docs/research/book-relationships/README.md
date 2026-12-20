@@ -332,8 +332,8 @@ earlier figures above for the rest. What the markup still limits:
   abh07t is linked as a whole to the Paramatthadīpanī, opening at its start (the Saṅgaha).
 - abh08t holds the Abhidhammāvatāra purāṇaṭīkā (¶8–1415) and then the abhinavaṭīkā (¶1–1403) without book divs: one
   entry, and a link opens the first ¶N in the file, so ¶1–7 land in the abhinavaṭīkā.
-- e0802n has the Kaccāyana's sutta list (¶1–673) before the full grammar (¶1–673 again), so a link from the Nyāsa
-  opens the sutta in the list.
+- e0802n has the Kaccāyana's sutta list (¶1–673) before the full grammar (¶1–673 again), so by number a link from the
+  Nyāsa would open the sutta in the list. It lands by order instead (below).
 - vin05t, vin08t and abh08t have no divs and restart their numbering, so a link takes the first ¶N in the file: in
   vin05t and vin08t the restart is chapter 34 (Pakiṇṇakavinicchayakathā), whose links open chapters 1–2. The anchor is
   `para{N}` without a section, so the reader's HTML lookup takes the first copy too: only markup can fix these.
@@ -347,6 +347,31 @@ earlier figures above for the rest. What the markup still limits:
 - The Kaṅkhāvitaraṇī-aṭṭhakathā, its purāṇaṭīkā and the Mātikā have no ¶ numbers, so a link to them opens at the
   work's start. `BookMarkers.BookDivs()` lists these works, which `DistinctBookCodes()` misses because it reads
   paragraphs.
+
+**Landing by order.** [suggestion, accepted: fsnow, 2026-12-20, "I accept your suggestion of "landing by rule
+order""] A text whose paragraph numbers do not each name one place is listed in `Books.LinkByOrder` with the ¶1 that
+starts the run to count. A link whose only target it is opens the page on which the run's Nth numbered paragraph starts
+(`LinkLanding.ByOrder`, reached through `LinkLanding.Land`), at the page's anchor (`M` + `@n`), never by `para{N}`; with
+no number it opens the run's start. So far one text: e0802n, the Kaccāyana, counted from its second ¶1, where the
+grammar starts after the rule list.
+
+[observed, 2026-12-20] e0802n holds 1346 numbered paragraphs, two runs of 673 (the list, then the grammar), with no
+divs; its 314 Myanmar page breaks are unique, so `M` + `@n` names one place. The grammar's rule N agrees in text with
+the Nyāsa's first ¶N for every rule but the Nyāsa's ¶1–2, and the Nyāsa has every number 1–673 in order; its
+introduction, before ¶1, is on the Kaccāyana's two opening verses, which begin the grammar (page 0.0039). Eight grammar
+rules carry another rule's number in both `n` and the printed text (the 130th, 159th, 175th, 186th, 278th, 348th, 366th
+and 406th read 138, 156, 157, 196, 178, 148, 266, 416), and two in the list (the 158th reads 151, the 344th 244); they
+may be transcription errors [fsnow, 2026-12-20: "those 8 numbers might be errors in transcription"]. Links into the
+Kaccāyana count, so these do not affect them; links from the Kaccāyana into the Nyāsa still go by number, so from one
+of these they open the rule the number names. The Nyāsa repeats a number on lettered sub-rules: 30 paragraphs on pages
+245–251 are "(३१५-क)" to "(३१५-स)", all `n="315"`, and 243 (×3), 283, 285, 300 and 318 (×2) repeat the same way.
+(315-क) is rule 315; the others are suttas the Kaccāyana does not have, and a link from them opens rule 315's page.
+
+[suggestion] For pairs whose numbers do not correspond at all (vin05t/vin08t), a page table remains the idea:
+[fsnow, 2026-12-20] "even a sparse table that got you to the right section would be better than nothing", keyed on
+the Myanmar page markers: "Actually they can be used. Those page markers are in the texts. That gives them a
+durability, even if they might not belong there." Its test would need to recompute each row from the text, not only
+check that the row's pages exist, or a moved page marker leaves a row wrong with the test green.
 
 [fsnow, 2026-12-20] Page numbers are stable only in some books: "There's a difference -- that I didn't appreciate
 until recently -- between the mul/attha/tika books that keep stable page numbers across printings and retypesettings

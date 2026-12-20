@@ -2367,6 +2367,23 @@ namespace CST
 		};
 
 		/// <summary>
+		/// Texts whose paragraph numbers do not each name one place, so a link into them goes by order: key = the file,
+		/// value = which of its ¶1s (1 = the first) starts the run that is counted. A link for ¶N opens the page on which
+		/// the run's Nth numbered paragraph starts (<see cref="CST.Navigation.LinkLanding.ByOrder"/>, #174), where the
+		/// file is the link's only target.
+		///
+		/// <para>e0802n, the Kaccāyana, holds its rules twice: a list of them before the grammar, then the grammar, both
+		/// numbered 1-673 and without divs, so para{N} opens the list. The grammar holds the rules in order, one paragraph
+		/// each, and eight of them carry another rule's number [observed, 2026-12-20], so the Nyāsa's rule N is the
+		/// grammar's Nth paragraph. [fsnow, 2026-12-20] "I accept your suggestion of "landing by rule order"", and on the
+		/// eight: "those 8 numbers might be errors in transcription".</para>
+		/// </summary>
+		public static readonly IReadOnlyDictionary<string, int> LinkByOrder = new Dictionary<string, int>
+		{
+			["e0802n.nrf.xml"] = 2,
+		};
+
+		/// <summary>
 		/// What comments on what: the data the Links menu is worked out from (<see cref="BookLinks"/>, #174). Each entry
 		/// is a commentary, the text or texts it comments on, and its name where its level holds more than one text.
 		/// A text is a file, or "file#div id" for one work in a file. Which part of a multi-volume base a commentary
