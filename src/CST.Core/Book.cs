@@ -11,9 +11,6 @@ namespace CST
         {
             DocId = -1;
 			BookType = BookType.Unknown;
-            MulaIndex = -1;
-            AtthakathaIndex = -1;
-            TikaIndex = -1;
         }
 
         public string FileName
@@ -143,27 +140,6 @@ namespace CST
             set { bookType = value; }
         }
         private BookType bookType;
-
-        public int MulaIndex
-        {
-            get { return mulaIndex; }
-            set { mulaIndex = value; }
-        }
-        private int mulaIndex;
-
-        public int AtthakathaIndex
-        {
-            get { return atthaIndex; }
-            set { atthaIndex = value; }
-        }
-        private int atthaIndex;
-
-        public int TikaIndex
-        {
-            get { return tikaIndex; }
-            set { tikaIndex = value; }
-        }
-        private int tikaIndex;
 
         public int DocId
         {

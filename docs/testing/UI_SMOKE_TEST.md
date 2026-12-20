@@ -67,6 +67,7 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
 - [ ] Each script shows **real glyphs, no tofu (□) / missing-glyph boxes**, on the base OS with **no manually-installed fonts**.  ⊞
 - [ ] Scroll a long book smoothly; the view doesn't go **blank/black** and stay that way (see §10).  ⊞
 - [ ] The toolbar's **Links** menu lists the book's Mūla / Aṭṭhakathā / Ṭīkā, and each item opens that text at the matching paragraph.
+- [ ] Links with several texts per level (#174): the DN1 aṭṭhakathā (s0101a) lists Mūla, "Ṭīkā: Līnatthappakāsanā" and "Ṭīkā: Abhinavaṭīkā"; at ¶300 the Abhinavaṭīkā opens s0105t at ¶300. In vin06t, scrolled into the Pācittiya (vin3), Mūla and Aṭṭhakathā open vin02m2 and vin02a2 at the same paragraph. In AN (s0402m2), a link from a vagga opens the commentary's ¶ in that vagga, not the first ¶ with that number. Abhidhamma books show a fourth level, Anuṭīkā.
 - [ ] The toolbar's **Sources** menu lists the book's source PDFs (1957 first), and each item opens its PDF at the current page.
 - [ ] Book linking (cross-references) opens the target.
 - [ ] Edit an open book's XML file in an editor and save: within a second the book reloads with the edit, at the same place and the same chapter selected (#1239).  ⊞

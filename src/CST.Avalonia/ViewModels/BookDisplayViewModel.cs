@@ -125,9 +125,6 @@ namespace CST.Avalonia.ViewModels
         private bool _hasSearchHighlights;
         private bool _hasChapters;
         private bool _hasLinkedBooks;
-        private bool _hasMula;
-        private bool _hasAtthakatha;
-        private bool _hasTika;
         private DivTag? _selectedChapter;
         private string _htmlContent = "";
         private bool _isWebViewAvailable = true; // Start optimistically to avoid fallback flash
@@ -259,10 +256,6 @@ namespace CST.Avalonia.ViewModels
             PreviousHitCommand = ReactiveCommand.Create(NavigateToPreviousHit, canGoBack);
             NextHitCommand = ReactiveCommand.Create(NavigateToNextHit, canGoForward);
             LastHitCommand = ReactiveCommand.Create(NavigateToLastHit, canGoToLast);
-            
-            OpenMulaCommand = ReactiveCommand.CreateFromTask(OpenMulaBookAsync);
-            OpenAtthakathaCommand = ReactiveCommand.CreateFromTask(OpenAtthakathaBookAsync);
-            OpenTikaCommand = ReactiveCommand.CreateFromTask(OpenTikaBookAsync);
             
             // WebView edit commands
             CopyCommand = ReactiveCommand.Create(ExecuteCopy);
@@ -450,9 +443,6 @@ namespace CST.Avalonia.ViewModels
         public ReactiveCommand<Unit, Unit> PreviousHitCommand { get; }
         public ReactiveCommand<Unit, Unit> NextHitCommand { get; }
         public ReactiveCommand<Unit, Unit> LastHitCommand { get; }
-        public ReactiveCommand<Unit, Unit> OpenMulaCommand { get; }
-        public ReactiveCommand<Unit, Unit> OpenAtthakathaCommand { get; }
-        public ReactiveCommand<Unit, Unit> OpenTikaCommand { get; }
         public ReactiveCommand<Unit, Unit> CopyCommand { get; }
         public ReactiveCommand<Unit, Unit> SelectAllCommand { get; }
         // View Source PDF: one command parameterised by source type. The toolbar's Sources button lists the
@@ -466,14 +456,17 @@ namespace CST.Avalonia.ViewModels
         /// <summary>The items of the toolbar's Links menu (may be empty). (#1214)</summary>
         public ObservableCollection<LinkItem> LinkItems { get; } = new();
 
-        /// <summary>One item of the Links menu: a linked book (Mūla, Aṭṭhakathā or Ṭīkā) and the command that opens it.</summary>
+        /// <summary>One item of the Links menu: a linked text, its label, and the command that opens it (#174). It
+        /// carries the command itself because a flyout's items do not sit in the toolbar's visual tree.</summary>
         public sealed class LinkItem
         {
             public string Label { get; }
+            public LinkEntry Entry { get; }
             public System.Windows.Input.ICommand Command { get; }
-            public LinkItem(string label, System.Windows.Input.ICommand command)
+            public LinkItem(LinkEntry entry, System.Windows.Input.ICommand command)
             {
-                Label = label;
+                Label = entry.Label;
+                Entry = entry;
                 Command = command;
             }
         }
@@ -994,24 +987,6 @@ namespace CST.Avalonia.ViewModels
             set => this.RaiseAndSetIfChanged(ref _hasLinkedBooks, value);
         }
 
-        public bool HasMula
-        {
-            get => _hasMula;
-            set => this.RaiseAndSetIfChanged(ref _hasMula, value);
-        }
-
-        public bool HasAtthakatha
-        {
-            get => _hasAtthakatha;
-            set => this.RaiseAndSetIfChanged(ref _hasAtthakatha, value);
-        }
-
-        public bool HasTika
-        {
-            get => _hasTika;
-            set => this.RaiseAndSetIfChanged(ref _hasTika, value);
-        }
-
         public DivTag? SelectedChapter
         {
             get => _selectedChapter;
@@ -1169,7 +1144,7 @@ namespace CST.Avalonia.ViewModels
                 
                 _logger.Debug("Step 3: Checking linked books");
                 // Check for linked books (must run on UI thread due to ReactiveUI property updates)
-                await Dispatcher.UIThread.InvokeAsync(() => CheckLinkedBooks());
+                await RefreshLinkItemsAsync();
                 
                 _logger.Debug("Step 4: Queuing initial navigation intent");
                 // Record the restoration intent BEFORE loading content: navigation can only complete
@@ -1400,49 +1375,113 @@ namespace CST.Avalonia.ViewModels
             });
         }
 
-        private void CheckLinkedBooks()
+        // The book div the Links menu was last worked out for: the menu depends on it, since a text reached from
+        // vin06t inside vin3 is the Pācittiya's, not the Pārājika's.
+        private string? _linksBookDiv;
+        private bool _linksRequested;
+        // Counts refreshes, so that one overtaken by a later one (the reader crossed into another book div while the
+        // files were being read) does not put its older menu up.
+        private int _linksGeneration;
+
+        /// <summary>
+        /// The items of the toolbar's Links menu: every text this one is linked to, as <see cref="BookLinks"/> works them
+        /// out from <see cref="Books.Commentaries"/> for the book div being read (#174). [fsnow, 2026-12-17] "let's make
+        /// the same change for the Mula/Attha/Tika buttons. It will be called "Links". The same available/enabled links
+        /// will be listed in the manu" (#1214)
+        /// </summary>
+        internal async Task RefreshLinkItemsAsync()
         {
-            try { CheckLinkedBooksCore(); }
-            finally { RefreshLinkItems(); }
+            var bookDiv = CurrentBookDiv;
+            // Recorded before the work, so the paragraph updates that arrive meanwhile do not start it again.
+            _linksBookDiv = bookDiv;
+            _linksRequested = true;
+            var generation = System.Threading.Interlocked.Increment(ref _linksGeneration);
+            var booksDir = GetBooksDirectory();
+            IReadOnlyList<LinkEntry> entries;
+            try
+            {
+                entries = await Task.Run(() => LinkedTexts.Links(booksDir).For(_book.FileName, bookDiv));
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Working out the Links menu for {FileName}", _book.FileName);
+                entries = Array.Empty<LinkEntry>();
+            }
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (generation != System.Threading.Volatile.Read(ref _linksGeneration)) return;
+                LinkItems.Clear();
+                foreach (var entry in entries)
+                {
+                    var e = entry;
+                    LinkItems.Add(new LinkItem(e, ReactiveCommand.CreateFromTask(() => OpenLinkAsync(e))));
+                }
+                HasLinkedBooks = LinkItems.Count > 0;
+            });
+        }
+
+        // The reader moved into another book div: the menu may offer other texts there.
+        private void RefreshLinkItemsIfBookDivChanged()
+        {
+            if (_linksRequested && CurrentBookDiv != _linksBookDiv)
+                _ = RefreshLinkItemsAsync();
         }
 
         /// <summary>
-        /// The items of the toolbar's Links menu: the linked books this book has, Mūla, Aṭṭhakathā, Ṭīkā in that
-        /// order. [fsnow, 2026-12-17] "let's make the same change for the Mula/Attha/Tika buttons. It will be called
-        /// "Links". The same available/enabled links will be listed in the manu" (#1214)
+        /// Opens a linked text where the reader is: the same section and paragraph when the target has them, as
+        /// <see cref="LinkLanding"/> works out, choosing among the text's files the one that holds the paragraph. (#174)
         /// </summary>
-        internal void RefreshLinkItems()
+        private async Task OpenLinkAsync(LinkEntry entry)
         {
-            LinkItems.Clear();
-            if (HasMula) LinkItems.Add(new LinkItem("M\u016Bla", OpenMulaCommand));
-            if (HasAtthakatha) LinkItems.Add(new LinkItem("A\u1E6D\u1E6Dhakath\u0101", OpenAtthakathaCommand));
-            if (HasTika) LinkItems.Add(new LinkItem("\u1E6C\u012Bk\u0101", OpenTikaCommand));
+            try
+            {
+                var booksDir = GetBooksDirectory();
+                var number = LeadingNumber(CurrentParagraph);
+                var section = CurrentSection;
+                var bookDiv = CurrentBookDiv;
+                var stale = bookDiv != _linksBookDiv;
+                var own = _markers;
+                var (target, anchor) = await Task.Run(() =>
+                {
+                    // The menu was built for another book div (the reader crossed into one and the refresh has not
+                    // finished): the same item, worked out for where the reader is now.
+                    if (stale && LinkedTexts.Links(booksDir).For(_book.FileName, bookDiv)
+                            .FirstOrDefault(e => e.Level == entry.Level && e.Name == entry.Name) is { } current)
+                        entry = current;
+                    var sections = section is null || own is null
+                        ? new List<string>()
+                        : own.EnclosingDivs(section).Reverse().ToList();
+                    if (section != null && sections.Count == 0) sections.Add(section);
+                    var targets = new List<(LinkText, BookMarkers)>();
+                    foreach (var t in entry.Targets)
+                        if (LinkedTexts.MarkersOf(booksDir, t.File) is { } m) targets.Add((t, m));
+                    if (targets.Count == 0) return (entry.Targets[0], entry.Targets[0].Div);
+                    return LinkLanding.Choose(targets, number, sections);
+                });
+
+                var book = Books.Inst.FirstOrDefault(b => b.FileName == target.File);
+                if (book is null)
+                {
+                    _logger.Warning("Links: no book {File}", target.File);
+                    return;
+                }
+                _logger.Information("Links: {Label} from {From} ¶{Para} ({Section}) opens {To} at {Anchor}",
+                    entry.Label, _book.FileName, CurrentParagraph, section ?? "-", target, anchor ?? "(top)");
+                OpenBookRequested?.Invoke(book, anchor);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Error opening linked text {Label}", entry.Label);
+            }
         }
 
-        private void CheckLinkedBooksCore()
+        // The paragraph number a readout starts with ("548" of "548-9"), or null.
+        private static int? LeadingNumber(string? paragraph)
         {
-            // Port of CST4 FormBookDisplay.Init() logic (L112-122)
-            // Check if the current Book object has any defined links
-            if (_book.MulaIndex < 0 && _book.AtthakathaIndex < 0 && _book.TikaIndex < 0)
-            {
-                // No linked books available
-                HasMula = false;
-                HasAtthakatha = false;
-                HasTika = false;
-                HasLinkedBooks = false;
-                _logger.Debug("No linked books found: {FileName}", _book.FileName);
-            }
-            else
-            {
-                // Set each button's enabled state based on whether its corresponding index is valid (>= 0)
-                HasMula = _book.MulaIndex >= 0;
-                HasAtthakatha = _book.AtthakathaIndex >= 0;
-                HasTika = _book.TikaIndex >= 0;
-                HasLinkedBooks = HasMula || HasAtthakatha || HasTika;
-                _logger.Debug("Linked books - Book: {FileName}, Mula={HasMula} (index={MulaIndex}), " +
-                                 $"Atthakatha={HasAtthakatha} (index={_book.AtthakathaIndex}), " +
-                                 $"Tika={HasTika} (index={_book.TikaIndex})");
-            }
+            if (string.IsNullOrEmpty(paragraph)) return null;
+            var digits = new string(paragraph.TakeWhile(char.IsAsciiDigit).ToArray());
+            return int.TryParse(digits, out int n) ? n : null;
         }
 
         // Counts renders, so that one overtaken by a later render does not put its older page on screen (#1239:
@@ -1576,6 +1615,8 @@ namespace CST.Avalonia.ViewModels
                     _editions = markers.Editions();
                     _bookCodes = markers.DistinctBookCodes();
                     _markers = markers;
+                    // A reload can change the book divs, and with them the Links menu.
+                    Dispatcher.UIThread.Post(RefreshLinkItemsIfBookDivChanged);
                     // Verses before the paragraph flag: HasPositionMarkers reads all three, and is null until
                     // the flag is set.
                     _verses = markers.Verses;
@@ -2301,139 +2342,6 @@ namespace CST.Avalonia.ViewModels
             PageStatusText = $"Chapter: {chapter.Heading.Trim()}";
         }
 
-        private async Task OpenMulaBookAsync()
-        {
-            await OpenLinkedBookAsync(CommentaryLevel.Mula);
-        }
-
-        private async Task OpenAtthakathaBookAsync()
-        {
-            await OpenLinkedBookAsync(CommentaryLevel.Atthakatha);
-        }
-
-        private async Task OpenTikaBookAsync()
-        {
-            await OpenLinkedBookAsync(CommentaryLevel.Tika);
-        }
-
-        /// <summary>
-        /// Port of CST4 FormBookDisplay.OpenLinkedBook method (L789-923)
-        /// Opens a linked book (Mula/Atthakatha/Tika) and attempts to maintain reading position
-        /// </summary>
-        private async Task OpenLinkedBookAsync(CommentaryLevel linkedBookType)
-        {
-            try
-            {
-                _logger.Debug("Opening linked book: {BookType}", linkedBookType.ToString());
-                
-                // Step 1: Identify the Target Book (port of CST4 L790-800)
-                Book? linkedBook = null;
-                switch (linkedBookType)
-                {
-                    case CommentaryLevel.Mula:
-                        if (_book.MulaIndex >= 0 && _book.MulaIndex < Books.Inst.Count)
-                            linkedBook = Books.Inst[_book.MulaIndex];
-                        break;
-                    case CommentaryLevel.Atthakatha:
-                        if (_book.AtthakathaIndex >= 0 && _book.AtthakathaIndex < Books.Inst.Count)
-                            linkedBook = Books.Inst[_book.AtthakathaIndex];
-                        break;
-                    case CommentaryLevel.Tika:
-                        if (_book.TikaIndex >= 0 && _book.TikaIndex < Books.Inst.Count)
-                            linkedBook = Books.Inst[_book.TikaIndex];
-                        break;
-                }
-
-                if (linkedBook == null)
-                {
-                    _logger.Warning("No linked book found for type: {BookType}", linkedBookType.ToString());
-                    return;
-                }
-
-                _logger.Debug("Found linked book: {FileName}", linkedBook.FileName);
-
-                // Step 2: Determine the Navigation Anchor (port of CST4 L801-850)
-                string? anchor = await CalculateNavigationAnchorAsync(linkedBook);
-                
-                _logger.Debug("Calculated navigation anchor: {Anchor}", anchor ?? "null");
-
-                // Step 3: Open the New Book (port of CST4 L920-923)
-                // Trigger event for SimpleTabbedWindow to handle opening the new tab
-                OpenBookRequested?.Invoke(linkedBook, anchor);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Error opening linked book");
-                            }
-        }
-
-        /// <summary>
-        /// Calculate the appropriate navigation anchor based on current position and book types (async)
-        /// Port of CST4 FormBookDisplay.OpenLinkedBook anchor calculation logic (L801-919)
-        /// </summary>
-        private async Task<string?> CalculateNavigationAnchorAsync(Book targetBook)
-        {
-            try
-            {
-                // Use the last known paragraph from status updates
-                // This comes from the unified CST_STATUS_UPDATE messaging system
-                string? currentAnchor = $"para{CurrentParagraph}";
-                
-                // If we don't have a current paragraph from status updates, try direct detection
-                if (string.IsNullOrEmpty(CurrentParagraph) || CurrentParagraph == "*")
-                {
-                    _logger.Debug("No current paragraph from status updates");
-                    currentAnchor = null;
-                }
-                
-                if (!string.IsNullOrEmpty(currentAnchor))
-                {
-                    _logger.Debug("Using continuously tracked paragraph anchor: {Anchor}", currentAnchor);
-                    _logger.Debug("Status bar should now show - Para: {Para}", ParseParagraph(currentAnchor));
-                }
-                else
-                {
-                    _logger.Warning("No paragraph anchor available - unable to calculate navigation anchor");
-                    return null;
-                }
-
-                _logger.Debug("Current position anchor: {Anchor}", currentAnchor);
-                _logger.Debug("Book types - Source: {SourceType}, Target: {TargetType}", _book.BookType, targetBook.BookType);
-
-                // Handle complex book type mappings like CST4 does
-                // For most cases (Whole to Whole), we can use the paragraph anchor directly
-                // For complex cases (Multi, Split), we may need additional logic
-                
-                if (_book.BookType == BookType.Multi && targetBook.BookType == BookType.Whole)
-                {
-                    // Similar to CST4 L851-870: Multi book to Whole book navigation
-                    // May need to extract book code from anchor if it has format like "para123_an4"
-                    if (currentAnchor.Contains("_"))
-                    {
-                        // Extract base paragraph number without book code
-                        var parts = currentAnchor.Split('_');
-                        currentAnchor = parts[0]; // e.g., "para123_an4" → "para123"
-                        _logger.Debug("Extracted base paragraph anchor: {Anchor}", currentAnchor);
-                    }
-                }
-                else if (_book.BookType == BookType.Whole && targetBook.BookType == BookType.Multi)
-                {
-                    // Whole book to Multi book navigation
-                    // May need to add book code to paragraph anchor based on target book
-                    // This is more complex and may require additional logic
-                    _logger.Debug("Navigation from Whole to Multi book - using direct anchor");
-                }
-                
-                return currentAnchor;
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Error calculating navigation anchor");
-                return null;
-            }
-        }
-
-        
         // Page references functionality (ported from CST4 FormBookDisplay.cs line 387)
         public void CalculatePageStatus(int scrollTop)
         {
@@ -2530,6 +2438,7 @@ namespace CST.Avalonia.ViewModels
                 // Store the raw paragraph anchor and parse it for display
                 CurrentParagraph = ParseParagraph(paragraphAnchor);
                 CurrentSection = string.IsNullOrEmpty(section) || section == "*" ? null : section;
+                RefreshLinkItemsIfBookDivChanged();
                 
                 _logger.Debug("Paragraph updated - {DisplayTitle}: '{OldParagraph}' -> '{CurrentParagraph}'", DisplayTitle, oldParagraph, CurrentParagraph);
                 

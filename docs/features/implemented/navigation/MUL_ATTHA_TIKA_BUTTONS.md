@@ -1,6 +1,6 @@
 # CST4 Mūla, Aṭṭhakathā, and Tīkā Navigation Buttons
 
-> **CST Reader:** the three buttons are now the items of one **Links** menu on the book toolbar, listing only the links the book has (#1214, 2026-12-17). Each still opens the linked book at the matching paragraph. Linking a book to more than one commentary or ṭīkā, as the Vinaya needs, is #174. This document describes CST4.
+> **CST Reader:** the three buttons became one **Links** menu on the book toolbar (#1214, 2026-12-17), and the single Mūla/Aṭṭhakathā/Ṭīkā index each book carried was replaced by "comments on" data (`Books.Commentaries`, worked out by `BookLinks`; #174, 2026-12-19). A level can now hold several texts, each named ("Ṭīkā: Abhinavaṭīkā"), there is a fourth level (Anuṭīkā), and a link opens at the same section and paragraph. This document describes CST4.
 
 This document details the functionality of the "Mūla", "Aṭṭhakathā", and "Tīkā" buttons located on the toolbar of the `FormBookDisplay` window in the CST4 application. These buttons allow users to quickly navigate between a text and its corresponding commentaries or sub-commentaries.
 

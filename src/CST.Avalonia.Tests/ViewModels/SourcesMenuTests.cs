@@ -7,7 +7,7 @@ namespace CST.Avalonia.Tests.ViewModels;
 
 /// <summary>
 /// The book toolbar's Sources menu (#1214): one item per source the book has, 1957 first, with the long names
-/// the maintainer chose, each carrying the command that opens it.
+/// the maintainer chose, each carrying the command that opens it. The Links menu is tested in BookLinksTests (#174).
 /// </summary>
 public class SourcesMenuTests
 {
@@ -61,25 +61,5 @@ public class SourcesMenuTests
         Assert.Equal("1957", Sources.GetSourceLabel(Sources.SourceType.Burmese1957));
         Assert.Equal("2010", Sources.GetSourceLabel(Sources.SourceType.Burmese2010));
         Assert.Equal("PDF", Sources.GetSourceLabel(Sources.SourceType.BurmeseAnya));
-    }
-
-    [Fact]
-    public void The_Links_menu_lists_the_linked_books_the_book_has_in_order()
-    {
-        // DN 1 (s0101m) has its commentary and sub-commentary; a Mūla book has no Mūla link to itself.
-        var vm = Open("s0101m.mul.xml");
-        vm.HasMula = vm.HasAtthakatha = vm.HasTika = false;
-        vm.HasAtthakatha = true;
-        vm.HasTika = true;
-        vm.RefreshLinkItems();
-
-        Assert.Equal(new[] { "A\u1E6D\u1E6Dhakath\u0101", "\u1E6C\u012Bk\u0101" }, vm.LinkItems.Select(l => l.Label));
-        Assert.Same(vm.OpenAtthakathaCommand, vm.LinkItems[0].Command);
-        Assert.Same(vm.OpenTikaCommand, vm.LinkItems[1].Command);
-
-        vm.HasMula = true;
-        vm.RefreshLinkItems();
-        Assert.Equal("M\u016Bla", vm.LinkItems[0].Label);
-        Assert.Equal(3, vm.LinkItems.Count);
     }
 }
