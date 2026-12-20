@@ -71,6 +71,42 @@ namespace CST.Navigation
             return Within(whole, number, null, endOfSection: false);
         }
 
+        /// <summary>
+        /// Where a link opens: by order for a single target listed in <paramref name="byOrder"/> (file -> which ¶1 starts
+        /// the counted run, <see cref="Books.LinkByOrder"/>), else by section and number (<see cref="Choose"/>). (#174)
+        /// </summary>
+        public static (LinkText Target, string? Anchor) Land(
+            IReadOnlyList<(LinkText Text, BookMarkers Markers)> targets, int? number, IReadOnlyList<string> readerSections,
+            IReadOnlyDictionary<string, int> byOrder)
+        {
+            if (targets.Count == 1 && byOrder.TryGetValue(targets[0].Text.File, out int run))
+                return ByOrder(targets[0].Text, targets[0].Markers, number, run);
+            return Choose(targets, number, readerSections);
+        }
+
+        /// <summary>
+        /// Where a link opens in a text that goes by order (<see cref="Books.LinkByOrder"/>): the page on which the Nth
+        /// numbered paragraph of the run starting at its <paramref name="run"/>th ¶1 starts, as the anchor "M" + that
+        /// page's <c>@n</c>, never para{N}, which there names more than one place. Past the run's end, its last
+        /// paragraph; with no number, the run's start (the Nyāsa's introduction is on the Kaccāyana's opening verses,
+        /// which begin the grammar). Where the text has no such run, or no Myanmar page there, its start (a null
+        /// anchor). (#174)
+        /// </summary>
+        public static (LinkText Target, string? Anchor) ByOrder(LinkText target, BookMarkers markers, int? number, int run)
+        {
+            var ones = markers.AllParagraphs(1);
+            if (run < 1 || ones.Count < run) return (target, null);
+            int start = ones[run - 1].Position;
+            int count = markers.ParagraphCountFrom(start);
+            int n = number is int k && k >= 1 ? Math.Min(k, count) : 1;
+            int pos = markers.NthParagraphFrom(start, n);
+            foreach (var page in markers.RefsAt(pos).Pages)
+                if (page.Edition == PageEdition.Myanmar
+                    && markers.TryGetPageAnchor(PageEdition.Myanmar, page.Volume, page.Number, out var raw))
+                    return (target, "M" + raw);
+            return (target, null);
+        }
+
         // ¶n inside `section` (null: each target's work or whole file), else the nearest before it, else the section.
         // In a previous section (endOfSection), the last of several matches: the end of its discussion.
         private static (LinkText, string?) Within(List<(LinkText Text, BookMarkers Markers)> targets, int? number, string? section,

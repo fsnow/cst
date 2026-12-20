@@ -241,6 +241,21 @@ namespace CST.Search
         }
 
         /// <summary>
+        /// The position of the <paramref name="n"/>th numbered paragraph (from 1) at or after <paramref name="from"/>,
+        /// counting each <c>&lt;p n=…&gt;</c> once whatever its number says; -1 when there are fewer. For a text whose
+        /// numbers do not address one place, where a link goes by order instead (<see cref="Books.LinkByOrder"/>, #174).
+        /// </summary>
+        public int NthParagraphFrom(int from, int n)
+        {
+            if (n < 1) return -1;
+            int i = UpperBound(_paras.Count, k => _paras[k].Pos < from) + n - 1;
+            return i < _paras.Count ? _paras[i].Pos : -1;
+        }
+
+        /// <summary>The number of numbered paragraphs at or after <paramref name="from"/>.</summary>
+        public int ParagraphCountFrom(int from) => _paras.Count - UpperBound(_paras.Count, k => _paras[k].Pos < from);
+
+        /// <summary>
         /// The paragraph numbered nearest below <paramref name="number"/> (its last number below it), inside the div
         /// <paramref name="qualifier"/> or the whole file; the first in document order among equals. Null when there is
         /// none. Where a commentary has no paragraph with the reader's number, its discussion of that passage most

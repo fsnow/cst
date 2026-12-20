@@ -1460,7 +1460,7 @@ namespace CST.Avalonia.ViewModels
                     foreach (var t in entry.Targets)
                         if (LinkedTexts.MarkersOf(booksDir, t.File) is { } m) targets.Add((t, m));
                     if (targets.Count == 0) return (entry.Targets[0], entry.Targets[0].Div);
-                    return LinkLanding.Choose(targets, number, sections);
+                    return LinkLanding.Land(targets, number, sections, Books.LinkByOrder);
                 });
 
                 var book = Books.Inst.FirstOrDefault(b => b.FileName == target.File);
