@@ -2470,8 +2470,10 @@ namespace CST
 			// its name alone (LinkLevel.Other); the names are the tree's, in Latin transliteration. A base text is named
 			// with T before the commentaries on it, which also sets the menu's order. Each pair was measured by
 			// matching ṭīkā lemmas against the base paragraph of the same number (docs/research/book-relationships).
-			// Not linked: the Abhidhammatthasaṅgaha and its Vibhāvinī share abh07t without book divs, so neither can
-			// be named apart from the other; the Visuddhimagga-nidānakathā (e0105n) is a separate work.
+			// Not linked: the Abhidhammatthasaṅgaha and its Vibhāvinī share abh07t without book divs, so they cannot be
+			// linked to each other; the Visuddhimagga-nidānakathā (e0105n) is a separate work. Not yet decided: e0806n,
+			// the ṭīkā on the Moggallāna-pañcikā, whose subheads follow e0801n's sutta numbers kaṇḍa by kaṇḍa; and
+			// e1201n, which is not a commentary but another edition of the Moggallāna suttas with their vutti.
 			T("e0101n.mul.xml e0102n.mul.xml", "Visuddhimagga"),
 			Other("e0103n.att.xml e0104n.att.xml", on: "e0101n.mul.xml e0102n.mul.xml", "Visuddhimagga-mah\u0101\u1E6D\u012Bk\u0101"),
 			T("e0811n.nrf.xml", "Subodh\u0101la\u1E45k\u0101ra"),
@@ -2499,6 +2501,15 @@ namespace CST
 			// abh08t holds the purāṇaṭīkā and, after it, the abhinavaṭīkā, without book divs: one entry, by the tree's name.
 			T("abh06t.nrf.xml#abh06t_1", "Abhidhamm\u0101vat\u0101ra"),
 			Other("abh08t.nrf.xml", on: "abh06t.nrf.xml#abh06t_1", "Abhidhamm\u0101vat\u0101ra-pur\u0101\u1E47a\u1E6D\u012Bk\u0101"),
+			T("e0809n.nrf.xml", "Abhidh\u0101nappad\u012Bpik\u0101"),
+			Other("e0810n.nrf.xml", on: "e0809n.nrf.xml", "Abhidh\u0101nappad\u012Bpik\u0101-\u1E6D\u012Bk\u0101"),
+			// The Milindaṭīkā numbers 19 paragraphs, the Milindapañha restarts in each vagga: no ¶ landings.
+			T("s0518m.nrf.xml", "Milindapa\u00F1ha", byNumber: false),
+			Other("e1210n.nrf.xml", on: "s0518m.nrf.xml", "Milinda\u1E6D\u012Bk\u0101", byNumber: false),
+			// abh07t is linked as a whole, opening at its start, which is the Saṅgaha; the Paramatthadīpanī's ¶ numbers
+			// do not follow abh07t's (lemma hit rate 9% against a control of 11%).
+			T("abh07t.nrf.xml", "Abhidhammatthasa\u1E45gaha", byNumber: false),
+			Other("e0301n.nrf.xml", on: "abh07t.nrf.xml", "Paramatthad\u012Bpan\u012B (Sa\u1E45gahamah\u0101\u1E6D\u012Bk\u0101)", byNumber: false),
 			T("abh09t.nrf.xml#abh09t_1", "Abhidhammam\u0101tik\u0101"),
 			Other("abh09t.nrf.xml#abh09t_2", on: "abh09t.nrf.xml#abh09t_1", "Mohavicchedan\u012B"),
 		};
