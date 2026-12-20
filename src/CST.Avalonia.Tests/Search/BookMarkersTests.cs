@@ -383,6 +383,45 @@ namespace CST.Avalonia.Tests.Search
         }
 
         [Fact]
+        public void A_match_carries_its_written_number_its_divs_and_the_anchor_that_addresses_it()
+        {
+            var match = Assert.Single(BookMarkers.Build(Sectioned).FindParagraph(2, "kn1_2"));
+
+            Assert.Equal("2", match.RawNumber);
+            Assert.Equal(new[] { "kn1", "kn1_2", "kn1_2_1" }, match.DivIds.ToArray());
+            Assert.Equal("para2_kn1_2_1", match.Anchor);
+        }
+
+        [Fact]
+        public void A_ranged_match_is_addressed_by_its_number_as_written()
+        {
+            var match = Assert.Single(BookMarkers.Build("<p n=\"16-26\">x</p>").FindParagraph(20));
+
+            Assert.Equal("para16-26", match.Anchor);
+        }
+
+        [Fact]
+        public void EnclosingDivs_lists_a_divs_ancestors_and_itself_outermost_first()
+        {
+            var markers = BookMarkers.Build(Sectioned);
+
+            Assert.Equal(new[] { "kn1", "kn1_2", "kn1_2_1" }, markers.EnclosingDivs("kn1_2_1").ToArray());
+            Assert.Empty(markers.EnclosingDivs("kn9"));
+        }
+
+        [Fact]
+        public void A_divs_heading_is_its_own_first_head_without_notes_or_tags()
+        {
+            var markers = BookMarkers.Build(
+                "<div id=\"a\"><div id=\"a_1\"><head rend=\"chapter\">One <note>a note</note><hi rend=\"bold\">two</hi>\n  three</head>" +
+                "<head>Second head</head><p n=\"1\">x</p></div></div>");
+
+            Assert.Equal("One two three", markers.HeadingOf("a_1"));
+            // a has no head of its own; its child's is not borrowed.
+            Assert.Null(markers.HeadingOf("a"));
+        }
+
+        [Fact]
         public void A_paragraph_outside_every_div_has_no_section()
         {
             var match = Assert.Single(BookMarkers.Build("<p n=\"3\">x</p>").FindParagraph(3));

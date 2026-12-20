@@ -8,7 +8,8 @@
         x:Class="CST.Avalonia.Views.GoToDialog"
         x:DataType="vm:GoToDialogViewModel"
         Title="Go To..."
-        Width="450" Height="320"
+        Width="450" MinHeight="320"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         CanResize="False"
         Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
@@ -93,6 +94,28 @@
                          x:Name="NumberTextBox"
                          AutomationProperties.AutomationId="goto.number"
                          AutomationProperties.Name="Number"/>
+
+                <!-- A repeated paragraph number that is not in the section being read: the sections that hold it
+                     (#447). Also says when the book has no paragraph with that number. -->
+                <TextBlock Text="{Binding ParagraphMessage}"
+                           IsVisible="{Binding ParagraphMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           TextWrapping="Wrap"
+                           Width="220"
+                           HorizontalAlignment="Left"
+                           AutomationProperties.AutomationId="goto.paragraph-message"/>
+                <ListBox ItemsSource="{Binding Candidates}"
+                         SelectedItem="{Binding SelectedCandidate}"
+                         IsVisible="{Binding HasCandidates}"
+                         Width="220"
+                         MaxHeight="180"
+                         HorizontalAlignment="Left"
+                         AutomationProperties.AutomationId="goto.candidates">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GoToCandidate">
+                            <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </StackPanel>
 
             <!-- OK Button -->
