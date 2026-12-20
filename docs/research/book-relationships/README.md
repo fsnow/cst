@@ -320,6 +320,30 @@ nearest ¶ before it. The single-int `MulaIndex`/`AtthakathaIndex`/`TikaIndex` a
 CST4's hard-coded split-book cases (Theragāthā past ¶266, `vin01t1`/`vin01t2` past ¶23) are covered by opening the
 file that holds the paragraph.
 
+[suggestion, 2026-12-20, made while the maintainer was away and not yet reviewed by him] Texts outside the
+mūla/aṭṭhakathā/ṭīkā sequence (the "islands") are linked at `LinkLevel.Other` and shown by name alone: the Visuddhimagga and its mahāṭīkā, the Subodhālaṅkāra and its ṭīkā, the Kaccāyana and the Mukhamattadīpanī
+(Nyāsa), the two pātimokkhas, the Kaṅkhāvitaraṇī and its two ṭīkās, the Vinayasaṅgaha and the Vinayālaṅkāra-ṭīkā, the
+Vinayavinicchaya and the Uttaravinicchaya with their ṭīkās, the Khuddasikkhā with its two ṭīkās, the Mūlasikkhā with its
+ṭīkā, the Abhidhammāvatāra and abh08t, and the Abhidhammamātikā and the Mohavicchedanī. [observed] Measured by lemma hit rate
+against a control (`scripts/content.py --stem`): e0815n→e0802n 82/0, vin08t→vin05t 97/21, abh08t→abh06t 93/15, and the
+earlier figures above for the rest. What the markup still limits:
+
+- abh07t holds the Abhidhammatthasaṅgaha and the Vibhāvinī without book divs, so neither can be linked.
+- abh08t holds the Abhidhammāvatāra purāṇaṭīkā (¶8–1415) and then the abhinavaṭīkā (¶1–1403) without book divs: one
+  entry, and a link opens the first ¶N in the file, so ¶1–7 land in the abhinavaṭīkā.
+- e0802n has the Kaccāyana's sutta list (¶1–673) before the full grammar (¶1–673 again), so a link from the Nyāsa
+  opens the sutta in the list.
+- vin05t, vin08t and abh08t have no divs and restart their numbering, so a link takes the first ¶N in the file: in
+  vin05t and vin08t the restart is chapter 34 (Pakiṇṇakavinicchayakathā), whose links open chapters 1–2. The anchor is
+  `para{N}` without a section, so the reader's HTML lookup takes the first copy too: only markup can fix these.
+- e0102n repeats ¶561–590 in chapter 17; a link from the mahāṭīkā takes the first copy.
+- The Kaṅkhāvitaraṇī family (vin04t, vin09t) is numbered by rule within each kaṇḍa in the pātimokkhas and only in its
+  closing verses in the abhinavaṭīkā, so it is marked `ByNumber: false`: its links open the shared section (vin09t_1_1_2
+  beside vin09t_2_1_2) or the work's start, never ¶N.
+- The Kaṅkhāvitaraṇī-aṭṭhakathā, its purāṇaṭīkā and the Mātikā have no ¶ numbers, so a link to them opens at the
+  work's start. `BookMarkers.BookDivs()` lists these works, which `DistinctBookCodes()` misses because it reads
+  paragraphs.
+
 - **Unused navigation code.** `NavigationResolver` and `IAnchorCatalog` (CST.Core/Navigation) exist but are not wired in, and there's no catalog implementation.
 
 ## Open questions

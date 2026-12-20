@@ -17,7 +17,7 @@ namespace CST.Avalonia.Services
         /// <summary>The links, with each file's book divs read from <paramref name="booksDir"/>.</summary>
         public static BookLinks Links(string? booksDir) =>
             new(Books.Inst, Books.Commentaries,
-                file => (IReadOnlyCollection<string>?)MarkersOf(booksDir, file)?.DistinctBookCodes() ?? Array.Empty<string>());
+                file => (IReadOnlyCollection<string>?)MarkersOf(booksDir, file)?.BookDivs() ?? Array.Empty<string>());
 
         /// <summary>A file's markers, or null when the file is not there.</summary>
         public static BookMarkers? MarkersOf(string? booksDir, string file)

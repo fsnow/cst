@@ -34,6 +34,8 @@ namespace CST.Search
         private readonly Dictionary<string, string[]> _divChains = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _headings = new(StringComparer.Ordinal);
         private readonly List<string> _divOrder = new();
+        // The outermost book divs, in document order, whether or not they hold a numbered paragraph.
+        private readonly List<string> _bookDivs = new();
         // Raw is the VERBATIM @n ("1.0023"). The HTML anchor is ed + that exact string and the reader looks it
         // up case/character-exactly, so the raw spelling — not the parsed ints — is what can be navigated to.
         // Div is the id of the book div the break is in (null outside one): a book holding several texts may number
@@ -92,6 +94,7 @@ namespace CST.Search
                             {
                                 m._divChains[id] = DivIds(divStack);
                                 m._divOrder.Add(id);
+                                if (CurrentBook(divStack) == id) m._bookDivs.Add(id);
                             }
                         }
                         break;
@@ -501,6 +504,11 @@ namespace CST.Search
                 if (p.BookCode is { } code && !codes.Contains(code)) codes.Add(code);
             return codes;
         }
+
+        /// <summary>The ids of the outermost book divs, in document order: unlike <see cref="DistinctBookCodes"/>,
+        /// also those that hold no numbered paragraph (the Kaṅkhāvitaraṇī-aṭṭhakathā, vin04t_3). Which work a reader is
+        /// in, and what the Links menu offers there, follow from these. (#174)</summary>
+        public IReadOnlyList<string> BookDivs() => _bookDivs;
 
         /// <summary>
         /// The inclusive paragraph span a <c>&lt;p&gt;</c>'s <c>@n</c> denotes. (#446)
