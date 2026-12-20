@@ -98,6 +98,7 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
 
 - [ ] The in-window **menu bar** (View / Tools / Window) is visible and its items work **by clicking**.  ⊞ *(POC-2)*
 - [ ] Tools ▸ Go To… , Look Up in Dictionary, Search for Selection, View Source — each **click** performs its action.  ⊞
+- [ ] Go To a repeated paragraph number in Khuddakapāṭha (s0501m): reading in chapter 2, paragraph 8 goes straight to chapter 2's; reading in chapter 3, which has no paragraph 8, the dialog lists the chapters that have one and OK goes to the chosen one. Paragraph 99 says the book has none and OK stays off (#447).  ⊞
 - [ ] **Keyboard shortcuts** (with a book focused): try each and record which fire —  ⊞ *(#111; menu currently shows ⌘ glyphs — try the Ctrl equivalents)*
   - [ ] Ctrl+G → Go To
   - [ ] Ctrl+C → Copy selection

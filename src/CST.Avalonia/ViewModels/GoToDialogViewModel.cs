@@ -1,9 +1,11 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Text.RegularExpressions;
 using ReactiveUI;
 using CST;
+using CST.Conversion;
 using CST.Navigation;
 using Serilog;
 
@@ -66,11 +68,21 @@ namespace CST.Avalonia.ViewModels
             _logger.Information("GoToDialog initialized for book: {Book}, Available pages: V={V}, M={M}, P={P}, T={T}, O={O}, default={Default}",
                 _book.FileName, IsVriPageAvailable, IsMyanmarPageAvailable, IsPtsPageAvailable, IsThaiPageAvailable, IsOtherPageAvailable, SelectedType);
 
+            // A paragraph number is resolved as it is typed, so the dialog can offer the sections that hold it
+            // before OK is pressed (#447).
+            this.WhenAnyValue(x => x.InputNumber, x => x.SelectedType)
+                .Subscribe(_ => ResolveParagraph());
+
             // Commands
             var canNavigate = this.WhenAnyValue(
                 x => x.InputNumber,
                 x => x.SelectedType,
-                (input, type) => IsValidInput(input, type));
+                x => x.ParagraphMissing,
+                x => x.HasCandidates,
+                x => x.SelectedCandidate,
+                (input, type, missing, hasCandidates, selected) =>
+                    IsValidInput(input, type)
+                    && (type != NavigationType.Paragraph || (!missing && (!hasCandidates || selected != null))));
 
             NavigateCommand = ReactiveCommand.Create(Navigate, canNavigate);
             CancelCommand = ReactiveCommand.Create(Cancel);
@@ -124,6 +136,108 @@ namespace CST.Avalonia.ViewModels
             set => this.RaiseAndSetIfChanged(ref _isOtherPageAvailable, value);
         }
 
+        /// <summary>The paragraphs a repeated number could mean, when it is not in the section being read. (#447)</summary>
+        public ObservableCollection<GoToCandidate> Candidates { get; } = new();
+
+        public GoToCandidate? SelectedCandidate
+        {
+            get => _selectedCandidate;
+            set => this.RaiseAndSetIfChanged(ref _selectedCandidate, value);
+        }
+        private GoToCandidate? _selectedCandidate;
+
+        public bool HasCandidates
+        {
+            get => _hasCandidates;
+            private set => this.RaiseAndSetIfChanged(ref _hasCandidates, value);
+        }
+        private bool _hasCandidates;
+
+        /// <summary>True when the book has no paragraph with the number typed.</summary>
+        public bool ParagraphMissing
+        {
+            get => _paragraphMissing;
+            private set => this.RaiseAndSetIfChanged(ref _paragraphMissing, value);
+        }
+        private bool _paragraphMissing;
+
+        /// <summary>The line above the candidates, or the reason OK is off; null when there is nothing to say.</summary>
+        public string? ParagraphMessage
+        {
+            get => _paragraphMessage;
+            private set => this.RaiseAndSetIfChanged(ref _paragraphMessage, value);
+        }
+        private string? _paragraphMessage;
+
+        // The anchor a paragraph number resolved to, when it resolved to one place.
+        private string? _paragraphAnchor;
+
+        private void ResolveParagraph()
+        {
+            _paragraphAnchor = null;
+            Candidates.Clear();
+            SelectedCandidate = null;
+            HasCandidates = false;
+            ParagraphMissing = false;
+            ParagraphMessage = null;
+
+            var markers = _bookViewModel.Markers;
+            if (SelectedType != NavigationType.Paragraph || markers is null
+                || !IsValidInput(InputNumber, NavigationType.Paragraph))
+                return;
+            if (!int.TryParse(InputNumber.Trim(), out int number))
+            {
+                // Too many digits for any paragraph.
+                ParagraphMissing = true;
+                ParagraphMessage = "No such paragraph in this book.";
+                return;
+            }
+
+            var result = ParagraphGoTo.Resolve(markers, number, _bookViewModel.CurrentSection);
+            if (!result.Found)
+            {
+                ParagraphMissing = true;
+                ParagraphMessage = $"No paragraph {number} in this book.";
+                return;
+            }
+            if (result.Anchor != null)
+            {
+                _paragraphAnchor = result.Anchor;
+                return;
+            }
+
+            var script = _bookViewModel.BookScript;
+            var labels = result.Candidates.Select(c => Label(c, script)).ToList();
+            for (int i = 0; i < labels.Count; i++)
+            {
+                // Two sections can share the nearest heading (their own titles are not in a <head>); the section id
+                // then tells the rows apart.
+                var label = labels.Count(l => l == labels[i]) > 1 ? $"{labels[i]} ({SectionOf(result.Candidates[i].Anchor)})" : labels[i];
+                Candidates.Add(new GoToCandidate(result.Candidates[i].Anchor, label));
+            }
+            HasCandidates = true;
+            SelectedCandidate = Candidates[0];
+            ParagraphMessage = $"Paragraph {number} is in:";
+        }
+
+        // The candidate's section headings in the book's script, outermost first; the section id where none has one.
+        private static string Label(ParagraphCandidate c, Script script)
+        {
+            if (c.Headings.Count == 0) return SectionOf(c.Anchor);
+            return string.Join(" \u203A ", c.Headings.Select(h =>
+            {
+                try { return ScriptConverter.Convert(h, Script.Devanagari, script, true); }
+                catch { return h; }
+            }));
+        }
+
+        // The section id in a paragraph anchor ("kn1_2" in "para5_kn1_2"); the paragraph's number where it has none.
+        private static string SectionOf(string anchor)
+        {
+            int cut = anchor.IndexOf('_');
+            return cut < 0 ? anchor.Substring("para".Length) : anchor.Substring(cut + 1);
+        }
+
         public string? ConstructedAnchor { get; private set; }
         public bool DialogResult { get; private set; }
 
@@ -162,6 +276,12 @@ namespace CST.Avalonia.ViewModels
                         return "";
                     }
 
+                    // Resolved against the book's markers as the number was typed: the paragraph in the section being
+                    // read, else the one the reader picked from the candidates (#447).
+                    if (SelectedCandidate != null) return SelectedCandidate.Anchor;
+                    if (_paragraphAnchor != null) return _paragraphAnchor;
+
+                    // The book's markers are not loaded yet: the anchor is built from the number alone.
                     // Paragraph anchors: "para123" or "para123_an5" (for Multi books)
                     var anchor = $"para{paraDigits}";
 
@@ -262,6 +382,12 @@ namespace CST.Avalonia.ViewModels
             }
             return 0;
         }
+    }
+
+    /// <summary>A paragraph the Go To dialog offers, with its section headings as the reader sees them.</summary>
+    public sealed record GoToCandidate(string Anchor, string Label)
+    {
+        public override string ToString() => Label;
     }
 
     public enum NavigationType

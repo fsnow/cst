@@ -23,7 +23,16 @@ namespace CST.Search
         // DivIds is the id of every enclosing <div> that has one, outermost first, so the last entry is the
         // section the paragraph is in. A printed paragraph number repeats within a book wherever the print
         // restarts its numbering per section, and the section is what tells the repeats apart. (#447)
-        private readonly List<(int Pos, int First, int Last, string? BookCode, string[] DivIds)> _paras = new();
+        //
+        // Raw is the verbatim @n ("16-26"): the HTML anchor is "para" + that exact string, so a ranged paragraph's
+        // anchor can only be built from it, never from the parsed numbers.
+        private readonly List<(int Pos, int First, int Last, string Raw, string? BookCode, string[] DivIds)> _paras = new();
+
+        // Every div with an id: the ids enclosing it, itself last, outermost first; and its own heading, the text
+        // of the first <head> directly inside it (notes left out), where it has one. Go To uses them to widen a
+        // paragraph lookup outward from the section being read and to name the sections it offers. (#447)
+        private readonly Dictionary<string, string[]> _divChains = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _headings = new(StringComparer.Ordinal);
         // Raw is the VERBATIM @n ("1.0023"). The HTML anchor is ed + that exact string and the reader looks it
         // up case/character-exactly, so the raw spelling — not the parsed ints — is what can be navigated to.
         // Div is the id of the book div the break is in (null outside one): a book holding several texts may number
@@ -54,6 +63,9 @@ namespace CST.Search
             var m = new BookMarkers();
             m._length = xml.Length;
             var divStack = new List<(bool IsBook, string? Id, int Start)>();
+            // The div whose own heading is being read, and where the heading's text starts.
+            string? headDiv = null;
+            int headStart = 0;
 
             foreach (Match tag in TagRx.Matches(xml))
             {
@@ -71,9 +83,32 @@ namespace CST.Search
                             }
                         }
                         else if (!tag.Value.EndsWith("/>"))
+                        {
                             divStack.Add((attrs.TryGetValue("type", out var t) && t == "book",
                                           attrs.TryGetValue("id", out var id) ? id : null,
                                           tag.Index));
+                            if (id != null && !m._divChains.ContainsKey(id))
+                                m._divChains[id] = DivIds(divStack);
+                        }
+                        break;
+
+                    case "head":
+                        if (!closing)
+                        {
+                            // The head directly inside the innermost div, and only that div's first.
+                            if (headDiv is null && !tag.Value.EndsWith("/>") && divStack.Count > 0
+                                && divStack[^1].Id is string owner && !m._headings.ContainsKey(owner))
+                            {
+                                headDiv = owner;
+                                headStart = tag.Index + tag.Value.Length;
+                            }
+                        }
+                        else if (headDiv != null)
+                        {
+                            var text = HeadingText(xml.Substring(headStart, tag.Index - headStart));
+                            if (text.Length > 0) m._headings[headDiv] = text;
+                            headDiv = null;
+                        }
                         break;
 
                     case "pb":
@@ -89,7 +124,7 @@ namespace CST.Search
                     case "p":
                         if (!closing && attrs.TryGetValue("n", out var nStr)
                             && TryParseParagraphSpan(nStr, out int first, out int last))
-                            m._paras.Add((tag.Index, first, last, CurrentBook(divStack), DivIds(divStack)));
+                            m._paras.Add((tag.Index, first, last, nStr, CurrentBook(divStack), DivIds(divStack)));
                         break;
                 }
             }
@@ -193,13 +228,28 @@ namespace CST.Search
             // 10. Taking the first positional match would hand every one of them to the range, which is a
             // worse answer than the -1 this used to return, because it is confidently wrong rather than
             // absent. The range is the fallback, for numbers that exist ONLY inside one. (#446)
+            foreach (var match in AllParagraphs(number, qualifier))
+                (match.Exact ? exact : ranged).Add(match);
+            return exact.Count > 0 ? exact : ranged;
+        }
+
+        /// <summary>
+        /// Every paragraph holding the number, exactly or inside a range, in document order; <see cref="ParagraphMatch.Exact"/>
+        /// tells which. Unlike <see cref="FindParagraph"/>, an exact number in one section does not hide a range that
+        /// holds it in another: Go To offers every section that holds the number, preferring the exact one only within
+        /// a section. [fsnow, 2026-12-19] answered "yes" to "Should a section that holds the number only inside a range
+        /// be offered as a candidate?" (#447)
+        /// </summary>
+        public IReadOnlyList<ParagraphMatch> AllParagraphs(int number, string? qualifier = null)
+        {
+            var all = new List<ParagraphMatch>();
             foreach (var p in _paras)
             {
                 if (number < p.First || number > p.Last || !Qualifies(p.DivIds, qualifier)) continue;
-                var match = new ParagraphMatch(p.Pos, p.BookCode, p.DivIds.Length > 0 ? p.DivIds[^1] : null);
-                (p.First == number && p.Last == number ? exact : ranged).Add(match);
+                all.Add(new ParagraphMatch(p.Pos, p.BookCode, p.DivIds.Length > 0 ? p.DivIds[^1] : null)
+                    { RawNumber = p.Raw, DivIds = p.DivIds, Exact = p.First == number && p.Last == number });
             }
-            return exact.Count > 0 ? exact : ranged;
+            return all;
         }
 
         private static bool Qualifies(string[] divIds, string? qualifier)
@@ -508,6 +558,23 @@ namespace CST.Search
             return lo;
         }
 
+        /// <summary>
+        /// The ids of the divs enclosing the div <paramref name="divId"/>, itself last, outermost first; empty when no
+        /// div has that id. Exact match: an id is the document's own spelling. (#447)
+        /// </summary>
+        public IReadOnlyList<string> EnclosingDivs(string divId) =>
+            _divChains.TryGetValue(divId, out var chain) ? chain : Array.Empty<string>();
+
+        /// <summary>The div's own heading as written (Devanagari), or null where it has none. (#447)</summary>
+        public string? HeadingOf(string divId) => _headings.TryGetValue(divId, out var h) ? h : null;
+
+        private static readonly Regex NoteRx = new(@"<note\b[^>]*>.*?</note>", RegexOptions.Compiled | RegexOptions.Singleline);
+        private static readonly Regex SpaceRx = new(@"\s+", RegexOptions.Compiled);
+
+        // A heading's text: notes dropped, as the chapter list drops them, then the remaining tags, then the spacing.
+        private static string HeadingText(string inner) =>
+            SpaceRx.Replace(TagRx.Replace(NoteRx.Replace(inner, ""), ""), " ").Trim();
+
         private static string[] DivIds(List<(bool IsBook, string? Id, int Start)> stack)
         {
             var ids = new List<string>(stack.Count);
@@ -569,5 +636,19 @@ namespace CST.Search
     /// no div with an id encloses it), so <c>para{n}_{SectionId}</c> is the anchor that addresses exactly this
     /// paragraph. <see cref="BookCode"/> is the outermost book div's id, as before. (#447)
     /// </summary>
-    public sealed record ParagraphMatch(int Position, string? BookCode, string? SectionId);
+    public sealed record ParagraphMatch(int Position, string? BookCode, string? SectionId)
+    {
+        /// <summary>The paragraph's @n as written ("5", or "16-26" for a ranged one): what its anchors are built from.</summary>
+        public string RawNumber { get; init; } = "";
+
+        /// <summary>The ids of every div enclosing it, outermost first; the last is <see cref="SectionId"/>.</summary>
+        public IReadOnlyList<string> DivIds { get; init; } = Array.Empty<string>();
+
+        /// <summary>True when the paragraph is numbered exactly so; false when the number is inside its range.</summary>
+        public bool Exact { get; init; } = true;
+
+        /// <summary>The anchor that addresses exactly this paragraph: <c>para{n}_{section}</c>, or <c>para{n}</c>
+        /// outside every div with an id. (#447)</summary>
+        public string Anchor => SectionId is null ? $"para{RawNumber}" : $"para{RawNumber}_{SectionId}";
+    }
 }

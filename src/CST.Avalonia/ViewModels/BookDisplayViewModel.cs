@@ -934,6 +934,11 @@ namespace CST.Avalonia.ViewModels
         // The ids of the book divs paragraphs sit in, read with the book's markers: a Multi volume's sub-books.
         private IReadOnlyList<string> _bookCodes = Array.Empty<string>();
 
+        // The book's markers, from the last load; null until the first. Go To resolves a paragraph number with them
+        // (#447). Replaced whole on each load, so a reader on another thread sees one load's markers or the next's.
+        private volatile BookMarkers? _markers;
+        internal BookMarkers? Markers => _markers;
+
         /// <summary>
         /// The book div <see cref="CurrentSection"/> is in ("an5" for "an5_3"): in a Multi volume, the sub-book whose
         /// paragraph numbers the reader is in (#596). Null when the section or the book's divs are unknown.
@@ -1570,6 +1575,7 @@ namespace CST.Avalonia.ViewModels
                     var markers = BookMarkers.Build(xmlContent);
                     _editions = markers.Editions();
                     _bookCodes = markers.DistinctBookCodes();
+                    _markers = markers;
                     // Verses before the paragraph flag: HasPositionMarkers reads all three, and is null until
                     // the flag is set.
                     _verses = markers.Verses;
