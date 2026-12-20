@@ -33,6 +33,7 @@ namespace CST.Search
         // paragraph lookup outward from the section being read and to name the sections it offers. (#447)
         private readonly Dictionary<string, string[]> _divChains = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _headings = new(StringComparer.Ordinal);
+        private readonly List<string> _divOrder = new();
         // Raw is the VERBATIM @n ("1.0023"). The HTML anchor is ed + that exact string and the reader looks it
         // up case/character-exactly, so the raw spelling — not the parsed ints — is what can be navigated to.
         // Div is the id of the book div the break is in (null outside one): a book holding several texts may number
@@ -88,7 +89,10 @@ namespace CST.Search
                                           attrs.TryGetValue("id", out var id) ? id : null,
                                           tag.Index));
                             if (id != null && !m._divChains.ContainsKey(id))
+                            {
                                 m._divChains[id] = DivIds(divStack);
+                                m._divOrder.Add(id);
+                            }
                         }
                         break;
 
@@ -231,6 +235,26 @@ namespace CST.Search
             foreach (var match in AllParagraphs(number, qualifier))
                 (match.Exact ? exact : ranged).Add(match);
             return exact.Count > 0 ? exact : ranged;
+        }
+
+        /// <summary>
+        /// The paragraph numbered nearest below <paramref name="number"/> (its last number below it), inside the div
+        /// <paramref name="qualifier"/> or the whole file; the first in document order among equals. Null when there is
+        /// none. Where a commentary has no paragraph with the reader's number, its discussion of that passage most
+        /// likely begins at the one before. [fsnow, 2026-12-19] chose "Nearest ¶ before". (#174)
+        /// </summary>
+        public ParagraphMatch? ParagraphBefore(int number, string? qualifier = null, bool lastAmongEquals = false)
+        {
+            (int Last, int Pos, string Raw, string? BookCode, string[] DivIds)? best = null;
+            foreach (var p in _paras)
+            {
+                if (p.Last >= number || !Qualifies(p.DivIds, qualifier)) continue;
+                if (best is null || p.Last > best.Value.Last || (lastAmongEquals && p.Last == best.Value.Last))
+                    best = (p.Last, p.Pos, p.Raw, p.BookCode, p.DivIds);
+            }
+            if (best is not { } b) return null;
+            return new ParagraphMatch(b.Pos, b.BookCode, b.DivIds.Length > 0 ? b.DivIds[^1] : null)
+                { RawNumber = b.Raw, DivIds = b.DivIds, Exact = true };
         }
 
         /// <summary>
@@ -564,6 +588,18 @@ namespace CST.Search
         /// </summary>
         public IReadOnlyList<string> EnclosingDivs(string divId) =>
             _divChains.TryGetValue(divId, out var chain) ? chain : Array.Empty<string>();
+
+        /// <summary>The ids of the divs directly inside the div <paramref name="divId"/>, in document order. (#174)</summary>
+        public IReadOnlyList<string> ChildDivs(string divId)
+        {
+            var children = new List<string>();
+            foreach (var id in _divOrder)
+            {
+                var chain = _divChains[id];
+                if (chain.Length >= 2 && chain[^2] == divId) children.Add(id);
+            }
+            return children;
+        }
 
         /// <summary>The div's own heading as written (Devanagari), or null where it has none. (#447)</summary>
         public string? HeadingOf(string divId) => _headings.TryGetValue(divId, out var h) ? h : null;

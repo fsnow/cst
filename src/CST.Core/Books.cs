@@ -78,8 +78,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 61;
-			book.TikaIndex = 108;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -91,8 +89,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 62;
-			book.TikaIndex = 109;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -104,8 +100,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 63;
-			book.TikaIndex = 110;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -117,8 +111,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 64;
-			book.TikaIndex = 113;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -130,8 +122,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 65;
-			book.TikaIndex = 114;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -143,8 +133,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 66;
-			book.TikaIndex = 115;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -156,8 +144,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 67;
-			book.TikaIndex = 116;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -169,8 +155,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 68;
-			book.TikaIndex = 117;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -182,8 +166,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 69;
-			book.TikaIndex = 118;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -195,8 +177,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 70;
-			book.TikaIndex = 119;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -208,8 +188,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 71;
-			book.TikaIndex = 120;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -221,8 +199,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 72;
-			book.TikaIndex = 121;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -234,8 +210,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 73;
-			book.TikaIndex = 122;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -247,8 +221,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 73;
-			book.TikaIndex = 122;
 			book.ChapterListTypes = "book,pannasaka,vagga";
 			bookList.Add(book);
 
@@ -260,8 +232,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 73;
-			book.TikaIndex = 122;
 			book.ChapterListTypes = "book,pannasaka,vagga";
 			bookList.Add(book);
 
@@ -273,8 +243,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 74;
-			book.TikaIndex = 123;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -286,8 +254,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 74;
-			book.TikaIndex = 123;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -299,8 +265,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 74;
-			book.TikaIndex = 123;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -312,8 +276,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 75;
-			book.TikaIndex = 124;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -325,8 +287,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 75;
-			book.TikaIndex = 124;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -338,8 +298,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 75;
-			book.TikaIndex = 124;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -351,8 +309,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 75;
-			book.TikaIndex = 124;
 			book.ChapterListTypes = "book,vagga,peyyala";
 			bookList.Add(book);
 
@@ -364,7 +320,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 76;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -376,7 +331,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 77;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -388,7 +342,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 78;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -400,7 +353,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 79;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -412,7 +364,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 80;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -424,7 +375,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 81;
 			book.ChapterListTypes = "book,vimana";
 			bookList.Add(book);
 
@@ -436,7 +386,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 82;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -448,7 +397,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 83; // 83 + 84
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -460,7 +408,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 85;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -472,7 +419,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.AtthakathaIndex = 86;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -484,7 +430,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.AtthakathaIndex = 86;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -496,7 +441,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 87;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -508,7 +452,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 88;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -520,7 +463,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 89; // 89 + 90 + 91 + 92
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -532,7 +474,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 93; // 93 + 94 + 95
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -544,7 +485,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 96;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -556,7 +496,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 97;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -568,7 +507,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 98;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -580,7 +518,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 99;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -591,7 +528,6 @@ namespace CST
 			book.ShortNavPath = "सु॰ पि॰/खु॰ नि॰/मिलिन्दपञ्हपाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
-			// unlinked
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -602,7 +538,6 @@ namespace CST
 			book.ShortNavPath = "सु॰ पि॰/खु॰ नि॰/पेटकोपदेसपाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Sutta;
-			// unlinked
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -614,8 +549,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 100;
-			book.TikaIndex = 127; // 127 + 128
 			book.ChapterListTypes = "book,kanda";
 			bookList.Add(book);
 
@@ -627,8 +560,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 101;
-			book.TikaIndex = 129;
 			book.ChapterListTypes = "book,subbook,kanda";
 			bookList.Add(book);
 
@@ -640,8 +571,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 102;
-			book.TikaIndex = 129;
 			book.ChapterListTypes = "book,khandaka";
 			bookList.Add(book);
 
@@ -653,8 +582,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 103;
-			book.TikaIndex = 129;
 			book.ChapterListTypes = "book,khandaka";
 			bookList.Add(book);
 
@@ -666,8 +593,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.AtthakathaIndex = 104;
-			book.TikaIndex = 129;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -678,7 +603,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/धम्मसङ्गणीपाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 105;
 			book.ChapterListTypes = "book,kanda,section";
 			bookList.Add(book);
 
@@ -689,8 +613,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/विभङ्गपाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 106;
-			book.TikaIndex = 141;
 			book.ChapterListTypes = "book,vibhanga";
 			bookList.Add(book);
 
@@ -701,8 +623,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/धातुकथापाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,matika,naya";
 			bookList.Add(book);
 
@@ -713,8 +633,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पुग्गलपञ्ञत्तिपाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,matika,uddesa,niddesa,pannatti";
 			bookList.Add(book);
 
@@ -725,8 +643,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/कथावत्थुपाळि";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = -1;  // TODO: real ṭīkā linking here is complex (many-to-many); 99999 was a placeholder that left the ṭīkā button enabled-but-dead (HasTika is TikaIndex >= 0). -1 disables it until the linking is revisited in #174. (CORE-2)
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -737,8 +653,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/यमकपाळि-१";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,yamaka,vara";
 			bookList.Add(book);
 
@@ -749,8 +663,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/यमकपाळि-२";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,yamaka,vara";
 			bookList.Add(book);
 
@@ -761,8 +673,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/यमकपाळि-३";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,yamaka,vara";
 			bookList.Add(book);
 
@@ -773,8 +683,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पट्ठानपाळि-१";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = -1;  // TODO: real ṭīkā linking here is complex (many-to-many); 99999 was a placeholder that left the ṭīkā button enabled-but-dead (HasTika is TikaIndex >= 0). -1 disables it until the linking is revisited in #174. (CORE-2)
 			book.ChapterListTypes = "book,patthana,tika,chapter";
 			bookList.Add(book);
 
@@ -785,8 +693,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पट्ठानपाळि-२";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,patthana,tika";
 			bookList.Add(book);
 
@@ -797,8 +703,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पट्ठानपाळि-३";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,patthana,gocchaka";
 			bookList.Add(book);
 
@@ -809,8 +713,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पट्ठानपाळि-४";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = -1;  // TODO: real ṭīkā linking here is complex (many-to-many); 99999 was a placeholder that left the ṭīkā button enabled-but-dead (HasTika is TikaIndex >= 0). -1 disables it until the linking is revisited in #174. (CORE-2)
 			book.ChapterListTypes = "book,patthana,gocchaka,chapter";
 			bookList.Add(book);
 
@@ -821,8 +723,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पट्ठानपाळि-५";
 			book.Matn = CommentaryLevel.Mula;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.AtthakathaIndex = 107;
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,patthana";
 			bookList.Add(book);
 
@@ -834,8 +734,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 0;
-			book.TikaIndex = 108;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -847,8 +745,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 1;
-			book.TikaIndex = 109;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -860,8 +756,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 2;
-			book.TikaIndex = 110;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -873,8 +767,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 3;
-			book.TikaIndex = 113;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -886,8 +778,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 4;
-			book.TikaIndex = 114;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -899,8 +789,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 5;
-			book.TikaIndex = 115;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -912,8 +800,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 6;
-			book.TikaIndex = 116;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -925,8 +811,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 7;
-			book.TikaIndex = 117;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -938,8 +822,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 8;
-			book.TikaIndex = 118;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -951,8 +833,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 9;
-			book.TikaIndex = 119;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -964,8 +844,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 10;
-			book.TikaIndex = 120;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -977,8 +855,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 11;
-			book.TikaIndex = 121;
 			book.ChapterListTypes = "book,intro,vagga";
 			bookList.Add(book);
 
@@ -990,8 +866,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 12; // 12 + 13 + 14
-			book.TikaIndex = 122;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -1003,8 +877,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 15; // 15 + 16 + 17
-			book.TikaIndex = 123;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -1016,8 +888,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 18; // 18 + 19 + 20 + 21
-			book.TikaIndex = 124;
 			book.ChapterListTypes = "book,pannasaka,vagga";
 			bookList.Add(book);
 
@@ -1029,7 +899,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 22;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1041,7 +910,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 23;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1053,7 +921,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 24;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1065,7 +932,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 25;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1077,7 +943,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 26;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1089,7 +954,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 27;
 			book.ChapterListTypes = "book,vimana";
 			bookList.Add(book);
 
@@ -1101,7 +965,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 28;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1113,7 +976,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 29;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1125,7 +987,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 29;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1137,7 +998,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 30;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1149,7 +1009,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 31; // 31 + 32
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1161,7 +1020,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 33;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1173,7 +1031,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 34;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1185,7 +1042,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 35;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1197,7 +1053,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 35;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1209,7 +1064,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 35;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1222,7 +1076,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 35;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1234,7 +1087,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 36;
 			book.ChapterListTypes = "nipata";
 			bookList.Add(book);
 
@@ -1246,7 +1098,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 36;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1258,7 +1109,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 36;
 			book.ChapterListTypes = "book,nipata";
 			bookList.Add(book);
 
@@ -1270,7 +1120,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 37;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1282,7 +1131,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 38;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1294,7 +1142,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 39;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1306,7 +1153,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 40;
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1318,8 +1164,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 43;
-			book.TikaIndex = 127; // 127 + 128
 			bookList.Add(book);
 
 			book = new Book();
@@ -1330,8 +1174,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 44;
-			book.TikaIndex = 129;
 			bookList.Add(book);
 
 			book = new Book();
@@ -1342,8 +1184,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 45;
-			book.TikaIndex = 129;
 			bookList.Add(book);
 
 			book = new Book();
@@ -1354,8 +1194,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 46;
-			book.TikaIndex = 129;
 			bookList.Add(book);
 
 			book = new Book();
@@ -1366,8 +1204,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 47;
-			book.TikaIndex = 129;
 			bookList.Add(book);
 
 			book = new Book();
@@ -1377,7 +1213,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/धम्मसङ्गणि-अट्ठकथा";
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.MulaIndex = 48;
 			book.ChapterListTypes = "book,intro,kanda,section";
 			bookList.Add(book);
 
@@ -1388,8 +1223,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/सम्मोहविनोदनी-अट्ठकथा";
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.MulaIndex = 49;
-			book.TikaIndex = 141;
 			book.ChapterListTypes = "book,vibhanga";
 			bookList.Add(book);
 
@@ -1400,8 +1233,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पञ्चपकरण-अट्ठकथा";
 			book.Matn = CommentaryLevel.Atthakatha;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.MulaIndex = 50; // 50 - 60
-			book.TikaIndex = 142;
 			book.ChapterListTypes = "book,intro,matika,naya,niddesa,pannatti,vagga,yamaka,vara,tika,chapter";
 			bookList.Add(book);
 
@@ -1413,8 +1244,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 0;
-			book.AtthakathaIndex = 61;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -1426,8 +1255,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 1;
-			book.AtthakathaIndex = 62;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -1439,8 +1266,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 2;
-			book.AtthakathaIndex = 63;
 			book.ChapterListTypes = "book,sutta";
 			bookList.Add(book);
 
@@ -1451,7 +1276,6 @@ namespace CST
 			book.ShortNavPath = "सु॰ पि॰/दी॰ नि॰/सीलक्खन्धवग्ग-अभिनवटीका-१";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1461,7 +1285,6 @@ namespace CST
 			book.ShortNavPath = "सु॰ पि॰/दी॰ नि॰/सीलक्खन्धवग्ग-अभिनवटीका-२";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1472,8 +1295,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 3;
-			book.AtthakathaIndex = 64;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1485,8 +1306,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 4;
-			book.AtthakathaIndex = 65;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1498,8 +1317,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 5;
-			book.AtthakathaIndex = 66;
 			book.ChapterListTypes = "book,vagga";
 			bookList.Add(book);
 
@@ -1511,8 +1328,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 6;
-			book.AtthakathaIndex = 67;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -1524,8 +1339,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 7;
-			book.AtthakathaIndex = 68;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -1537,8 +1350,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 8;
-			book.AtthakathaIndex = 69;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -1550,8 +1361,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 9;
-			book.AtthakathaIndex = 70;
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -1563,8 +1372,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 10;
-			book.AtthakathaIndex = 71; 
 			book.ChapterListTypes = "book,samyutta";
 			bookList.Add(book);
 
@@ -1576,8 +1383,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Whole;
-			book.MulaIndex = 11;
-			book.AtthakathaIndex = 72;
 			book.ChapterListTypes = "book,intro,vagga";
 			bookList.Add(book);
 
@@ -1589,8 +1394,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 12; // 12 + 13 + 14
-			book.AtthakathaIndex = 73;
 			book.ChapterListTypes = "book,pannasaka,vagga,peyyala";
 			bookList.Add(book);
 
@@ -1602,8 +1405,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 15; // 15 + 16 + 17
-			book.AtthakathaIndex = 74;
 			book.ChapterListTypes = "book,pannasaka,vagga";
 			bookList.Add(book);
 
@@ -1615,8 +1416,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 18; // 18 + 19 + 20 + 21
-			book.AtthakathaIndex = 75;
 			book.ChapterListTypes = "book,pannasaka,vagga";
 			bookList.Add(book);
 
@@ -1629,7 +1428,6 @@ namespace CST
 			book.ShortNavPath = "सु॰ पि॰/खु॰ नि॰/नेत्तिप्पकरण-टीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
-			// unlinked
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1640,7 +1438,6 @@ namespace CST
 			book.ShortNavPath = "सु॰ पि॰/खु॰ नि॰/नेत्तिविभाविनी";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Sutta;
-			// unlinked
 			book.ChapterListTypes = "book,chapter";
 			bookList.Add(book);
 
@@ -1652,8 +1449,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 43;
-			book.AtthakathaIndex = 100;
 			bookList.Add(book);
 
 			book = new Book();
@@ -1664,8 +1459,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Split;
-			book.MulaIndex = 43;
-			book.AtthakathaIndex = 100;
 			bookList.Add(book);
 
 			book = new Book();
@@ -1676,8 +1469,6 @@ namespace CST
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
 			book.BookType = BookType.Multi;
-			book.MulaIndex = 44; // 44 + 45 + 46 + 47
-			book.AtthakathaIndex = 101; // 101 + 102 + 103 + 104
 			bookList.Add(book);
 
 			book = new Book();
@@ -1687,7 +1478,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/द्वेमातिकापाळि";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			// Each work in the file has its own tree entry, opening at its book div (VipassanaTech/tipitaka-xml#3418, #1065).
 			book.Works = Works(VinayaTikaFolder,
 				("भिक्खुपातिमोक्खपाळि", "vin04t_1"),
@@ -1702,7 +1492,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/विनयसङ्गह-अट्ठकथा";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1712,7 +1501,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/वजिरबुद्धि-टीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1722,7 +1510,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/विमतिविनोदनी-टीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1732,7 +1519,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/विनयालङ्कार-टीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1742,7 +1528,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/कङ्खावितरणीपुराण-टीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			book.Works = Works(VinayaTikaFolder,
 				("कङ्खावितरणीपुराण-टीका", "vin09t_1"),
 				("कङ्खावितरणी-अभिनवटीका", "vin09t_2"));
@@ -1760,7 +1545,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/विनयविनिच्छय-उत्तरविनिच्छय";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			book.Works = Works(VinayaTikaFolder,
 				("विनयविनिच्छयो", "vin10t_1"),
 				("उत्तरविनिच्छयो", "vin10t_2"));
@@ -1773,7 +1557,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/विनयविनिच्छय-टीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			book.Works = Works(VinayaTikaFolder,
 				("विनयविनिच्छय-टीका", "vin11t_1"),
 				("उत्तरविनिच्छय-टीका", "vin11t_2"));
@@ -1786,7 +1569,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/पाचित्यादियोजनापाळि";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1796,7 +1578,6 @@ namespace CST
 			book.ShortNavPath = "वि॰ पि॰/खुद्दसिक्खा-मूलसिक्खा";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Vinaya;
-			// unlinked
 			book.Works = Works(VinayaTikaFolder,
 				("खुद्दसिक्खा", "vin13t_1"),
 				("खुद्दसिक्खा-पुराणटीका", "vin13t_2"),
@@ -1812,7 +1593,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/धम्मसङ्गणी-मूलटीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			book.ChapterListTypes = "book,intro,kanda,section";
 			bookList.Add(book);
 
@@ -1823,8 +1603,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/विभङ्ग-मूलटीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.MulaIndex = 49;
-			book.AtthakathaIndex = 106;
 			book.ChapterListTypes = "book,vibhanga";
 			bookList.Add(book);
 
@@ -1835,8 +1613,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पञ्चपकरण-मूलटीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			book.MulaIndex = 50; // 50 - 60
-			book.AtthakathaIndex = 107;
 			book.ChapterListTypes = "book,intro,matika,naya,niddesa,pannatti,vagga,yamaka,vara,tika,chapter";
 			bookList.Add(book);
 
@@ -1847,7 +1623,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/धम्मसङ्गणी-अनुटीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			book.ChapterListTypes = "book,intro,kanda,section";
 			bookList.Add(book);
 
@@ -1858,7 +1633,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/पञ्चपकरण-अनुटीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			book.ChapterListTypes = "book,intro,matika,naya,niddesa,pannatti,vagga,yamaka,vara,tika,chapter";
 			bookList.Add(book);
 
@@ -1869,7 +1643,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/अभिधम्मावतारो-नामरूपपरिच्छेदो";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			// Each work in the file is a book div (VipassanaTech/tipitaka-xml#3412), listed by its title (#1065).
 			book.ChapterListTypes = "book";
 			bookList.Add(book);
@@ -1881,7 +1654,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/अभिधम्मत्थसङ्गहो";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1891,7 +1663,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/अभिधम्मावतार-पुराणटीका";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1901,7 +1672,6 @@ namespace CST
 			book.ShortNavPath = "अभि॰ पि॰/अभिधम्ममातिकापाळि";
 			book.Matn = CommentaryLevel.Tika;
 			book.Pitaka = Pitaka.Abhidhamma;
-			// unlinked
 			// Each work in the file is a book div (VipassanaTech/tipitaka-xml#3412), listed by its title (#1065).
 			book.ChapterListTypes = "book";
 			bookList.Add(book);
@@ -1913,7 +1683,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1923,7 +1692,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1933,7 +1701,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1943,7 +1710,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1953,7 +1719,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1963,7 +1728,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1973,7 +1737,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1983,7 +1746,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -1993,7 +1755,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2003,7 +1764,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2013,7 +1773,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2023,7 +1782,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2033,7 +1791,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2043,7 +1800,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2053,7 +1809,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2063,7 +1818,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2073,7 +1827,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2083,7 +1836,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2093,7 +1845,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2103,7 +1854,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2113,7 +1863,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2123,7 +1872,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2133,7 +1881,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2143,7 +1890,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2153,7 +1899,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2163,7 +1908,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2173,7 +1917,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2183,7 +1926,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2193,7 +1935,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2203,7 +1944,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2213,7 +1953,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2223,7 +1962,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2233,7 +1971,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2243,7 +1980,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2253,7 +1989,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2263,7 +1998,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2273,7 +2007,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2283,7 +2016,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2293,7 +2025,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2305,7 +2036,6 @@ namespace CST
 			book.Pitaka = Pitaka.Other;
 			// Both volumes, with a chapter div per kaṇḍa (VipassanaTech/tipitaka-xml#3413).
 			book.ChapterListTypes = "chapter";
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2315,7 +2045,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2325,7 +2054,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2335,7 +2063,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2345,7 +2072,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2355,7 +2081,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2365,7 +2090,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2375,7 +2099,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2385,7 +2108,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2395,7 +2117,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2405,7 +2126,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2415,7 +2135,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2425,7 +2144,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2435,7 +2153,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2445,7 +2162,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2455,7 +2171,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2465,7 +2180,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2475,7 +2189,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2485,7 +2198,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2495,7 +2207,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2505,7 +2216,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2515,7 +2225,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2525,7 +2234,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2535,7 +2243,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2545,7 +2252,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2555,7 +2261,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2565,7 +2270,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2575,7 +2279,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			book = new Book();
@@ -2585,7 +2288,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			// Saddanītippakaraṇaṃ (Suttamālā), added 2026-12 (VipassanaTech/tipitaka-xml#2540). Index 217 at the end of
@@ -2599,7 +2301,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			// Chakesadhātuvaṃsa, added 2026-12 (VipassanaTech/tipitaka-xml#3420), transcribed from a Myanmar-script
@@ -2613,7 +2314,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			// Mukhamattadīpanī (Nyāsa), added 2026-12. Index 219 at the end of the list; shown after the Kaccāyana
@@ -2625,7 +2325,6 @@ namespace CST
 			book.ShortNavPath = book.LongNavPath;
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
-			// unlinked
 			bookList.Add(book);
 
 			foreach (Book book2 in bookList)
@@ -2666,6 +2365,115 @@ namespace CST
 			["vin10t.nrf.xml#vin10t_2"] = "vin11t.nrf.xml#vin11t_1",
 			["vin11t.nrf.xml#vin11t_2"] = "vin10t.nrf.xml#vin10t_2",
 		};
+
+		/// <summary>
+		/// What comments on what: the data the Links menu is worked out from (<see cref="BookLinks"/>, #174). Each entry
+		/// is a commentary, the text or texts it comments on, and its name where its level holds more than one text.
+		/// A text is a file, or "file#div id" for one work in a file. Which part of a multi-volume base a commentary
+		/// covers needs no entry here: it follows from the book div ids, which are the same at every level.
+		///
+		/// <para>The links the books used to carry (MulaIndex, AtthakathaIndex, TikaIndex) became the first entries.
+		/// Inside a book div they now reach the volume holding it, where the old index named one volume for all (AN,
+		/// vin02t, abh03a); and s0510m2's Therī-apadāna (kn11) no longer offers s0510a, which covers only the
+		/// Thera-apadāna (kn10). Added with them, all measured in docs/research/book-relationships: the DN1 Abhinavaṭīkā, the
+		/// Netti-ṭīkā, the Nettivibhāvinī, the Dhammasaṅgaṇī mūlaṭīkā and anuṭīkā, the Pañcapakaraṇa anuṭīkā, the
+		/// Vajirabuddhi and the Vimativinodanī, and the Vibhaṅga anuṭīkā as its own work in abh02t.
+		/// [fsnow, 2026-12-19] "ok, all 8 of those we want to include", and "yes" to the names, to "Anuṭīkā" for the
+		/// fourth level, to the Nettivibhāvinī under Ṭīkā, and to texts that are parts of files.</para>
+		/// </summary>
+		public static readonly IReadOnlyList<Commentary> Commentaries = new[]
+		{
+			C("s0101a.att.xml", on: "s0101m.mul.xml"),
+			C("s0102a.att.xml", on: "s0102m.mul.xml"),
+			C("s0103a.att.xml", on: "s0103m.mul.xml"),
+			C("s0201a.att.xml", on: "s0201m.mul.xml"),
+			C("s0202a.att.xml", on: "s0202m.mul.xml"),
+			C("s0203a.att.xml", on: "s0203m.mul.xml"),
+			C("s0301a.att.xml", on: "s0301m.mul.xml"),
+			C("s0302a.att.xml", on: "s0302m.mul.xml"),
+			C("s0303a.att.xml", on: "s0303m.mul.xml"),
+			C("s0304a.att.xml", on: "s0304m.mul.xml"),
+			C("s0305a.att.xml", on: "s0305m.mul.xml"),
+			C("s0401a.att.xml", on: "s0401m.mul.xml"),
+			C("s0402a.att.xml", on: "s0402m1.mul.xml s0402m2.mul.xml s0402m3.mul.xml"),
+			C("s0403a.att.xml", on: "s0403m1.mul.xml s0403m2.mul.xml s0403m3.mul.xml"),
+			C("s0404a.att.xml", on: "s0404m1.mul.xml s0404m2.mul.xml s0404m3.mul.xml s0404m4.mul.xml"),
+			C("s0501a.att.xml", on: "s0501m.mul.xml"),
+			C("s0502a.att.xml", on: "s0502m.mul.xml"),
+			C("s0503a.att.xml", on: "s0503m.mul.xml"),
+			C("s0504a.att.xml", on: "s0504m.mul.xml"),
+			C("s0505a.att.xml", on: "s0505m.mul.xml"),
+			C("s0506a.att.xml", on: "s0506m.mul.xml"),
+			C("s0507a.att.xml", on: "s0507m.mul.xml"),
+			C("s0508a1.att.xml", on: "s0508m.mul.xml"),
+			C("s0508a2.att.xml", on: "s0508m.mul.xml"),
+			C("s0509a.att.xml", on: "s0509m.mul.xml"),
+			C("s0510a.att.xml", on: "s0510m1.mul.xml s0510m2.mul.xml"),
+			C("s0511a.att.xml", on: "s0511m.mul.xml"),
+			C("s0512a.att.xml", on: "s0512m.mul.xml"),
+			C("s0513a1.att.xml", on: "s0513m.mul.xml"),
+			C("s0513a2.att.xml", on: "s0513m.mul.xml"),
+			C("s0513a3.att.xml", on: "s0513m.mul.xml"),
+			C("s0513a4.att.xml", on: "s0513m.mul.xml"),
+			C("s0514a1.att.xml", on: "s0514m.mul.xml"),
+			C("s0514a2.att.xml", on: "s0514m.mul.xml"),
+			C("s0514a3.att.xml", on: "s0514m.mul.xml"),
+			C("s0515a.att.xml", on: "s0515m.mul.xml"),
+			C("s0516a.att.xml", on: "s0516m.mul.xml"),
+			C("s0517a.att.xml", on: "s0517m.mul.xml"),
+			C("s0519a.att.xml", on: "s0519m.mul.xml"),
+			C("s0519t.tik.xml", on: "s0519a.att.xml", name: "Netti-\u1E6D\u012Bk\u0101"),
+			// on the Netti itself, not its aṭṭhakathā
+			C("s0501t.nrf.xml", on: "s0519m.mul.xml", name: "Nettivibh\u0101vin\u012B"),
+			C("vin01a.att.xml", on: "vin01m.mul.xml"),
+			C("vin02a1.att.xml", on: "vin02m1.mul.xml"),
+			C("vin02a2.att.xml", on: "vin02m2.mul.xml"),
+			C("vin02a3.att.xml", on: "vin02m3.mul.xml"),
+			C("vin02a4.att.xml", on: "vin02m4.mul.xml"),
+			C("abh01a.att.xml", on: "abh01m.mul.xml"),
+			// Dhammasaṅgaṇī mūlaṭīkā
+			C("abh01t.tik.xml", on: "abh01a.att.xml"),
+			// Dhammasaṅgaṇī anuṭīkā, on the mūlaṭīkā
+			C("abh04t.nrf.xml", on: "abh01t.tik.xml", level: LinkLevel.Anutika),
+			C("abh02a.att.xml", on: "abh02m.mul.xml"),
+			C("abh03a.att.xml", on: "abh03m1.mul.xml abh03m2.mul.xml abh03m3.mul.xml abh03m4.mul.xml abh03m5.mul.xml abh03m6.mul.xml abh03m7.mul.xml abh03m8.mul.xml abh03m9.mul.xml abh03m10.mul.xml abh03m11.mul.xml"),
+			C("s0101t.tik.xml", on: "s0101a.att.xml", name: "L\u012Bnatthappak\u0101san\u0101"),
+			// DN1 Abhinavaṭīkā, in two files: ¶1-149 and ¶150-559.
+			C("s0104t.nrf.xml s0105t.nrf.xml", on: "s0101a.att.xml", name: "Abhinava\u1E6D\u012Bk\u0101"),
+			C("s0102t.tik.xml", on: "s0102a.att.xml"),
+			C("s0103t.tik.xml", on: "s0103a.att.xml"),
+			C("s0201t.tik.xml", on: "s0201a.att.xml"),
+			C("s0202t.tik.xml", on: "s0202a.att.xml"),
+			C("s0203t.tik.xml", on: "s0203a.att.xml"),
+			C("s0301t.tik.xml", on: "s0301a.att.xml"),
+			C("s0302t.tik.xml", on: "s0302a.att.xml"),
+			C("s0303t.tik.xml", on: "s0303a.att.xml"),
+			C("s0304t.tik.xml", on: "s0304a.att.xml"),
+			C("s0305t.tik.xml", on: "s0305a.att.xml"),
+			C("s0401t.tik.xml", on: "s0401a.att.xml"),
+			C("s0402t.tik.xml", on: "s0402a.att.xml"),
+			C("s0403t.tik.xml", on: "s0403a.att.xml"),
+			C("s0404t.tik.xml", on: "s0404a.att.xml"),
+			// the Sāratthadīpanī on the Pārājika aṭṭhakathā, in two files
+			C("vin01t1.tik.xml vin01t2.tik.xml", on: "vin01a.att.xml", name: "S\u0101ratthad\u012Bpan\u012B"),
+			// its book divs vin2-vin5 are the four aṭṭhakathā volumes
+			C("vin02t.tik.xml", on: "vin02a1.att.xml vin02a2.att.xml vin02a3.att.xml vin02a4.att.xml", name: "S\u0101ratthad\u012Bpan\u012B"),
+			C("vin06t.nrf.xml", on: "vin01a.att.xml vin02a1.att.xml vin02a2.att.xml vin02a3.att.xml vin02a4.att.xml", name: "Vajirabuddhi"),
+			C("vin07t.nrf.xml", on: "vin01a.att.xml vin02a1.att.xml vin02a2.att.xml vin02a3.att.xml vin02a4.att.xml", name: "Vimativinodan\u012B"),
+			// abh02t holds two works: the Vibhaṅga mūlaṭīkā (abh2) and its anuṭīkā (abh2a)
+			C("abh02t.tik.xml#abh2", on: "abh02a.att.xml"),
+			C("abh02t.tik.xml#abh2a", on: "abh02t.tik.xml#abh2", level: LinkLevel.Anutika),
+			C("abh03t.tik.xml", on: "abh03a.att.xml"),
+			// Pañcapakaraṇa anuṭīkā, on the mūlaṭīkā
+			C("abh05t.nrf.xml", on: "abh03t.tik.xml", level: LinkLevel.Anutika),
+		};
+
+		// A commentary: its text or texts and what it comments on, each a space-separated list of files or "file#div".
+		private static Commentary C(string texts, string on, string? name = null, LinkLevel? level = null) =>
+			new(Split(texts), Split(on), name, level);
+
+		private static LinkText[] Split(string list) =>
+			list.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(LinkText.Parse).ToArray();
 
 		private const string VinayaTikaFolder = "टीका/विनयपिटक (टीका)";
 

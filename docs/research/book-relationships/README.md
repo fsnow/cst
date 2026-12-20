@@ -312,16 +312,14 @@ No conclusion changes. The lower Jātaka and Vinaya figures were mostly endings.
 
 [suggestion] This is the smallest complete test of the comments-on edge plus a volume split, and it has no markup to depend on. That makes it a good first case for the model.
 
-### Current encodings the model replaces
-[observed] As of 2026-10-10:
-- **`Book`** has single-int `MulaIndex`/`AtthakathaIndex`/`TikaIndex`. `BookType` (Whole/Multi/Split) is set on 108 of 217 books.
-- **Unlinked books.** 91 entries are `// unlinked`. `TikaIndex = -1` is set on `abh03m3`, `abh03m7` and `abh03m10`; the comment there points to #174.
-- **CST4 hard-coded Split-book cases in `OpenLinkedBook`** (`git show cst4-final:src/Cst4/FormBookDisplay.cs`):
-  - Theragāthā paragraphs > 266 go to a second file;
-  - books 43/100 paragraph > 23 go to book 128;
-  - the AN Multi `bookCode` goes to mūla volumes.
+### Book linking (implemented, #174)
+[observed] Since 2026-12-19 the links are data: `Books.Commentaries` in `Books.cs` lists what comments on what, and
+`BookLinks` (CST.Core) works each book's Links menu out from it, choosing the volume of a multi-volume text by the
+book div ids, which are the same at every level. `LinkLanding` opens the linked text at the same section and ¶, or the
+nearest ¶ before it. The single-int `MulaIndex`/`AtthakathaIndex`/`TikaIndex` and the `// unlinked` comments are gone.
+CST4's hard-coded split-book cases (Theragāthā past ¶266, `vin01t1`/`vin01t2` past ¶23) are covered by opening the
+file that holds the paragraph.
 
-  In the Avalonia port (`BookDisplayViewModel`), the Split case is a TODO.
 - **Unused navigation code.** `NavigationResolver` and `IAnchorCatalog` (CST.Core/Navigation) exist but are not wired in, and there's no catalog implementation.
 
 ## Open questions

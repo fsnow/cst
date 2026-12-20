@@ -521,20 +521,12 @@ Must support:
 5. **User's reading position is preserved across books**
 
 ### Current Implementation
-**UI:** Three buttons in BookDisplayView toolbar
-- "Mula" button (enabled when `HasMula == true`)
-- "Attha" button (enabled when `HasAtthakatha == true`)
-- "Tika" button (enabled when `HasTika == true`)
+**UI:** the book toolbar's **Links** menu (#1214), one item per linked text, labelled by level ("Ṭīkā"), or by level
+and name where a level holds several ("Ṭīkā: Abhinavaṭīkā").
 
-**Book metadata:**
-```csharp
-public class Book {
-    public int MulaIndex { get; set; }        // Index of linked Mula book
-    public int AtthakathaIndex { get; set; }  // Index of linked Atthakatha
-    public int TikaIndex { get; set; }        // Index of linked Tika
-    public BookType BookType { get; set; }    // Whole, Multi, Split
-}
-```
+**Data:** `Books.Commentaries` in `Books.cs` lists what comments on what; `BookLinks` works each book's menu out
+from it, and `LinkLanding` chooses the file and anchor to open (#174). The single `MulaIndex`/`AtthakathaIndex`/
+`TikaIndex` per book is gone.
 
 ### Technical Requirements
 
