@@ -4,8 +4,12 @@ using System.Linq;
 
 namespace CST
 {
-    /// <summary>The level of a text in the Links menu.</summary>
-    public enum LinkLevel { Mula, Atthakatha, Tika, Anutika }
+    /// <summary>
+    /// The level of a text in the Links menu. <see cref="Other"/> is for texts outside the mūla, aṭṭhakathā and ṭīkā
+    /// sequence of the canon (the Visuddhimagga and its mahāṭīkā, the Kaccāyana and its Nyāsa, the Vinayavinicchaya
+    /// and its ṭīkā): the menu shows such a text by its name alone.
+    /// </summary>
+    public enum LinkLevel { Mula, Atthakatha, Tika, Anutika, Other }
 
     /// <summary>
     /// A text that takes part in a link: a book's file, or one work in it named by its div id, written "file#div"
@@ -26,10 +30,13 @@ namespace CST
     /// One "comments on" fact: <see cref="Texts"/> comment on <see cref="On"/>. Several texts are the volumes of one
     /// commentary (s0104t and s0105t, the DN1 Abhinavaṭīkā); several bases are the texts it covers (vin06t on the
     /// Samantapāsādikā's five volumes). <see cref="Name"/> is the commentary's name, shown when its level holds
-    /// more than one text; <see cref="Level"/> overrides the level its book's Matn gives (an anuṭīkā). (#174)
+    /// more than one text; <see cref="Level"/> overrides the level its book's Matn gives (an anuṭīkā).
+    /// <see cref="ByNumber"/> false says the texts' ¶ numbers do not correspond to those of the texts they are linked
+    /// with (the Kaṅkhāvitaraṇī family, whose only numbered paragraphs in vin09t_2 are its closing verses), so a link
+    /// to or from them opens the shared section or the work's start, never ¶N. (#174)
     /// </summary>
     public sealed record Commentary(IReadOnlyList<LinkText> Texts, IReadOnlyList<LinkText> On, string? Name = null,
-        LinkLevel? Level = null);
+        LinkLevel? Level = null, bool ByNumber = true);
 
     /// <summary>One item of the Links menu: a text, the files or works it is in, and the label the menu shows.</summary>
     public sealed record LinkEntry(LinkLevel Level, string? Name, string Label, IReadOnlyList<LinkText> Targets);
@@ -54,6 +61,8 @@ namespace CST
     /// <para><b>Labels:</b> a level holding one text shows the level alone; a level holding several, counting the
     /// text being read, shows "Level: Name". [fsnow, 2026-12-19] "Ṭīkā: Abhinavaṭīkā", and for one text "just
     /// Ṭīkā".</para>
+    ///
+    /// <para>A text at <see cref="LinkLevel.Other"/> is labelled by its name alone, whatever else its level holds.</para>
     /// </summary>
     public sealed class BookLinks
     {
@@ -62,6 +71,7 @@ namespace CST
         private readonly List<(LinkText From, LinkText To)> _edges = new();   // commentary -> base
         private readonly Dictionary<LinkText, (LinkLevel? Level, string? Name)> _declared = new();
         private readonly Dictionary<LinkText, int> _order = new();
+        private readonly HashSet<LinkText> _unnumbered = new();
 
         /// <param name="bookDivsOf">The ids of a file's book divs (empty when it has none), read from the XML: the
         /// markup changes, so they are not copied into the data.</param>
@@ -76,6 +86,7 @@ namespace CST
                 {
                     Order(t);
                     _declared[t] = (c.Level, c.Name);
+                    if (!c.ByNumber) _unnumbered.Add(t);
                     foreach (var on in c.On)
                     {
                         Order(on);
@@ -86,6 +97,15 @@ namespace CST
         }
 
         private void Order(LinkText t) => _order.TryAdd(t, _order.Count);
+
+        /// <summary>
+        /// Whether a link from <paramref name="file"/> (inside <paramref name="bookDiv"/>) to <paramref name="entry"/>
+        /// may land by ¶ number: false when the text being read or any of the entry's texts is marked
+        /// <see cref="Commentary.ByNumber"/> false.
+        /// </summary>
+        public bool ByNumber(string file, string? bookDiv, LinkEntry entry) =>
+            !entry.Targets.Any(_unnumbered.Contains)
+            && !_unnumbered.Any(t => t.File == file && (t.Div is null || bookDiv is null || t.Div == bookDiv));
 
         /// <summary>Every text named in the data, for validation.</summary>
         public IEnumerable<LinkText> Texts => _order.Keys;
@@ -135,7 +155,8 @@ namespace CST
             foreach (var g in groups)
             {
                 int texts = groups.Count(o => o.Key.Level == g.Key.Level) + own.Count(o => o.Level == g.Key.Level);
-                string label = texts > 1 && g.Key.Name != null ? $"{LevelLabel(g.Key.Level)}: {g.Key.Name}" : LevelLabel(g.Key.Level);
+                string label = g.Key.Level == LinkLevel.Other ? g.Key.Name ?? g.Targets[0].ToString()
+                    : texts > 1 && g.Key.Name != null ? $"{LevelLabel(g.Key.Level)}: {g.Key.Name}" : LevelLabel(g.Key.Level);
                 entries.Add(new LinkEntry(g.Key.Level, g.Key.Name, label, g.Targets));
             }
             return entries;
@@ -176,7 +197,8 @@ namespace CST
             LinkLevel.Mula => "M\u016Bla",
             LinkLevel.Atthakatha => "A\u1E6D\u1E6Dhakath\u0101",
             LinkLevel.Tika => "\u1E6C\u012Bk\u0101",
-            _ => "Anu\u1E6D\u012Bk\u0101",
+            LinkLevel.Anutika => "Anu\u1E6D\u012Bk\u0101",
+            _ => "",
         };
     }
 }

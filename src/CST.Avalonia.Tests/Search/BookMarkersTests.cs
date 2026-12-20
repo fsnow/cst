@@ -46,6 +46,19 @@ namespace CST.Avalonia.Tests.Search
         }
 
         [Fact]
+        public void BookDivs_lists_a_work_without_numbered_paragraphs_which_DistinctBookCodes_misses()
+        {
+            // vin04t: the Kaṅkhāvitaraṇī-aṭṭhakathā (vin04t_3) has no numbered paragraph, yet a reader in it is in that
+            // work, and the Links menu needs to know so. Book divs nested in another book div are not works. (#174)
+            var xml =
+                "<div type=\"book\" id=\"w1\"><p n=\"1\">a</p></div>" +
+                "<div type=\"book\" id=\"w3\"><div type=\"book\" id=\"w3x\"><p rend=\"bodytext\">b</p></div></div>";
+            var m = BookMarkers.Build(xml);
+            Assert.Equal(new[] { "w1", "w3" }, m.BookDivs());
+            Assert.Equal(new[] { "w1" }, m.DistinctBookCodes());
+        }
+
+        [Fact]
         public void DistinctBookCodes_is_empty_for_a_non_multi_book()
         {
             // No enclosing book div → paragraphs carry no sub-book code.

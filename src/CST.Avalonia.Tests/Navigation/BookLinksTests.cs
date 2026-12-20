@@ -42,6 +42,13 @@ namespace CST.Avalonia.Tests.Navigation
             ["abh03m7.mul.xml"] = new[] { "abh7" }, ["abh03m8.mul.xml"] = new[] { "abh7" },
             ["abh03m9.mul.xml"] = new[] { "abh7" }, ["abh03m10.mul.xml"] = new[] { "abh7" },
             ["abh03m11.mul.xml"] = new[] { "abh7" },
+            ["vin04t.nrf.xml"] = new[] { "vin04t_1", "vin04t_2", "vin04t_3" },
+            ["vin09t.nrf.xml"] = new[] { "vin09t_1", "vin09t_2" },
+            ["vin10t.nrf.xml"] = new[] { "vin10t_1", "vin10t_2" },
+            ["vin11t.nrf.xml"] = new[] { "vin11t_1", "vin11t_2" },
+            ["vin13t.nrf.xml"] = new[] { "vin13t_1", "vin13t_2", "vin13t_3", "vin13t_4", "vin13t_5" },
+            ["abh06t.nrf.xml"] = new[] { "abh06t_1", "abh06t_2", "abh06t_3", "abh06t_4" },
+            ["abh09t.nrf.xml"] = new[] { "abh09t_1", "abh09t_2" },
         };
 
         private static readonly BookLinks Links = new(Books.Inst, Books.Commentaries,
@@ -151,8 +158,9 @@ namespace CST.Avalonia.Tests.Navigation
         [Fact]
         public void A_book_with_no_relationships_has_no_links()
         {
-            Assert.Empty(Labels("e0815n.nrf.xml"));
-            Assert.Empty(Labels("s0518m.mul.xml"));
+            Assert.Empty(Labels("e0105n.nrf.xml"));
+            Assert.Empty(Labels("abh07t.nrf.xml"));
+            Assert.Empty(Labels("s0518m.nrf.xml"));
         }
 
         [Fact]
@@ -194,6 +202,72 @@ namespace CST.Avalonia.Tests.Navigation
                     }
         }
 
+        // ---- Texts outside the canon's levels (the islands) ---------------------------------------------------
+
+        [Fact]
+        public void A_text_outside_the_canon_s_levels_is_shown_by_its_name_alone()
+        {
+            Assert.Equal(new[] { "Visuddhimagga-mah\u0101\u1E6D\u012Bk\u0101" }, Labels("e0101n.mul.xml"));
+            Assert.Equal(new[] { "e0103n.att.xml", "e0104n.att.xml" }, Targets("e0102n.mul.xml", null, "Visuddhimagga-mah\u0101\u1E6D\u012Bk\u0101"));
+            Assert.Equal(new[] { "Visuddhimagga" }, Labels("e0104n.att.xml"));
+            Assert.Equal(new[] { "Mukhamattad\u012Bpan\u012B (Ny\u0101sa)" }, Labels("e0802n.nrf.xml"));
+            Assert.Equal(new[] { "Kacc\u0101yana" }, Labels("e0815n.nrf.xml"));
+            Assert.Equal(new[] { "Subodh\u0101la\u1E45k\u0101ra-\u1E6D\u012Bk\u0101" }, Labels("e0811n.nrf.xml"));
+            Assert.Equal(new[] { "Vinay\u0101la\u1E45k\u0101ra-\u1E6D\u012Bk\u0101" }, Labels("vin05t.nrf.xml"));
+            Assert.Equal(new[] { "Abhidhamm\u0101vat\u0101ra" }, Labels("abh08t.nrf.xml"));
+        }
+
+        [Fact]
+        public void Each_work_in_a_file_of_several_is_linked_to_its_own_commentary()
+        {
+            Assert.Equal(new[] { "Vinayavinicchaya-\u1E6D\u012Bk\u0101" }, Labels("vin10t.nrf.xml", "vin10t_1"));
+            Assert.Equal(new[] { "Uttaravinicchaya-\u1E6D\u012Bk\u0101" }, Labels("vin10t.nrf.xml", "vin10t_2"));
+            Assert.Equal(new[] { "vin10t.nrf.xml#vin10t_2" }, Targets("vin11t.nrf.xml", "vin11t_2", "Uttaravinicchaya"));
+            Assert.Equal(new[] { "Abhidhamm\u0101vat\u0101ra-pur\u0101\u1E47a\u1E6D\u012Bk\u0101" }, Labels("abh06t.nrf.xml", "abh06t_1"));
+            Assert.Empty(Labels("abh06t.nrf.xml", "abh06t_2"));
+            Assert.Equal(new[] { "Mohavicchedan\u012B" }, Labels("abh09t.nrf.xml", "abh09t_1"));
+        }
+
+        [Fact]
+        public void Works_in_one_file_link_to_each_other_and_two_tikas_on_one_work_to_each_other()
+        {
+            Assert.Equal(new[] { "Khuddasikkh\u0101-pur\u0101\u1E47a\u1E6D\u012Bk\u0101", "Khuddasikkh\u0101-abhinava\u1E6D\u012Bk\u0101" }, Labels("vin13t.nrf.xml", "vin13t_1"));
+            Assert.Equal(new[] { "Khuddasikkh\u0101", "Khuddasikkh\u0101-abhinava\u1E6D\u012Bk\u0101" }, Labels("vin13t.nrf.xml", "vin13t_2"));
+            Assert.Equal(new[] { "M\u016Blasikkh\u0101-\u1E6D\u012Bk\u0101" }, Labels("vin13t.nrf.xml", "vin13t_4"));
+            Assert.Equal(new[] { "vin13t.nrf.xml#vin13t_4" }, Targets("vin13t.nrf.xml", "vin13t_5", "M\u016Blasikkh\u0101"));
+        }
+
+        [Fact]
+        public void The_Kankhavitarani_reaches_both_patimokkhas_and_its_two_tikas()
+        {
+            Assert.Equal(new[] { "Bhikkhup\u0101timokkha", "Bhikkhun\u012Bp\u0101timokkha", "Ka\u1E45kh\u0101vitara\u1E47\u012B-pur\u0101\u1E47a\u1E6D\u012Bk\u0101", "Ka\u1E45kh\u0101vitara\u1E47\u012B-abhinava\u1E6D\u012Bk\u0101" },
+                Labels("vin04t.nrf.xml", "vin04t_3"));
+            Assert.Equal(new[] { "Ka\u1E45kh\u0101vitara\u1E47\u012B-a\u1E6D\u1E6Dhakath\u0101", "Ka\u1E45kh\u0101vitara\u1E47\u012B-pur\u0101\u1E47a\u1E6D\u012Bk\u0101", "Ka\u1E45kh\u0101vitara\u1E47\u012B-abhinava\u1E6D\u012Bk\u0101" },
+                Labels("vin04t.nrf.xml", "vin04t_1"));
+            Assert.Equal(new[] { "Bhikkhup\u0101timokkha", "Bhikkhun\u012Bp\u0101timokkha", "Ka\u1E45kh\u0101vitara\u1E47\u012B-a\u1E6D\u1E6Dhakath\u0101", "Ka\u1E45kh\u0101vitara\u1E47\u012B-abhinava\u1E6D\u012Bk\u0101" },
+                Labels("vin09t.nrf.xml", "vin09t_1"));
+        }
+
+        [Fact]
+        public void The_Kankhavitarani_family_never_lands_by_paragraph_number()
+        {
+            // vin09t_2's only numbered paragraphs are its closing verses: ¶5 of a pātimokkha is not its ¶5.
+            var abhinava = Links.For("vin04t.nrf.xml", "vin04t_1").Single(e => e.Label == "Ka\u1E45kh\u0101vitara\u1E47\u012B-abhinava\u1E6D\u012Bk\u0101");
+            Assert.False(Links.ByNumber("vin04t.nrf.xml", "vin04t_1", abhinava));
+            var patimokkha = Links.For("vin09t.nrf.xml", "vin09t_2").Single(e => e.Label == "Bhikkhup\u0101timokkha");
+            Assert.False(Links.ByNumber("vin09t.nrf.xml", "vin09t_2", patimokkha));
+            var tika = Links.For("vin10t.nrf.xml", "vin10t_1").Single();
+            Assert.True(Links.ByNumber("vin10t.nrf.xml", "vin10t_1", tika));
+            var attha = Links.For("s0201m.mul.xml", null).First();
+            Assert.True(Links.ByNumber("s0201m.mul.xml", null, attha));
+        }
+
+        [Fact]
+        public void Every_text_outside_the_canon_s_levels_has_a_name()
+        {
+            Assert.All(Books.Commentaries.Where(c => c.Level == LinkLevel.Other), c => Assert.False(string.IsNullOrWhiteSpace(c.Name)));
+        }
+
         // ---- The corpus as installed -----------------------------------------------------------------------
 
         [CorpusFact]
@@ -202,7 +276,7 @@ namespace CST.Avalonia.Tests.Navigation
             foreach (var (file, divs) in Divs)
             {
                 var markers = BookMarkers.Build(File.ReadAllText(Path.Combine(InstalledCorpus.Directory, file), System.Text.Encoding.Unicode));
-                Assert.Equal(divs, markers.DistinctBookCodes().ToArray());
+                Assert.Equal(divs, markers.BookDivs().ToArray());
             }
         }
     }

@@ -2466,11 +2466,54 @@ namespace CST
 			C("abh03t.tik.xml", on: "abh03a.att.xml"),
 			// Pañcapakaraṇa anuṭīkā, on the mūlaṭīkā
 			C("abh05t.nrf.xml", on: "abh03t.tik.xml", level: LinkLevel.Anutika),
+			// ---- Texts outside the canon's mūla, aṭṭhakathā and ṭīkā sequence (#174, the "islands"). Each is shown by
+			// its name alone (LinkLevel.Other); the names are the tree's, in Latin transliteration. A base text is named
+			// with T before the commentaries on it, which also sets the menu's order. Each pair was measured by
+			// matching ṭīkā lemmas against the base paragraph of the same number (docs/research/book-relationships).
+			// Not linked: the Abhidhammatthasaṅgaha and its Vibhāvinī share abh07t without book divs, so neither can
+			// be named apart from the other; the Visuddhimagga-nidānakathā (e0105n) is a separate work.
+			T("e0101n.mul.xml e0102n.mul.xml", "Visuddhimagga"),
+			Other("e0103n.att.xml e0104n.att.xml", on: "e0101n.mul.xml e0102n.mul.xml", "Visuddhimagga-mah\u0101\u1E6D\u012Bk\u0101"),
+			T("e0811n.nrf.xml", "Subodh\u0101la\u1E45k\u0101ra"),
+			Other("e0812n.nrf.xml", on: "e0811n.nrf.xml", "Subodh\u0101la\u1E45k\u0101ra-\u1E6D\u012Bk\u0101"),
+			T("e0802n.nrf.xml", "Kacc\u0101yana"),
+			Other("e0815n.nrf.xml", on: "e0802n.nrf.xml", "Mukhamattad\u012Bpan\u012B (Ny\u0101sa)"),
+			// Numbered by rule within each kaṇḍa in the pātimokkhas, not at all in the aṭṭhakathā and the purāṇaṭīkā, and
+			// only in its closing verses in the abhinavaṭīkā: no ¶ landings, only shared sections or the work's start.
+			T("vin04t.nrf.xml#vin04t_1", "Bhikkhup\u0101timokkha", byNumber: false),
+			T("vin04t.nrf.xml#vin04t_2", "Bhikkhun\u012Bp\u0101timokkha", byNumber: false),
+			Other("vin04t.nrf.xml#vin04t_3", on: "vin04t.nrf.xml#vin04t_1 vin04t.nrf.xml#vin04t_2", "Ka\u1E45kh\u0101vitara\u1E47\u012B-a\u1E6D\u1E6Dhakath\u0101", byNumber: false),
+			Other("vin09t.nrf.xml#vin09t_1", on: "vin04t.nrf.xml#vin04t_3", "Ka\u1E45kh\u0101vitara\u1E47\u012B-pur\u0101\u1E47a\u1E6D\u012Bk\u0101", byNumber: false),
+			Other("vin09t.nrf.xml#vin09t_2", on: "vin04t.nrf.xml#vin04t_3", "Ka\u1E45kh\u0101vitara\u1E47\u012B-abhinava\u1E6D\u012Bk\u0101", byNumber: false),
+			T("vin05t.nrf.xml", "Vinayasa\u1E45gaha-a\u1E6D\u1E6Dhakath\u0101"),
+			Other("vin08t.nrf.xml", on: "vin05t.nrf.xml", "Vinay\u0101la\u1E45k\u0101ra-\u1E6D\u012Bk\u0101"),
+			T("vin10t.nrf.xml#vin10t_1", "Vinayavinicchaya"),
+			Other("vin11t.nrf.xml#vin11t_1", on: "vin10t.nrf.xml#vin10t_1", "Vinayavinicchaya-\u1E6D\u012Bk\u0101"),
+			T("vin10t.nrf.xml#vin10t_2", "Uttaravinicchaya"),
+			Other("vin11t.nrf.xml#vin11t_2", on: "vin10t.nrf.xml#vin10t_2", "Uttaravinicchaya-\u1E6D\u012Bk\u0101"),
+			T("vin13t.nrf.xml#vin13t_1", "Khuddasikkh\u0101"),
+			Other("vin13t.nrf.xml#vin13t_2", on: "vin13t.nrf.xml#vin13t_1", "Khuddasikkh\u0101-pur\u0101\u1E47a\u1E6D\u012Bk\u0101"),
+			Other("vin13t.nrf.xml#vin13t_3", on: "vin13t.nrf.xml#vin13t_1", "Khuddasikkh\u0101-abhinava\u1E6D\u012Bk\u0101"),
+			T("vin13t.nrf.xml#vin13t_4", "M\u016Blasikkh\u0101"),
+			Other("vin13t.nrf.xml#vin13t_5", on: "vin13t.nrf.xml#vin13t_4", "M\u016Blasikkh\u0101-\u1E6D\u012Bk\u0101"),
+			// abh08t holds the purāṇaṭīkā and, after it, the abhinavaṭīkā, without book divs: one entry, by the tree's name.
+			T("abh06t.nrf.xml#abh06t_1", "Abhidhamm\u0101vat\u0101ra"),
+			Other("abh08t.nrf.xml", on: "abh06t.nrf.xml#abh06t_1", "Abhidhamm\u0101vat\u0101ra-pur\u0101\u1E47a\u1E6D\u012Bk\u0101"),
+			T("abh09t.nrf.xml#abh09t_1", "Abhidhammam\u0101tik\u0101"),
+			Other("abh09t.nrf.xml#abh09t_2", on: "abh09t.nrf.xml#abh09t_1", "Mohavicchedan\u012B"),
 		};
 
 		// A commentary: its text or texts and what it comments on, each a space-separated list of files or "file#div".
 		private static Commentary C(string texts, string on, string? name = null, LinkLevel? level = null) =>
 			new(Split(texts), Split(on), name, level);
+
+		// A text outside the canon's levels (LinkLevel.Other), shown by its name alone.
+		private static Commentary Other(string texts, string on, string name, bool byNumber = true) =>
+			new(Split(texts), Split(on), name, LinkLevel.Other, byNumber);
+
+		// The name of a base text at LinkLevel.Other, which comments on nothing in the data.
+		private static Commentary T(string texts, string name, bool byNumber = true) =>
+			new(Split(texts), Array.Empty<LinkText>(), name, LinkLevel.Other, byNumber);
 
 		private static LinkText[] Split(string list) =>
 			list.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(LinkText.Parse).ToArray();

@@ -924,7 +924,8 @@ namespace CST.Avalonia.ViewModels
         }
         private string? _currentSection;
 
-        // The ids of the book divs paragraphs sit in, read with the book's markers: a Multi volume's sub-books.
+        // The ids of the book's outermost book divs, read with its markers: a Multi volume's sub-books, or the works
+        // of a file that holds several, including any without numbered paragraphs (#174).
         private IReadOnlyList<string> _bookCodes = Array.Empty<string>();
 
         // The book's markers, from the last load; null until the first. Go To resolves a paragraph number with them
@@ -1446,9 +1447,11 @@ namespace CST.Avalonia.ViewModels
                 {
                     // The menu was built for another book div (the reader crossed into one and the refresh has not
                     // finished): the same item, worked out for where the reader is now.
-                    if (stale && LinkedTexts.Links(booksDir).For(_book.FileName, bookDiv)
+                    var links = LinkedTexts.Links(booksDir);
+                    if (stale && links.For(_book.FileName, bookDiv)
                             .FirstOrDefault(e => e.Level == entry.Level && e.Name == entry.Name) is { } current)
                         entry = current;
+                    if (!links.ByNumber(_book.FileName, bookDiv, entry)) number = null;
                     var sections = section is null || own is null
                         ? new List<string>()
                         : own.EnclosingDivs(section).Reverse().ToList();
@@ -1613,7 +1616,7 @@ namespace CST.Avalonia.ViewModels
                     // not vary with whether the reader arrived here from a search.
                     var markers = BookMarkers.Build(xmlContent);
                     _editions = markers.Editions();
-                    _bookCodes = markers.DistinctBookCodes();
+                    _bookCodes = markers.BookDivs();
                     _markers = markers;
                     // A reload can change the book divs, and with them the Links menu.
                     Dispatcher.UIThread.Post(RefreshLinkItemsIfBookDivChanged);
