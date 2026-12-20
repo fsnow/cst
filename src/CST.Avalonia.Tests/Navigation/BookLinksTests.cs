@@ -49,6 +49,7 @@ namespace CST.Avalonia.Tests.Navigation
             ["vin13t.nrf.xml"] = new[] { "vin13t_1", "vin13t_2", "vin13t_3", "vin13t_4", "vin13t_5" },
             ["abh06t.nrf.xml"] = new[] { "abh06t_1", "abh06t_2", "abh06t_3", "abh06t_4" },
             ["abh09t.nrf.xml"] = new[] { "abh09t_1", "abh09t_2" },
+            ["s0518m.nrf.xml"] = new[] { "kn18" },
         };
 
         private static readonly BookLinks Links = new(Books.Inst, Books.Commentaries,
@@ -159,8 +160,7 @@ namespace CST.Avalonia.Tests.Navigation
         public void A_book_with_no_relationships_has_no_links()
         {
             Assert.Empty(Labels("e0105n.nrf.xml"));
-            Assert.Empty(Labels("abh07t.nrf.xml"));
-            Assert.Empty(Labels("s0518m.nrf.xml"));
+            Assert.Empty(Labels("e0801n.nrf.xml"));
         }
 
         [Fact]
@@ -260,6 +260,20 @@ namespace CST.Avalonia.Tests.Navigation
             Assert.True(Links.ByNumber("vin10t.nrf.xml", "vin10t_1", tika));
             var attha = Links.For("s0201m.mul.xml", null).First();
             Assert.True(Links.ByNumber("s0201m.mul.xml", null, attha));
+        }
+
+        [Fact]
+        public void Texts_whose_numbers_do_not_correspond_are_linked_without_paragraph_landings()
+        {
+            Assert.Equal(new[] { "Milinda\u1E6D\u012Bk\u0101" }, Labels("s0518m.nrf.xml"));
+            Assert.Equal(new[] { "Milinda\u1E6D\u012Bk\u0101" }, Labels("s0518m.nrf.xml", "kn18"));
+            Assert.Equal(new[] { "Abhidh\u0101nappad\u012Bpik\u0101-\u1E6D\u012Bk\u0101" }, Labels("e0809n.nrf.xml"));
+            Assert.Equal(new[] { "Milindapa\u00F1ha" }, Labels("e1210n.nrf.xml"));
+            Assert.Equal(new[] { "Paramatthad\u012Bpan\u012B (Sa\u1E45gahamah\u0101\u1E6D\u012Bk\u0101)" }, Labels("abh07t.nrf.xml"));
+            var e = Links.For("e0301n.nrf.xml", null).Single(x => x.Label == "Abhidhammatthasa\u1E45gaha");
+            Assert.False(Links.ByNumber("e0301n.nrf.xml", null, e));
+            var d = Links.For("e0810n.nrf.xml", null).Single(x => x.Label == "Abhidh\u0101nappad\u012Bpik\u0101");
+            Assert.True(Links.ByNumber("e0810n.nrf.xml", null, d));
         }
 
         [Fact]

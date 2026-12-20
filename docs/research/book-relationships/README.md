@@ -324,11 +324,12 @@ file that holds the paragraph.
 mūla/aṭṭhakathā/ṭīkā sequence (the "islands") are linked at `LinkLevel.Other` and shown by name alone: the Visuddhimagga and its mahāṭīkā, the Subodhālaṅkāra and its ṭīkā, the Kaccāyana and the Mukhamattadīpanī
 (Nyāsa), the two pātimokkhas, the Kaṅkhāvitaraṇī and its two ṭīkās, the Vinayasaṅgaha and the Vinayālaṅkāra-ṭīkā, the
 Vinayavinicchaya and the Uttaravinicchaya with their ṭīkās, the Khuddasikkhā with its two ṭīkās, the Mūlasikkhā with its
-ṭīkā, the Abhidhammāvatāra and abh08t, and the Abhidhammamātikā and the Mohavicchedanī. [observed] Measured by lemma hit rate
-against a control (`scripts/content.py --stem`): e0815n→e0802n 82/0, vin08t→vin05t 97/21, abh08t→abh06t 93/15, and the
+ṭīkā, the Abhidhammāvatāra and abh08t, and the Abhidhammamātikā and the Mohavicchedanī, the Abhidhānappadīpikā and its ṭīkā, and, without ¶ landings, the Milindapañha and the Milindaṭīkā and abh07t and the Paramatthadīpanī. Not linked, pending the maintainer: e0806n, the ṭīkā on the Moggallāna-pañcikā, whose subheads follow e0801n's sutta numbers kaṇḍa by kaṇḍa though its `n` attributes do not; and e1201n, which is not a commentary but another edition of the Moggallāna suttas with their vutti (its kaṇḍa colophons call it the vutti). [observed] Measured by lemma hit rate
+against a control (`scripts/content.py --stem`): e0815n→e0802n 82/0, e0810n→e0809n 93/2, e0301n→abh07t 9/11 (no correlation), vin08t→vin05t 97/21, abh08t→abh06t 93/15, and the
 earlier figures above for the rest. What the markup still limits:
 
-- abh07t holds the Abhidhammatthasaṅgaha and the Vibhāvinī without book divs, so neither can be linked.
+- abh07t holds the Abhidhammatthasaṅgaha and the Vibhāvinī without book divs, so they cannot be linked to each other;
+  abh07t is linked as a whole to the Paramatthadīpanī, opening at its start (the Saṅgaha).
 - abh08t holds the Abhidhammāvatāra purāṇaṭīkā (¶8–1415) and then the abhinavaṭīkā (¶1–1403) without book divs: one
   entry, and a link opens the first ¶N in the file, so ¶1–7 land in the abhinavaṭīkā.
 - e0802n has the Kaccāyana's sutta list (¶1–673) before the full grammar (¶1–673 again), so a link from the Nyāsa
@@ -337,12 +338,24 @@ earlier figures above for the rest. What the markup still limits:
   vin05t and vin08t the restart is chapter 34 (Pakiṇṇakavinicchayakathā), whose links open chapters 1–2. The anchor is
   `para{N}` without a section, so the reader's HTML lookup takes the first copy too: only markup can fix these.
 - e0102n repeats ¶561–590 in chapter 17; a link from the mahāṭīkā takes the first copy.
+- e0809n numbers ¶1–9 three times (opening verses, the start of the saggakaṇḍa, the nigamana) and e0810n twice (the
+  saggakaṇḍa, the nigamana), so about 27 positions open the wrong copy. In e0809n verse 811 is marked `n="81"` (a corpus
+  error, which also breaks Go To ¶811).
 - The Kaṅkhāvitaraṇī family (vin04t, vin09t) is numbered by rule within each kaṇḍa in the pātimokkhas and only in its
   closing verses in the abhinavaṭīkā, so it is marked `ByNumber: false`: its links open the shared section (vin09t_1_1_2
   beside vin09t_2_1_2) or the work's start, never ¶N.
 - The Kaṅkhāvitaraṇī-aṭṭhakathā, its purāṇaṭīkā and the Mātikā have no ¶ numbers, so a link to them opens at the
   work's start. `BookMarkers.BookDivs()` lists these works, which `DistinctBookCodes()` misses because it reads
   paragraphs.
+
+[fsnow, 2026-12-20] Page numbers are stable only in some books: "There's a difference -- that I didn't appreciate
+until recently -- between the mul/attha/tika books that keep stable page numbers across printings and retypesettings
+over 70 years, and those that are different for each printing. AFAIK, nothing in an "e" prefix has stable numbering."
+On the Vinaya and Abhidhamma ṭīkā books: [fsnow, 2026-12-20] "My hunch is that the abh and vin ṭīkā books will have
+stable numbers, but I don't know yet. We do know that even the 2024 - 2026 retypesetting of the Atthakathas (in Word!)
+maintain the same page numbers as 1957. But we don't have retypeset ṭīkās yet". Stability is about printings; a lookup table needs only the markers in the XML. [fsnow, 2026-12-20] "Actually they
+can be used. Those page markers are in the texts. That gives them a durability, even if they might not belong there."
+A table keyed on `<pb>` markers holds as long as the files carry them, and a corpus test catches a marker that changes.
 
 - **Unused navigation code.** `NavigationResolver` and `IAnchorCatalog` (CST.Core/Navigation) exist but are not wired in, and there's no catalog implementation.
 
