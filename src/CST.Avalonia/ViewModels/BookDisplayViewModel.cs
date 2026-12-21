@@ -1443,6 +1443,8 @@ namespace CST.Avalonia.ViewModels
                 var bookDiv = CurrentBookDiv;
                 var stale = bookDiv != _linksBookDiv;
                 var own = _markers;
+                var myanmarPage = MyanmarPage;
+                var myanmarDiv = DivisionFor(PageEdition.Myanmar);
                 var (target, anchor) = await Task.Run(() =>
                 {
                     // The menu was built for another book div (the reader crossed into one and the refresh has not
@@ -1460,7 +1462,20 @@ namespace CST.Avalonia.ViewModels
                     foreach (var t in entry.Targets)
                         if (LinkedTexts.MarkersOf(booksDir, t.File) is { } m) targets.Add((t, m));
                     if (targets.Count == 0) return (entry.Targets[0], entry.Targets[0].Div);
-                    return LinkLanding.Land(targets, number, sections, Books.LinkByOrder);
+                    // A pair that goes by chapter (Books.LinkByChapter): the reader's text is the work they are in
+                    // (abh06t#abh06t_1; above the first paragraph, the work the current page is in) or the whole file
+                    // (vin08t).
+                    int? chapter = null;
+                    if (targets.Count == 1 && own is not null)
+                        foreach (var div in (bookDiv ?? myanmarDiv) is { } work ? new string?[] { work, null } : new string?[] { null })
+                        {
+                            var mine = new LinkText(_book.FileName, div).ToString();
+                            if (!LinkLanding.GoesByChapter(mine, targets[0].Item1.ToString(), Books.LinkByChapter)) continue;
+                            if (ReaderPosition(own, myanmarPage, myanmarDiv, number, bookDiv) is int pos)
+                                chapter = LinkLanding.ChapterAt(own, pos, div);
+                            break;
+                        }
+                    return LinkLanding.Land(targets, number, sections, Books.LinkByOrder, chapter);
                 });
 
                 var book = Books.Inst.FirstOrDefault(b => b.FileName == target.File);
@@ -1477,6 +1492,22 @@ namespace CST.Avalonia.ViewModels
             {
                 _logger.Error(ex, "Error opening linked text {Label}", entry.Label);
             }
+        }
+
+        /// <summary>
+        /// Where the reader is in the book's XML, for a link that goes by chapter (#174): the current Myanmar page's
+        /// break, or, where the current paragraph's number occurs, its copy nearest that break. The page alone would
+        /// put a reader below a chapter heading on the page where the chapter starts in the chapter before; the number
+        /// alone repeats in these books. Null when the page has not resolved.
+        /// </summary>
+        internal static int? ReaderPosition(BookMarkers markers, string myanmarPage, string? myanmarDiv, int? number, string? bookDiv)
+        {
+            if (!Services.Ai.ReaderStateService.TryParsePage(myanmarPage, out int volume, out int page)) return null;
+            int pagePos = markers.PositionOfPageIn(PageEdition.Myanmar, volume, page, myanmarDiv);
+            if (pagePos < 0) return null;
+            if (number is not int n) return pagePos;
+            var copies = markers.AllParagraphs(n, bookDiv);
+            return copies.Count == 0 ? pagePos : copies.MinBy(c => Math.Abs(c.Position - pagePos))!.Position;
         }
 
         // The paragraph number a readout starts with ("548" of "548-9"), or null.

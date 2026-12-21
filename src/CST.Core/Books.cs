@@ -2384,6 +2384,25 @@ namespace CST
 		};
 
 		/// <summary>
+		/// Pairs of texts ("file" or "file#div") whose links, in either direction, look for the reader's paragraph number
+		/// inside the chapter being read (<see cref="CST.Navigation.LinkLanding.ByChapter"/>, #174): pairs where a number
+		/// alone finds the wrong copy, because one text repeats its numbers without divs to tell the copies apart, but whose
+		/// <c>rend="chapter"</c> headings are numbered alike.
+		///
+		/// <para>[observed, 2026-12-21] The Vinayasaṅgaha (vin05t) and the Vinayālaṅkāra-ṭīkā (vin08t) head the same 34
+		/// chapters; both restart at ¶1 in chapter 34, and every number they share is in the same chapter in both (241 of
+		/// 241). abh06t's Abhidhammāvatāra and abh08t head the same 24 paricchedas, abh08t twice: the purāṇaṭīkā (from ¶8),
+		/// then the abhinavaṭīkā (from ¶1), whose closing verses number ¶1-5 a third time. The purāṇaṭīkā numbers 164
+		/// paragraphs as ranges ("14-5") and skips numbers, and 146 of the Abhidhammāvatāra's numbers are exact only in the
+		/// abhinavaṭīkā, so by number alone a link from the Abhidhammāvatāra often opened the abhinavaṭīkā.</para>
+		/// </summary>
+		public static readonly IReadOnlyList<(string, string)> LinkByChapter = new List<(string, string)>
+		{
+			("vin08t.nrf.xml", "vin05t.nrf.xml"),
+			("abh08t.nrf.xml", "abh06t.nrf.xml#abh06t_1"),
+		};
+
+		/// <summary>
 		/// What comments on what: the data the Links menu is worked out from (<see cref="BookLinks"/>, #174). Each entry
 		/// is a commentary, the text or texts it comments on, and its name where its level holds more than one text.
 		/// A text is a file, or "file#div id" for one work in a file. Which part of a multi-volume base a commentary
