@@ -16,6 +16,9 @@ public sealed class BookFileWatcherTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "cst-watcher-" + Guid.NewGuid().ToString("N"));
     private readonly ConcurrentQueue<string> _changed = new();
+    // The quiet-period tests run on this clock: Advance fires the watcher's timers before it returns, so they
+    // assert on what has been reported without waiting. The tests that write files keep the system clock.
+    private readonly ManualTimeProvider _clock = new();
 
     public BookFileWatcherTests() => Directory.CreateDirectory(_dir);
 
@@ -24,9 +27,10 @@ public sealed class BookFileWatcherTests : IDisposable
         try { Directory.Delete(_dir, recursive: true); } catch { }
     }
 
-    private BookFileWatcher Watcher(Func<string?>? directory = null, int quietMs = 100)
+    private BookFileWatcher Watcher(Func<string?>? directory = null, int quietMs = 100, bool systemClock = false)
     {
-        var w = new BookFileWatcher(directory ?? (() => _dir), new[] { "e0815n.nrf.xml", "s0101m.mul.xml" }, null)
+        var w = new BookFileWatcher(directory ?? (() => _dir), new[] { "e0815n.nrf.xml", "s0101m.mul.xml" }, null,
+            systemClock ? null : _clock)
         {
             QuietPeriod = TimeSpan.FromMilliseconds(quietMs),
         };
@@ -43,43 +47,86 @@ public sealed class BookFileWatcherTests : IDisposable
     }
 
     [Fact]
-    public async Task Several_writes_inside_the_quiet_period_are_one_change()
+    public void Several_writes_inside_the_quiet_period_are_one_change()
     {
         using var w = Watcher(quietMs: 200);
-        for (int i = 0; i < 5; i++) { w.Touched("e0815n.nrf.xml"); await Task.Delay(30); }
+        for (int i = 0; i < 5; i++) { w.Touched("e0815n.nrf.xml"); _clock.Advance(30); }   // writes at 0-120 ms
 
-        Assert.Equal(new[] { "e0815n.nrf.xml" }, await Changes(1));
-        await Task.Delay(400);
+        // 250 ms: past a quiet period counted from the first write, inside one counted from the last.
+        _clock.Advance(100);
+        Assert.Empty(_changed);
+
+        _clock.Advance(70);   // 320 ms: 200 ms after the last write
+        Assert.Equal(new[] { "e0815n.nrf.xml" }, _changed.ToArray());
+        _clock.Advance(1000);
         Assert.Single(_changed);
     }
 
     [Fact]
-    public async Task A_file_that_is_not_a_book_is_ignored()
+    public void A_pause_longer_than_the_quiet_period_is_two_changes()
+    {
+        using var w = Watcher(quietMs: 200);
+        w.Touched("e0815n.nrf.xml");
+        _clock.Advance(250);
+        w.Touched("e0815n.nrf.xml");
+        _clock.Advance(250);
+        Assert.Equal(new[] { "e0815n.nrf.xml", "e0815n.nrf.xml" }, _changed.ToArray());
+    }
+
+    [Fact]
+    public void A_replaced_timer_that_fires_late_reports_nothing()
+    {
+        // A real timer's callback can already be queued when a new write replaces the timer. Two reports from writes
+        // inside the quiet period would need that late callback to report; the watcher's "replaced" check stops it.
+        using var w = Watcher(quietMs: 200);
+        w.Touched("e0815n.nrf.xml");   // timer 0
+        _clock.Advance(100);
+        w.Touched("e0815n.nrf.xml");   // timer 1 replaces it
+        _clock.FireLate(0);
+        Assert.Empty(_changed);
+
+        _clock.Advance(200);
+        Assert.Equal(new[] { "e0815n.nrf.xml" }, _changed.ToArray());
+    }
+
+    [Fact]
+    public void A_timer_that_fires_late_after_dispose_reports_nothing()
+    {
+        var w = Watcher();
+        w.Touched("e0815n.nrf.xml");
+        w.Dispose();
+        _clock.FireLate(0);
+        Assert.Empty(_changed);
+    }
+
+    [Fact]
+    public void A_file_that_is_not_a_book_is_ignored()
     {
         using var w = Watcher();
         w.Touched("notes.xml");
         w.Touched(".e0815n.nrf.xml.swp");
         w.Touched(null);
-        await Task.Delay(300);
+        _clock.Advance(1000);
         Assert.Empty(_changed);
     }
 
     [Fact]
-    public async Task Two_books_are_reported_separately()
+    public void Two_books_are_reported_separately()
     {
         using var w = Watcher();
         w.Touched("e0815n.nrf.xml");
         w.Touched("s0101m.mul.xml");
-        Assert.Equal(new[] { "e0815n.nrf.xml", "s0101m.mul.xml" }, (await Changes(2)).OrderBy(x => x, StringComparer.Ordinal));
+        _clock.Advance(100);
+        Assert.Equal(new[] { "e0815n.nrf.xml", "s0101m.mul.xml" }, _changed.OrderBy(x => x, StringComparer.Ordinal));
     }
 
     [Fact]
-    public async Task Nothing_is_reported_after_dispose()
+    public void Nothing_is_reported_after_dispose()
     {
         var w = Watcher();
         w.Touched("e0815n.nrf.xml");
         w.Dispose();
-        await Task.Delay(300);
+        _clock.Advance(1000);
         Assert.Empty(_changed);
     }
 
@@ -88,7 +135,7 @@ public sealed class BookFileWatcherTests : IDisposable
     {
         var path = Path.Combine(_dir, "e0815n.nrf.xml");
         File.WriteAllText(path, "<a/>");
-        using var w = Watcher();
+        using var w = Watcher(systemClock: true);
         w.EnsureWatching();
         await Task.Delay(200); // let the watcher start before the edit
 
@@ -101,7 +148,7 @@ public sealed class BookFileWatcherTests : IDisposable
     {
         var path = Path.Combine(_dir, "e0815n.nrf.xml");
         File.WriteAllText(path, "<a/>");
-        using var w = Watcher();
+        using var w = Watcher(systemClock: true);
         w.EnsureWatching();
         await Task.Delay(200);
 

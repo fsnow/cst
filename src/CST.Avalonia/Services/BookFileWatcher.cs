@@ -34,9 +34,10 @@ public sealed class BookFileWatcher : IDisposable
     private readonly HashSet<string> _bookFiles;
     private readonly ILogger<BookFileWatcher>? _logger;
     private readonly object _gate = new();
+    private readonly TimeProvider _time;
     // One timer per file still settling. A new change replaces it rather than rescheduling it, so a timer that has
     // already fired cannot report early: Settled acts only for the timer that is still current.
-    private readonly Dictionary<string, Timer> _pending = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ITimer> _pending = new(StringComparer.OrdinalIgnoreCase);
     private FileSystemWatcher? _watcher;
     private string? _watchedDirectory;
     private bool _disposed;
@@ -46,9 +47,12 @@ public sealed class BookFileWatcher : IDisposable
     {
     }
 
-    /// <summary>For tests: the folder and the book file names given directly.</summary>
-    internal BookFileWatcher(Func<string?> directory, IEnumerable<string> bookFiles, ILogger<BookFileWatcher>? logger)
+    /// <summary>For tests: the folder and the book file names given directly, and the clock the quiet period is
+    /// measured by (the system's when null).</summary>
+    internal BookFileWatcher(Func<string?> directory, IEnumerable<string> bookFiles, ILogger<BookFileWatcher>? logger,
+        TimeProvider? time = null)
     {
+        _time = time ?? TimeProvider.System;
         _directory = directory;
         _bookFiles = new HashSet<string>(bookFiles, StringComparer.OrdinalIgnoreCase);
         _logger = logger;
@@ -109,14 +113,14 @@ public sealed class BookFileWatcher : IDisposable
         {
             if (_disposed) return;
             if (_pending.TryGetValue(name, out var old)) old.Dispose();
-            Timer? timer = null;
-            timer = new Timer(_ => Settled(name, timer!), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            ITimer? timer = null;
+            timer = _time.CreateTimer(_ => Settled(name, timer!), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             _pending[name] = timer;
             timer.Change(QuietPeriod, Timeout.InfiniteTimeSpan);
         }
     }
 
-    private void Settled(string name, Timer timer)
+    private void Settled(string name, ITimer timer)
     {
         lock (_gate)
         {
