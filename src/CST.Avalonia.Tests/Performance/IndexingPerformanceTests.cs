@@ -146,34 +146,31 @@ namespace CST.Avalonia.Tests.Performance
         }
 
         [Fact]
-        public async Task ServiceInitialization_MemoryUsage_IsReasonable()
+        public async Task InitializeAsync_allocates_little_on_the_calling_thread()
         {
-            // Arrange
-            var initialMemory = GC.GetTotalMemory(true);
+            // Counts the bytes allocated on THIS thread, not the process's heap. The old measure,
+            // GC.GetTotalMemory, is process-wide: tests in other classes run in parallel, and their
+            // allocations landed in the window and failed this test (15,004,848 bytes seen in a full run,
+            // passing alone). A per-thread count cannot see another test's allocations.
+            //
+            // It covers the whole call only because InitializeAsync, with the index directory configured as
+            // here, never suspends: it runs to completion on this thread before returning. The IsCompleted check
+            // holds that premise, so a future suspension fails here with a reason instead of letting the count
+            // silently miss whatever runs after it on another thread. Work handed to another thread without
+            // being awaited (a fire-and-forget Task.Run) is not counted either.
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            var init = _service.InitializeAsync();
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
-            // Act
-            await _service.InitializeAsync();
-            var afterInitMemory = GC.GetTotalMemory(false);
+            Assert.True(init.IsCompleted,
+                "InitializeAsync no longer completes synchronously, so a per-thread allocation count no longer covers all of it");
+            await init;
 
-            // Force garbage collection and measure again
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
-            var afterGCMemory = GC.GetTotalMemory(true);
+            _output.WriteLine($"InitializeAsync allocated {allocated:N0} bytes on the calling thread");
 
-            // Assert
-            var memoryIncrease = afterInitMemory - initialMemory;
-            var stableMemoryIncrease = afterGCMemory - initialMemory;
-
-            _output.WriteLine($"Memory usage - Initial: {initialMemory:N0}, After Init: {afterInitMemory:N0}, After GC: {afterGCMemory:N0}");
-            _output.WriteLine($"Memory increase - Immediate: {memoryIncrease:N0} bytes, Stable: {stableMemoryIncrease:N0} bytes");
-
-            // Kept, unlike the timing asserts: 10MB of headroom against a service that should allocate almost
-            // nothing is a wide enough margin to be a real signal. Note the residual hazard — GetTotalMemory is
-            // PROCESS-wide, so a parallel test allocating heavily in this window could still trip it. If that is
-            // ever observed, this should go the same way as the timing asserts rather than being loosened. (#412)
-            Assert.True(stableMemoryIncrease < 10_000_000, 
-                $"Service initialization used {stableMemoryIncrease:N0} bytes, expected < 10MB");
+            // 10MB against a service that should allocate almost nothing: wide enough to be a real signal.
+            Assert.True(allocated < 10_000_000,
+                $"Service initialization allocated {allocated:N0} bytes, expected < 10MB");
         }
 
         [Fact]
