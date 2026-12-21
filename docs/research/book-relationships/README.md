@@ -331,12 +331,11 @@ earlier figures above for the rest. What the markup still limits:
 - abh07t holds the Abhidhammatthasaṅgaha and the Vibhāvinī without book divs, so they cannot be linked to each other;
   abh07t is linked as a whole to the Paramatthadīpanī, opening at its start (the Saṅgaha).
 - abh08t holds the Abhidhammāvatāra purāṇaṭīkā (¶8–1415) and then the abhinavaṭīkā (¶1–1403) without book divs: one
-  entry, and a link opens the first ¶N in the file, so ¶1–7 land in the abhinavaṭīkā.
+  entry. Its links to and from the Abhidhammāvatāra look for ¶N inside the chapter (below), in the purāṇaṭīkā.
 - e0802n has the Kaccāyana's sutta list (¶1–673) before the full grammar (¶1–673 again), so by number a link from the
   Nyāsa would open the sutta in the list. It lands by order instead (below).
-- vin05t, vin08t and abh08t have no divs and restart their numbering, so a link takes the first ¶N in the file: in
-  vin05t and vin08t the restart is chapter 34 (Pakiṇṇakavinicchayakathā), whose links open chapters 1–2. The anchor is
-  `para{N}` without a section, so the reader's HTML lookup takes the first copy too: only markup can fix these.
+- vin05t, vin08t and abh08t have no divs and repeat their numbers (vin05t and vin08t restart at chapter 34), so
+  `para{N}` opens the first copy. Their links look for ¶N inside the chapter being read instead (below).
 - e0102n repeats ¶561–590 in chapter 17; a link from the mahāṭīkā takes the first copy.
 - e0809n numbers ¶1–9 three times (opening verses, the start of the saggakaṇḍa, the nigamana) and e0810n twice (the
   saggakaṇḍa, the nigamana), so about 27 positions open the wrong copy. In e0809n verse 811 is marked `n="81"` (a corpus
@@ -367,11 +366,29 @@ of these they open the rule the number names. The Nyāsa repeats a number on let
 245–251 are "(३१५-क)" to "(३१५-स)", all `n="315"`, and 243 (×3), 283, 285, 300 and 318 (×2) repeat the same way.
 (315-क) is rule 315; the others are suttas the Kaccāyana does not have, and a link from them opens rule 315's page.
 
-[suggestion] For pairs whose numbers do not correspond at all (vin05t/vin08t), a page table remains the idea:
-[fsnow, 2026-12-20] "even a sparse table that got you to the right section would be better than nothing", keyed on
-the Myanmar page markers: "Actually they can be used. Those page markers are in the texts. That gives them a
-durability, even if they might not belong there." Its test would need to recompute each row from the text, not only
-check that the row's pages exist, or a moved page marker leaves a row wrong with the test green.
+**¶N inside the chapter.** [suggestion; fsnow, 2026-12-21, approved building it: "yes"] Two texts where a number
+alone finds the wrong copy, because one repeats its numbers without divs, but whose `rend="chapter"` headings are
+numbered alike, are listed as a pair in
+`Books.LinkByChapter`. A link between them, in either direction, takes the chapter being read (the number of the last
+heading at or before the reader, placed by the current Myanmar page and the current ¶) and opens ¶N inside the other
+text's chapter of that number, else the nearest ¶ before it there (`LinkLanding.ByChapter`). The anchor is `para{N}`
+where that is the file's first copy, otherwise the Myanmar page the ¶ starts on. An unnumbered heading directly before
+"१." is chapter 0, the opening; one elsewhere keeps the number before it. Where a text has two runs of chapters, the
+first is searched. Two pairs so far: vin05t ↔ vin08t and abh06t's Abhidhammāvatāra ↔ abh08t.
+
+[observed, 2026-12-21] The numbers correspond: every number vin05t and vin08t share is in the same chapter in both
+(241 of 241), and the lemma rates above say the same; between the Abhidhammāvatāra and each of abh08t's ṭīkās they
+correspond chapter by chapter too, except the abhinavaṭīkā's closing verses, a third ¶1–5 under no heading after its
+chapter 24. Landing by number went wrong in two places. In vin05t and vin08t, chapter 34, "३४. पकिण्णकविनिच्छयकथा",
+restarts at ¶1, so its links opened chapters 1–2. In abh08t the purāṇaṭīkā starts at ¶8, numbers 164 paragraphs as
+ranges ("14-5") and skips numbers, and 146 of the Abhidhammāvatāra's numbers are exact only in the abhinavaṭīkā; the
+search took an exact number anywhere in the file over a range or a nearest ¶ before, so links from the Abhidhammāvatāra
+opened the abhinavaṭīkā at 530 of its 1416 numbered paragraphs (a review's sweep of every one). Inside the chapter all
+of these land in the right copy, and a link for ¶1–7 into abh08t opens its top. From the abhinavaṭīkā's closing verses a
+link opens the page of the Abhidhammāvatāra's chapter 24 heading, about six pages before its own closing verses. vin05t
+opens with an unnumbered गन्थारम्भकथा and vin08t with a गन्थारम्भकथावण्णना marked as a title, before chapter 1; vin08t
+closes with an unnumbered निगमनकथा. abh08t's chapters 1–24 come twice, the abhinavaṭīkā's after its गन्थारम्भकथावण्णना;
+a link into abh08t searches the purāṇaṭīkā, whose name the menu shows.
 
 [fsnow, 2026-12-20] Page numbers are stable only in some books: "There's a difference -- that I didn't appreciate
 until recently -- between the mul/attha/tika books that keep stable page numbers across printings and retypesettings

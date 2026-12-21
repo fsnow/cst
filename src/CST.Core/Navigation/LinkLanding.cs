@@ -73,15 +73,169 @@ namespace CST.Navigation
 
         /// <summary>
         /// Where a link opens: by order for a single target listed in <paramref name="byOrder"/> (file -> which ¶1 starts
-        /// the counted run, <see cref="Books.LinkByOrder"/>), else by section and number (<see cref="Choose"/>). (#174)
+        /// the counted run, <see cref="Books.LinkByOrder"/>), else by section and number (<see cref="Choose"/>). The
+        /// overload below first takes ¶N inside the reader's chapter, for a pair in <see cref="Books.LinkByChapter"/>. (#174)
         /// </summary>
         public static (LinkText Target, string? Anchor) Land(
             IReadOnlyList<(LinkText Text, BookMarkers Markers)> targets, int? number, IReadOnlyList<string> readerSections,
             IReadOnlyDictionary<string, int> byOrder)
+            => Land(targets, number, readerSections, byOrder, readerChapter: null);
+
+        /// <summary>
+        /// As above, and by chapter where the reader's text and the link's single target are a pair in
+        /// <see cref="Books.LinkByChapter"/>: <paramref name="readerChapter"/> is then the number of the chapter being
+        /// read (<see cref="ChapterAt"/>), worked out by the caller for such a pair only, and null otherwise. (#174)
+        /// </summary>
+        public static (LinkText Target, string? Anchor) Land(
+            IReadOnlyList<(LinkText Text, BookMarkers Markers)> targets, int? number, IReadOnlyList<string> readerSections,
+            IReadOnlyDictionary<string, int> byOrder, int? readerChapter)
         {
+            if (targets.Count == 1 && readerChapter is int chapter)
+                return ByChapter(targets[0].Text, targets[0].Markers, chapter, number);
             if (targets.Count == 1 && byOrder.TryGetValue(targets[0].Text.File, out int run))
                 return ByOrder(targets[0].Text, targets[0].Markers, number, run);
             return Choose(targets, number, readerSections);
+        }
+
+        /// <summary>Whether the two texts ("file" or "file#div") land on each other by chapter. (#174)</summary>
+        public static bool GoesByChapter(string a, string b, IEnumerable<(string, string)> pairs) =>
+            pairs.Any(p => (p.Item1 == a && p.Item2 == b) || (p.Item1 == b && p.Item2 == a));
+
+        /// <summary>
+        /// The number of the chapter at <paramref name="pos"/> in the text whose book div is <paramref name="div"/>
+        /// (null: the whole file): the number its last <c>rend="chapter"</c> heading at or before the position starts
+        /// with ("१२. …" is 12). 0 before any heading, and in an unnumbered heading that opens a run (the
+        /// Ganthārambhakathā, directly before "१."); an unnumbered heading elsewhere (the Nigamanakathā after the last) keeps the
+        /// number before it. (#174)
+        /// </summary>
+        public static int ChapterAt(BookMarkers markers, int pos, string? div)
+        {
+            int chapter = 0;
+            foreach (var (heading, number) in Numbered(markers, div))
+            {
+                if (heading.Position > pos) break;
+                chapter = number;
+            }
+            return chapter;
+        }
+
+        /// <summary>
+        /// Where a link opens in a text that goes by chapter (<see cref="Books.LinkByChapter"/>): ¶<paramref name="number"/>
+        /// inside the text's chapter <paramref name="chapter"/>, else the nearest ¶ before it there. A text that skips the
+        /// chapter is searched in its nearest chapter before, where the last ¶ below the number is the end of its
+        /// discussion. Only the text's first run of chapters is searched (abh08t holds the purāṇaṭīkā's chapters 1-24,
+        /// then the abhinavaṭīkā's: the first). Chapter 0 is the text's opening, before its "१.".
+        ///
+        /// <para>The anchor is the paragraph's own (<c>para{N}</c>) where that is the first paragraph in the file with it,
+        /// so the reader's lookup finds this copy; otherwise, as in vin05t's chapter 34, whose numbering restarts at 1,
+        /// the Myanmar page the paragraph starts on ("M" + its <c>@n</c>, with "_" + the book div in a text that is one
+        /// work of several, #1215). With no number, or no paragraph to land on, the page the chapter's heading is on;
+        /// for chapter 0, or where there is no such page, the text's start. (#174)</para>
+        /// </summary>
+        public static (LinkText Target, string? Anchor) ByChapter(LinkText target, BookMarkers markers, int chapter, int? number = null)
+        {
+            var headings = Numbered(markers, target.Div);
+            // The first run: up to a heading numbered below the one before it.
+            int runEnd = headings.Count, previous = 0;
+            for (int i = 0; i < headings.Count; i++)
+            {
+                if (headings[i].Number < previous) { runEnd = i; break; }
+                if (headings[i].Number > 0) previous = headings[i].Number;
+            }
+
+            // The chapter, else the nearest before it: its first heading's index in the run (-1: the opening, chapter 0).
+            int at = -1;
+            bool earlier = false;
+            if (chapter >= 1)
+                for (int i = 0; i < runEnd; i++)
+                {
+                    int k = headings[i].Number;
+                    if (k > chapter) break;
+                    if (k >= 1 && (at < 0 || headings[at].Number != k)) { at = i; earlier = k < chapter; }
+                }
+            if (chapter >= 1 && at < 0) return (target, target.Div);
+
+            // Its span: from its heading (the text's start for the opening) to the next heading with another number.
+            int k0 = at < 0 ? 0 : headings[at].Number;
+            int from = at < 0 ? 0 : headings[at].Heading.Position;
+            int next = at + 1;
+            while (next < headings.Count && headings[next].Number == k0) next++;
+            int to = next < headings.Count ? headings[next].Heading.Position : int.MaxValue;
+            string? book = at < 0 ? target.Div : headings[at].Heading.Book;
+
+            if (number is int n
+                && ParagraphIn(markers, from, to, target.Div, n, endOfSection: earlier) is { } p)
+                return (target, FirstWithAnchor(markers, p) ? p.Anchor : PageAt(markers, p.Position, book) ?? target.Div);
+            if (at < 0) return (target, target.Div);
+            return (target, PageAt(markers, headings[at].Heading.Position, book) ?? target.Div);
+        }
+
+        // ¶n in [from, to) inside the div (null: anywhere), its exact number before a range holding it; else the one
+        // numbered nearest below n, the first among equals or, at the end of an earlier chapter, the last.
+        private static ParagraphMatch? ParagraphIn(BookMarkers markers, int from, int to, string? div, int n, bool endOfSection)
+        {
+            var span = markers.ParagraphsBetween(from, to)
+                .Where(p => div is null || p.DivIds.Contains(div)).ToList();
+            var holding = span.Where(p => p.First <= n && n <= p.Last).ToList();
+            if (holding.Count > 0) return holding.FirstOrDefault(p => p.First == n && p.Last == n) ?? holding[0];
+            ParagraphMatch? best = null;
+            foreach (var p in span)
+                if (p.Last < n && (best is null || p.Last > best.Last || (endOfSection && p.Last == best.Last)))
+                    best = p;
+            return best;
+        }
+
+        // Whether the paragraph is the first in the file carrying its anchor: the one an anchor lookup finds.
+        private static bool FirstWithAnchor(BookMarkers markers, ParagraphMatch p) =>
+            markers.ParagraphsBetween(0, p.Position + 1).First(q => q.Anchor == p.Anchor).Position == p.Position;
+
+        // The Myanmar page in effect at a position, as an anchor: "M" + its @n, with "_" + the book div where there is
+        // one. Null where there is none.
+        private static string? PageAt(BookMarkers markers, int pos, string? book)
+        {
+            foreach (var page in markers.RefsAt(pos).Pages)
+                if (page.Edition == PageEdition.Myanmar
+                    && markers.TryGetPageAnchor(PageEdition.Myanmar, page.Volume, page.Number, book, out var raw))
+                    return book is null ? "M" + raw : "M" + raw + "_" + book;
+            return null;
+        }
+
+        // The chapter headings in a text (its book div, or the whole file), each with its number: the one its text
+        // starts with, or for an unnumbered heading 0 where the heading right after it is "1." and else the number
+        // before it.
+        private static List<(ChapterHeading Heading, int Number)> Numbered(BookMarkers markers, string? div)
+        {
+            var headings = markers.ChapterHeadings().Where(h => div is null || h.Book == div).ToList();
+            var own = headings.Select(h => LeadingNumber(h.Text)).ToList();
+            var result = new List<(ChapterHeading, int)>(headings.Count);
+            int before = 0;
+            for (int i = 0; i < headings.Count; i++)
+            {
+                int number;
+                if (own[i] is int n) number = n;
+                else number = i + 1 < own.Count && own[i + 1] == 1 ? 0 : before;
+                result.Add((headings[i], number));
+                before = number;
+            }
+            return result;
+        }
+
+        // The number a heading starts with, in Devanagari or ASCII digits, followed by "." or ")" ("१२. …", "(३) …");
+        // null for none.
+        internal static int? LeadingNumber(string text)
+        {
+            int i = 0;
+            if (i < text.Length && text[i] == '(') i++;
+            int value = 0, digits = 0;
+            for (; i < text.Length; i++)
+            {
+                char c = text[i];
+                int d = c >= '0' && c <= '9' ? c - '0' : c >= '\u0966' && c <= '\u096F' ? c - '\u0966' : -1;
+                if (d < 0) break;
+                value = value * 10 + d;
+                digits++;
+            }
+            return digits > 0 && i < text.Length && (text[i] == '.' || text[i] == ')') ? value : null;
         }
 
         /// <summary>

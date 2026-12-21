@@ -41,6 +41,9 @@ namespace CST.Search
         // Div is the id of the book div the break is in (null outside one): a book holding several texts may number
         // each from page 1, and the div is what tells their pages apart (#1205).
         private readonly Dictionary<PageEdition, List<(int Pos, int Volume, int Number, string Raw, string? Div)>> _pages = new();
+        // Every <p rend="chapter">, in document order: where it starts, its text (notes left out) and the book div it
+        // is in. In a book without divs it is the only record of where a chapter starts (#174).
+        private readonly List<ChapterHeading> _chapters = new();
 
         /// <summary>
         /// Every <c>&lt;div&gt;</c>'s span, in document order, all nesting levels. A div is a structural
@@ -69,6 +72,8 @@ namespace CST.Search
             // The div whose own heading is being read, and where the heading's text starts.
             string? headDiv = null;
             int headStart = 0;
+            // A <p rend="chapter"> being read: where it starts and where its text starts.
+            int chapterAt = -1, chapterText = 0;
 
             foreach (Match tag in TagRx.Matches(xml))
             {
@@ -129,9 +134,24 @@ namespace CST.Search
                         break;
 
                     case "p":
-                        if (!closing && attrs.TryGetValue("n", out var nStr)
+                        if (closing)
+                        {
+                            if (chapterAt >= 0)
+                            {
+                                var text = HeadingText(xml.Substring(chapterText, tag.Index - chapterText));
+                                m._chapters.Add(new ChapterHeading(chapterAt, text, NearestBook(divStack)));
+                                chapterAt = -1;
+                            }
+                            break;
+                        }
+                        if (attrs.TryGetValue("n", out var nStr)
                             && TryParseParagraphSpan(nStr, out int first, out int last))
                             m._paras.Add((tag.Index, first, last, nStr, CurrentBook(divStack), DivIds(divStack)));
+                        if (attrs.TryGetValue("rend", out var rend) && rend == "chapter" && !tag.Value.EndsWith("/>"))
+                        {
+                            chapterAt = tag.Index;
+                            chapterText = tag.Index + tag.Value.Length;
+                        }
                         break;
                 }
             }
@@ -290,6 +310,22 @@ namespace CST.Search
                 if (number < p.First || number > p.Last || !Qualifies(p.DivIds, qualifier)) continue;
                 all.Add(new ParagraphMatch(p.Pos, p.BookCode, p.DivIds.Length > 0 ? p.DivIds[^1] : null)
                     { RawNumber = p.Raw, DivIds = p.DivIds, Exact = p.First == number && p.Last == number });
+            }
+            return all;
+        }
+
+        /// <summary>
+        /// Every numbered paragraph starting at or after <paramref name="from"/> and before <paramref name="to"/>, in
+        /// document order. (#174)
+        /// </summary>
+        public IReadOnlyList<ParagraphMatch> ParagraphsBetween(int from, int to)
+        {
+            var all = new List<ParagraphMatch>();
+            for (int i = UpperBound(_paras.Count, k => _paras[k].Pos < from); i < _paras.Count && _paras[i].Pos < to; i++)
+            {
+                var p = _paras[i];
+                all.Add(new ParagraphMatch(p.Pos, p.BookCode, p.DivIds.Length > 0 ? p.DivIds[^1] : null)
+                    { RawNumber = p.Raw, DivIds = p.DivIds, Exact = p.First == p.Last, First = p.First, Last = p.Last });
             }
             return all;
         }
@@ -612,6 +648,23 @@ namespace CST.Search
         public IReadOnlyList<string> EnclosingDivs(string divId) =>
             _divChains.TryGetValue(divId, out var chain) ? chain : Array.Empty<string>();
 
+        /// <summary>Every <c>&lt;p rend="chapter"&gt;</c> heading, in document order. (#174)</summary>
+        public IReadOnlyList<ChapterHeading> ChapterHeadings() => _chapters;
+
+        /// <summary>
+        /// The character position of the page break (<paramref name="volume"/>, <paramref name="number"/>) in the
+        /// text whose book div is <paramref name="division"/> (null: anywhere), the first where it repeats; -1 where
+        /// there is none. (#174)
+        /// </summary>
+        public int PositionOfPageIn(PageEdition edition, int volume, int number, string? division)
+        {
+            if (_pages.TryGetValue(edition, out var list))
+                foreach (var p in list)
+                    if (p.Volume == volume && p.Number == number && (division is null || p.Div == division))
+                        return p.Pos;
+            return -1;
+        }
+
         /// <summary>The ids of the divs directly inside the div <paramref name="divId"/>, in document order. (#174)</summary>
         public IReadOnlyList<string> ChildDivs(string divId)
         {
@@ -690,6 +743,10 @@ namespace CST.Search
         }
     }
 
+    /// <summary>A <c>&lt;p rend="chapter"&gt;</c>: where it starts, its text, and the book div it is in (null outside
+    /// one). (#174)</summary>
+    public sealed record ChapterHeading(int Position, string Text, string? Book);
+
     /// <summary>
     /// One paragraph a number could mean. <see cref="SectionId"/> is its innermost enclosing div's id (null when
     /// no div with an id encloses it), so <c>para{n}_{SectionId}</c> is the anchor that addresses exactly this
@@ -705,6 +762,11 @@ namespace CST.Search
 
         /// <summary>True when the paragraph is numbered exactly so; false when the number is inside its range.</summary>
         public bool Exact { get; init; } = true;
+
+        /// <summary>The first and last numbers it holds ("16-26": 16 and 26); set by <see cref="BookMarkers.ParagraphsBetween"/>
+        /// only.</summary>
+        public int First { get; init; }
+        public int Last { get; init; }
 
         /// <summary>The anchor that addresses exactly this paragraph: <c>para{n}_{section}</c>, or <c>para{n}</c>
         /// outside every div with an id. (#447)</summary>
