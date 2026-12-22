@@ -20,16 +20,16 @@ public class SourcesMenuTests
     }
 
     [Fact]
-    public void A_mula_book_lists_1957_then_2010_with_their_long_names()
+    public void A_mula_book_lists_1957_2010_then_2014_with_their_long_names()
     {
         var vm = Open("s0101m.mul.xml");
 
         Assert.True(vm.HasSources);
         Assert.Equal(
-            new[] { Sources.SourceType.Burmese1957, Sources.SourceType.Burmese2010 },
+            new[] { Sources.SourceType.Burmese1957, Sources.SourceType.Burmese2010, Sources.SourceType.Burmese2014 },
             vm.AvailableSources.Select(s => s.SourceType));
         Assert.Equal(
-            new[] { "1957 Chaṭṭha Saṅgāyana (Myanmar)", "2010 Chaṭṭha Saṅgāyana (Myanmar)" },
+            new[] { "1957 Chaṭṭha Saṅgāyana (Myanmar)", "2010 Chaṭṭha Saṅgāyana (Myanmar)", "2014-2016 Chaṭṭha Saṅgāyana (Myanmar)" },
             vm.AvailableSources.Select(s => s.Label));
         Assert.All(vm.AvailableSources, s => Assert.Same(vm.ShowSourceCommand, s.Command));
     }
@@ -95,6 +95,33 @@ public class SourcesMenuTests
             .Where(x => !x.Path.StartsWith(folder, System.StringComparison.Ordinal));
 
         Assert.Empty(wrong);
+    }
+
+    [Theory]
+    [InlineData(Sources.SourceType.Burmese2014, "1957 edition/[123] - ", 61, 40)]
+    [InlineData(Sources.SourceType.Burmese2024, "1957 edition/4 - ", 47, 47)]
+    public void A_newer_edition_pairs_books_volumes_and_PDFs_as_1957_does(
+        Sources.SourceType edition, string folders1957, int books, int pdfs)
+    {
+        // The newer editions keep the 1957 volumes and file names (#1255).
+        static string[] Pdfs(Sources.Source s) => s.Volumes
+            .Select(v => $"{v.Key}: {System.IO.Path.GetFileName(v.Value!.Path)}")
+            .Prepend(System.IO.Path.GetFileName(s.Path)).ToArray();
+
+        var mapped = Books.Inst
+            .Select(b => (b.FileName, Old: Sources.Inst.GetSource(b.FileName, Sources.SourceType.Burmese1957)))
+            .Where(x => x.Old != null && System.Text.RegularExpressions.Regex.IsMatch(x.Old.Path, folders1957))
+            .ToList();
+
+        Assert.Equal(books, mapped.Count);
+        Assert.All(mapped, x =>
+        {
+            var source = Sources.Inst.GetSource(x.FileName, edition);
+            Assert.True(source != null, $"{x.FileName} has no {edition} PDF");
+            Assert.Equal(Pdfs(x.Old!), Pdfs(source!));
+        });
+        Assert.Equal(pdfs, mapped.SelectMany(x => Sources.Inst.GetSource(x.FileName, edition)!.AllPdfs)
+            .Select(p => p.Path).Distinct().Count());
     }
 
     [Fact]

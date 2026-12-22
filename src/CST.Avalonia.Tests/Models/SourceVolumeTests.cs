@@ -224,7 +224,7 @@ namespace CST.Avalonia.Tests.Models
                         Assert.Equal(v.MissingPages.OrderBy(p => p).Distinct().ToArray(), v.MissingPages);
                         Assert.True(v.PageStart >= 1, $"{book.FileName} volume {number}");
                     }
-            Assert.Equal(18, volumes);   // 18 with e0813n volume 1 (no scan)
+            Assert.Equal(25, volumes);   // 18 with e0813n volume 1 (no scan), and 7 in the 2024-2025 edition (#1255)
         }
     }
 }
