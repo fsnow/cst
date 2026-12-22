@@ -176,31 +176,15 @@ namespace CST.Conversion
             mya = mya.Replace("\u1039\u101D", "\u103D");
             mya = mya.Replace("\u1039\u101F", "\u103E");
 
-            // use tall aa after ddh, both in vowels o and aa
-            mya = mya.Replace("\u1012\u1039\u1013\u1031\u102C", "\u1012\u1039\u1013\u1031\u102B");
-            mya = mya.Replace("\u1012\u1039\u1013\u102C", "\u1012\u1039\u1013\u102B");
-
-            // use tall aa after kh, both in vowels o and aa
-            mya = mya.Replace("\u1001\u1031\u102C", "\u1001\u1031\u102B");
-            mya = mya.Replace("\u1001\u102C", "\u1001\u102B");
-
-            // use tall aa after g, both in vowels o and aa
-            mya = mya.Replace("\u1002\u1031\u102C", "\u1002\u1031\u102B");
-            mya = mya.Replace("\u1002\u102C", "\u1002\u102B");
-
-            // use tall aa after p, both in vowels o and aa
-            mya = mya.Replace("\u1015\u1031\u102C", "\u1015\u1031\u102B");
-            mya = mya.Replace("\u1015\u102C", "\u1015\u102B");
-
-            // use tall aa after v, both in vowels o and aa
-            mya = mya.Replace("\u101D\u1031\u102C", "\u101D\u1031\u102B");
-            mya = mya.Replace("\u101D\u102C", "\u101D\u102B");
-
             // use great sa for ssa
             mya = mya.Replace("\u101E\u1039\u101E", "\u103F");
 
             // fix the rendering of n overdot before a consonant (kinzi), adding asat / killer
             mya = mya.Replace("\u1004\u1039", "\u1004\u103A\u1039");
+
+            // tall aa, in the vowels aa and o, where the letter that governs it is kh, g, n overdot, d, p or v.
+            // After the kinzi asat, so kinzi is told from a stack the way Emit tells it. (#1252)
+            mya = TallAa.Replace(mya, m => m.Value.Substring(0, m.Length - 1) + "\u102B");
 
             return mya;
         }
@@ -276,15 +260,44 @@ namespace CST.Conversion
             {
                 int pp = k - 2;
                 if (pp >= 0 && buf[pp] == 0x1031) pp--; // skip the e vowel
-                if (pp >= 0 && (buf[pp] == 0x1001 || buf[pp] == 0x1002 || buf[pp] == 0x1015 || buf[pp] == 0x101D
-                               || (buf[pp] == 0x1013 && pp >= 2 && buf[pp - 1] == 0x1039 && buf[pp - 2] == 0x1012)))
+                while (pp >= 0 && (buf[pp] == 0x103D || buf[pp] == 0x103E)) pp--; // skip medial wa and ha
+                if (pp >= 0)
                 {
-                    buf[k - 1] = (char)0x102B; // tall aa
+                    char governs = buf[pp];
+                    if (pp >= 1 && buf[pp - 1] == 0x1039 && IsConsonant(governs)) // the bottom of a stack
+                    {
+                        bool kinzi = pp >= 3 && buf[pp - 2] == 0x103A && buf[pp - 3] == 0x1004;
+                        governs = kinzi ? buf[pp] : (pp >= 2 ? buf[pp - 2] : '\0');
+                    }
+                    if (IsTallAaLetter(governs))
+                        buf[k - 1] = (char)0x102B; // tall aa
                 }
             }
 
             return k;
         }
+
+        // Tall aa (#1252). The sign is tall when the letter that governs it is kh, g, n overdot, d, p or v.
+        // That letter is the consonant itself; in a stack, the consonant directly above the bottom one (so
+        // k+kh and m+p are short, d+d and p+ph tall); under kinzi, the consonant below the mark. Medial wa and
+        // ha are skipped (dv, khv, vh are tall); medial ya and ra keep it short.
+        // Evidence: an OCR study of the Sixth Synod scans (VipassanaTech/tipitaka-xml#3432), which calls its
+        // counts leads, not proof, and is thin for g+gh and p+ph; the maintainer confirmed plain n overdot and
+        // d+d in the Moggallanabyakarana print. Contexts the study did not test (d+m, gv, j+g ...) follow the
+        // rule as stated, without print evidence.
+        private static bool IsConsonant(char c) => (c >= '\u1000' && c <= '\u1021') || c == '\u103F';
+
+        private static bool IsTallAaLetter(char c)
+            => c == '\u1001' || c == '\u1002' || c == '\u1004' || c == '\u1012' || c == '\u1015' || c == '\u101D';
+
+        // The same rule for ConvertReference, as one pattern: a governing letter (alone, at the top of a stack,
+        // or below kinzi), then any medial wa / ha, the e vowel if o, and the aa sign.
+        private static readonly Regex TallAa = new Regex(
+            "(?:(?<!\u1039)[\u1001\u1002\u1004\u1012\u1015\u101D]"
+            + "|[\u1001\u1002\u1004\u1012\u1015\u101D]\u1039[\u1000-\u1021\u103F]"
+            + "|\u1004\u103A\u1039[\u1001\u1002\u1004\u1012\u1015\u101D])"
+            + "[\u103D\u103E]*\u1031?\u102C",
+            RegexOptions.Compiled);
 
         public static string ConvertDandas(string str)
         {
