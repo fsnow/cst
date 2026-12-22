@@ -24,6 +24,10 @@ public class Sources
 
 	private const string Burmese1957Base = "01 - Burmese-CST/1957 edition";
 	private const string Burmese2010Base = "01 - Burmese-CST/2010 edition";
+	// The two editions added on 2026-12-22 (#1255) use the 1957 edition's file names, so their entries use the 1957
+	// file-name constants. The 2014-2016 folders have the 1957 names too.
+	private const string Burmese2014Base = "01 - Burmese-CST/2014-2016 edition";
+	private const string Burmese2024Base = "01 - Burmese-CST/2024-2025 edition";
 
 	// 1957 edition subdirectories
 	private const string MulaVinaya1957 = "1 - Mula - Vinaya";
@@ -46,6 +50,10 @@ public class Sources
 	private static string Burmese1957Atthakatha => $"{Burmese1957Base}/{Atthakatha1957}";
 	private static string Burmese1957Tika => $"{Burmese1957Base}/{Tika1957}";
 	private static string Burmese2010Mula => $"{Burmese2010Base}/{Mula2010}";
+	private static string Burmese2014Vinaya => $"{Burmese2014Base}/{MulaVinaya1957}";
+	private static string Burmese2014Sutta => $"{Burmese2014Base}/{MulaSutta1957}";
+	private static string Burmese2014Abhidhamma => $"{Burmese2014Base}/{MulaAbhidhamma1957}";
+	private static string Burmese2024Atthakatha => $"{Burmese2024Base}/Atthakatha";
 	private static string BurmeseAnyaVisuddhimagga => $"{BurmeseAnyaBase}/{Anya_Visuddhimagga}";
 	// Anya groups 2–9 (folder names copied byte-for-byte from SharePoint). (#418)
 	private static string BurmeseAnyaSangayana => $"{BurmeseAnyaBase}/2. Saṅgāyana-puccha vissajjanā";
@@ -501,6 +509,9 @@ public class Sources
 		addSource("s0101a.att.xml", SourceType.Burmese1957, 16, $"{Burmese1957Atthakatha}/{Att_DN_Silakkhandhavagga_1957}");
 		addSource("s0102a.att.xml", SourceType.Burmese1957, 9, $"{Burmese1957Atthakatha}/{Att_DN_Mahavagga_1957}");
 		addSource("s0103a.att.xml", SourceType.Burmese1957, 9, $"{Burmese1957Atthakatha}/{Att_DN_Pathikavagga_1957}");
+		// Print 1 is PDF 10: the page numbers in the PDF's text layer give the same offset on all 273 pages that have a
+		// readable one, to the end of the book (2026-12-22).
+		addSource("s0103a.att.xml", SourceType.Burmese2024, 10, $"{Burmese2024Atthakatha}/{Att_DN_Pathikavagga_1957}");
 
 		// --- MN Atthakatha ---
 		addSource("s0201a.att.xml", SourceType.Burmese1957, 16, $"{Burmese1957Atthakatha}/{Att_MN_Mulapannasa1_1957}");
@@ -1278,21 +1289,49 @@ public class Sources
 		return null;
 	}
 
+	/// <summary>Which edition a source PDF is from. Each has a row in <see cref="editions"/>.</summary>
 	public enum SourceType
 	{
 		Burmese1957,
 		Burmese2010,
 		VriPrint,
 		// Anya (extra-canonical) texts have a single Burmese source set that is NOT split into dated
-		// editions (see _Source/01 - Burmese-CST/Anya, a sibling of the "1957 edition" / "2010 edition"
-		// folders). They surface as a single "PDF" button rather than "1957" / "2010". (#418)
-		BurmeseAnya
+		// editions (see _Source/01 - Burmese-CST/Anya, a sibling of the dated editions' folders). (#418)
+		BurmeseAnya,
+		Burmese2014,
+		Burmese2024
 	}
 
-	// Fixed display order of a book's sources in the Sources menu: dated editions first, then the undated Anya PDF.
-	// [fsnow, 2026-12-17] "1957 should be first in the list" (#1214)
-	private static readonly SourceType[] sourceOrder =
-		{ SourceType.Burmese1957, SourceType.Burmese2010, SourceType.VriPrint, SourceType.BurmeseAnya };
+	/// <summary>
+	/// An edition's names. <paramref name="Label"/> is the short name, which the Local API takes in lower case;
+	/// <paramref name="MenuLabel"/> is its item in the book toolbar's Sources menu; <paramref name="PaneTitle"/> is
+	/// the PDF pane's title before its PDF loads.
+	/// </summary>
+	private sealed record Edition(SourceType Type, string Label, string MenuLabel, string PaneTitle);
+
+	/// <summary>
+	/// The source editions, in the order a book lists them: the Sources menu, the local API's default source, and
+	/// View Source (a book's first) and View Second Source. To add an edition, add its <see cref="SourceType"/> and
+	/// its row here, then map its PDFs with addSource; a book lists the editions it is mapped to. [fsnow, 2026-12-22]
+	/// "Can we change how the menu works so that it is driven off of config only?" (#1255)
+	/// <para>[fsnow, 2026-12-17] "1957 should be first in the list", and the long menu names (#1214).</para>
+	/// </summary>
+	private static readonly Edition[] editions =
+	{
+		new(SourceType.Burmese1957, "1957", "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 1957"),
+		new(SourceType.Burmese2010, "2010", "2010 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 2010"),
+		new(SourceType.Burmese2014, "2014", "2014-2016 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 2014-2016"),
+		new(SourceType.Burmese2024, "2024", "2024-2025 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 2024-2025"),
+		new(SourceType.VriPrint, "VRI", "VRI print", "VRI Print"),
+		new(SourceType.BurmeseAnya, "PDF", "Myanmar print", "Source PDF"),
+	};
+
+	private static Edition EditionOf(SourceType sourceType) =>
+		Array.Find(editions, e => e.Type == sourceType)
+			?? throw new ArgumentOutOfRangeException(nameof(sourceType), sourceType, "No row in Sources.editions");
+
+	/// <summary>Every edition, in display order.</summary>
+	public static IReadOnlyList<SourceType> AllSourceTypes { get; } = Array.ConvertAll(editions, e => e.Type);
 
 	/// <summary>
 	/// The source editions available for a book, in display order. Empty if the book has no source PDF.
@@ -1303,36 +1342,24 @@ public class Sources
 		if (!sourcesMap.TryGetValue(filename, out var d))
 			return System.Array.Empty<SourceType>();
 		var result = new List<SourceType>();
-		foreach (var st in sourceOrder)
-			if (d.ContainsKey(st))
-				result.Add(st);
+		foreach (var e in editions)
+			if (d.ContainsKey(e.Type))
+				result.Add(e.Type);
 		return result;
 	}
 
-	/// <summary>
-	/// The source's name in the book toolbar's Sources menu (#1214). [fsnow, 2026-12-17] chose the long names.
-	/// </summary>
-	public static string GetSourceMenuLabel(SourceType sourceType) => sourceType switch
-	{
-		SourceType.Burmese1957 => "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)",
-		SourceType.Burmese2010 => "2010 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)",
-		SourceType.VriPrint => "VRI print",
-		SourceType.BurmeseAnya => "Myanmar print",
-		_ => sourceType.ToString()
-	};
+	/// <summary>The source's name in the book toolbar's Sources menu (#1214).</summary>
+	public static string GetSourceMenuLabel(SourceType sourceType) => EditionOf(sourceType).MenuLabel;
 
-	/// <summary>
-	/// Short name for a source type ("1957" / "2010" / "VRI" / "PDF"): the Local API's source names (lower-cased)
-	/// and the native menu's View Source items.
-	/// </summary>
-	public static string GetSourceLabel(SourceType sourceType) => sourceType switch
-	{
-		SourceType.Burmese1957 => "1957",
-		SourceType.Burmese2010 => "2010",
-		SourceType.VriPrint => "VRI",
-		SourceType.BurmeseAnya => "PDF",
-		_ => sourceType.ToString()
-	};
+	/// <summary>Short name for a source type ("1957", "PDF"): the Local API's source names, there in lower case.</summary>
+	public static string GetSourceLabel(SourceType sourceType) => EditionOf(sourceType).Label;
+
+	/// <summary>The PDF pane's title for a source type, until the PDF's own name is known.</summary>
+	public static string GetSourcePaneTitle(SourceType sourceType) => EditionOf(sourceType).PaneTitle;
+
+	/// <summary>The source type with this short name, in any case, or null.</summary>
+	public static SourceType? FindSourceType(string label) =>
+		Array.Find(editions, e => string.Equals(e.Label, label.Trim(), StringComparison.OrdinalIgnoreCase))?.Type;
 
 	public class Source
 	{

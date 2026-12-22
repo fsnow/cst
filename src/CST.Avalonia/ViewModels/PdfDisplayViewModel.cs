@@ -118,7 +118,7 @@ namespace CST.Avalonia.ViewModels
                 Id = $"Pdf_{bookFilename}_{sourceType}_{Guid.NewGuid():N}";
             }
             // The PDF page is known only once the PDF is fetched (LoadPdfAsync sets the title then).
-            Title = GetSourceTypeName(sourceType);
+            Title = Sources.GetSourcePaneTitle(sourceType);
             CanClose = true;
             // A PDF tab floats into its own window like a book (#419). Everything the float depends on
             // already handles this type: SplitToWindow disposes the live browser before the move,
@@ -195,7 +195,17 @@ namespace CST.Avalonia.ViewModels
             set => this.RaiseAndSetIfChanged(ref _pdfLocalPath, value);
         }
 
-        public string SourceTypeName => GetSourceTypeName(_sourceType);
+        /// <summary>
+        /// The tab's title once its PDF has loaded. A book with several editions gets the edition's short name too:
+        /// the 2014-2016 and 2024-2025 PDFs have the 1957 file names, so the file name alone doesn't tell the
+        /// tabs apart (#1255). <paramref name="bookFilename"/> is null for a PDF opened by its own path.
+        /// </summary>
+        internal static string LoadedTitle(string pdfName, int pdfPage, string? bookFilename, Sources.SourceType sourceType) =>
+            bookFilename != null && Sources.Inst.GetAvailableSources(bookFilename).Count > 1
+                ? $"{pdfName} ({Sources.GetSourceLabel(sourceType)}) - Page {pdfPage}"
+                : $"{pdfName} - Page {pdfPage}";
+
+        public string SourceTypeName => Sources.GetSourcePaneTitle(_sourceType);
 
         /// <summary>The SharePoint path of the PDF this tab shows. Before any load has finished, the one asked
         /// for: by path, or by its book's mapping. Null if neither is known. (#1190)</summary>
@@ -350,7 +360,8 @@ namespace CST.Avalonia.ViewModels
                 _shownSharePointPath = sharePointPath;
                 _shownPdfPage = pdfPage;
 
-                Title = $"{Path.GetFileNameWithoutExtension(localPath)} - Page {pdfPage}";
+                Title = LoadedTitle(Path.GetFileNameWithoutExtension(localPath), pdfPage,
+                    _sharePointPath == null ? _bookFilename : null, _sourceType);
                 StatusText = $"{SourceTypeName} - Page {pdfPage}";
                 IsLoading = false;
 
@@ -420,18 +431,6 @@ namespace CST.Avalonia.ViewModels
 
         internal static string BuildPdfUrl(string localPath, int page, int reload = 0)
             => new Uri(localPath).AbsoluteUri + (reload > 0 ? $"?v={reload}" : "") + $"#page={page}&navpanes=0";
-
-        private static string GetSourceTypeName(Sources.SourceType sourceType)
-        {
-            return sourceType switch
-            {
-                Sources.SourceType.Burmese1957 => "Burmese 1957",
-                Sources.SourceType.Burmese2010 => "Burmese 2010",
-                Sources.SourceType.VriPrint => "VRI Print",
-                Sources.SourceType.BurmeseAnya => "Source PDF",
-                _ => sourceType.ToString()
-            };
-        }
 
         #endregion
     }

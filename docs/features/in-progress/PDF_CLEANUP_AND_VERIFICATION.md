@@ -25,6 +25,9 @@ There are currently **156+ XML books mapped** to their corresponding PDFs in `sr
 │   └── 5 - Tika_/                (13 PDFs)
 ├── 2010 edition/
 │   └── Mula/                     (40 PDFs)
+├── 2014-2016 edition/            (40 PDFs, mula; 1957 folder and file names; none mapped yet, #1255)
+├── 2024-2025 edition/
+│   └── Atthakatha/               (51 PDFs, mostly 1957 file names; one mapped, #1255)
 └── Anya/
     └── 1. Visuddhimagga/          (5 PDFs)
 ```

@@ -2204,8 +2204,8 @@ namespace CST.Avalonia.ViewModels
         private readonly List<Sources.SourceType> _pendingSourceRequests = new();
         private IDisposable? _pendingSourceSubscription;
 
-        // secondary=false → the book's primary source (Cmd+E): "1957" for canonical, "PDF" for Anya.
-        // secondary=true  → its secondary source (Shift+Cmd+E): "2010" where present, else a no-op.
+        // secondary=false → the book's first source (Cmd+E), in the order of Sources' editions table.
+        // secondary=true  → its second source (Shift+Cmd+E), else a no-op. Others are in the Sources menu.
         public void RequestShowSource(bool secondary)
         {
             var sources = Sources.Inst.GetAvailableSources(_book.FileName);

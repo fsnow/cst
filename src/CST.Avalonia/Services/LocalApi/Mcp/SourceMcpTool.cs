@@ -22,7 +22,7 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             SourceService service,
             [Description("Book id (or give 'pdf' instead): the file name, e.g. 's0101m.mul.xml', or the part before its first dot, e.g. 's0101m'.")]
             string? bookId = null,
-            [Description("Which source PDF: '1957', '2010', 'vri' or 'pdf' (the single PDF of a non-canonical text). "
+            [Description("Which source PDF: '1957', '2010', '2014', '2024', 'vri' or 'pdf' (the single PDF of a non-canonical text). "
                 + "Omit for the book's first one.")]
             string? source = null,
             [Description("A book page in the numbering the PDF counts in (Myanmar for almost every book): '120', "

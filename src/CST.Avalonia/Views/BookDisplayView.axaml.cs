@@ -187,19 +187,19 @@ public partial class BookDisplayView : UserControl
             return;
         }
 
-        // Check for Option+1 or Alt+1 (View Source - Burmese 1957)
+        // Check for Option+1 or Alt+1 (View Source - the book's first source)
         if (e.Key == Key.D1 && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
-            _logger.Debug("*** VIEW SOURCE 1957 SHORTCUT DETECTED IN BookDisplayView ***");
+            _logger.Debug("*** VIEW SOURCE (FIRST) SHORTCUT DETECTED IN BookDisplayView ***");
             e.Handled = true; // Prevent further processing
             _viewModel?.RequestShowSource(secondary: false);
             return;
         }
 
-        // Check for Option+2 or Alt+2 (View Source - Burmese 2010)
+        // Check for Option+2 or Alt+2 (View Source - its second source)
         if (e.Key == Key.D2 && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
-            _logger.Debug("*** VIEW SOURCE 2010 SHORTCUT DETECTED IN BookDisplayView ***");
+            _logger.Debug("*** VIEW SOURCE (SECOND) SHORTCUT DETECTED IN BookDisplayView ***");
             e.Handled = true; // Prevent further processing
             _viewModel?.RequestShowSource(secondary: true);
             return;
@@ -3336,8 +3336,8 @@ public partial class BookDisplayView : UserControl
                 _logger.Error("Error processing select all request from JavaScript | {Details}", ex.Message);
             }
         }
-        // Check for View Source 1957 request from JavaScript
-        else if (title != null && title.StartsWith("CST_VIEW_SOURCE_1957:"))
+        // Check for View Source (first) request from JavaScript
+        else if (title != null && title.StartsWith("CST_VIEW_SOURCE_FIRST:"))
         {
             try
             {
@@ -3346,7 +3346,7 @@ public partial class BookDisplayView : UserControl
 
                 if (messageTabId == _tabId)
                 {
-                    _logger.Debug("*** VIEW SOURCE 1957 REQUESTED FROM JAVASCRIPT ***");
+                    _logger.Debug("*** VIEW SOURCE (FIRST) REQUESTED FROM JAVASCRIPT ***");
                     // OnTitleChanged runs on the CEF thread; the command mutates the dock layout, so it
                     // must run on the UI thread. (BOOK-2)
                     Dispatcher.UIThread.Post(() => _viewModel?.RequestShowSource(secondary: false));
@@ -3354,11 +3354,11 @@ public partial class BookDisplayView : UserControl
             }
             catch (Exception ex)
             {
-                _logger.Error("Error processing View Source 1957 request from JavaScript | {Details}", ex.Message);
+                _logger.Error("Error processing View Source (first) request from JavaScript | {Details}", ex.Message);
             }
         }
-        // Check for View Source 2010 request from JavaScript
-        else if (title != null && title.StartsWith("CST_VIEW_SOURCE_2010:"))
+        // Check for View Source (second) request from JavaScript
+        else if (title != null && title.StartsWith("CST_VIEW_SOURCE_SECOND:"))
         {
             try
             {
@@ -3367,7 +3367,7 @@ public partial class BookDisplayView : UserControl
 
                 if (messageTabId == _tabId)
                 {
-                    _logger.Debug("*** VIEW SOURCE 2010 REQUESTED FROM JAVASCRIPT ***");
+                    _logger.Debug("*** VIEW SOURCE (SECOND) REQUESTED FROM JAVASCRIPT ***");
                     // OnTitleChanged runs on the CEF thread; the command mutates the dock layout, so it
                     // must run on the UI thread. (BOOK-2)
                     Dispatcher.UIThread.Post(() => _viewModel?.RequestShowSource(secondary: true));
@@ -3375,7 +3375,7 @@ public partial class BookDisplayView : UserControl
             }
             catch (Exception ex)
             {
-                _logger.Error("Error processing View Source 2010 request from JavaScript | {Details}", ex.Message);
+                _logger.Error("Error processing View Source (second) request from JavaScript | {Details}", ex.Message);
             }
         }
         // #110: Close Tab requested from JavaScript (⌘W while the book WebView has focus).
@@ -3613,22 +3613,22 @@ public partial class BookDisplayView : UserControl
                                     return false;
                                 }
 
-                                // Check for Shift+Ctrl+E or Shift+Cmd+E (View Source 2010)
+                                // Check for Shift+Ctrl+E or Shift+Cmd+E (View Source (second))
                                 // Must check before Cmd+E since both involve 'e' key
                                 if ((event.key === 'E' || event.key === 'e') && event.shiftKey && (event.metaKey || event.ctrlKey)) {
-                                    window.cstLogger.log('DEBUG', 'View Source 2010 shortcut detected in JavaScript');
+                                    window.cstLogger.log('DEBUG', 'View Source (second) shortcut detected in JavaScript');
                                     event.preventDefault();
                                     event.stopPropagation();
-                                    document.title = 'CST_VIEW_SOURCE_2010:|TAB:{_tabId}|SEQ:' + (window.__cstTitleSeq = (window.__cstTitleSeq || 0) + 1);
+                                    document.title = 'CST_VIEW_SOURCE_SECOND:|TAB:{_tabId}|SEQ:' + (window.__cstTitleSeq = (window.__cstTitleSeq || 0) + 1);
                                     return false;
                                 }
 
-                                // Check for Ctrl+E or Cmd+E (View Source 1957) - without Shift
+                                // Check for Ctrl+E or Cmd+E (View Source (first)) - without Shift
                                 if (event.key === 'e' && !event.shiftKey && (event.metaKey || event.ctrlKey)) {
-                                    window.cstLogger.log('DEBUG', 'View Source 1957 shortcut detected in JavaScript');
+                                    window.cstLogger.log('DEBUG', 'View Source (first) shortcut detected in JavaScript');
                                     event.preventDefault();
                                     event.stopPropagation();
-                                    document.title = 'CST_VIEW_SOURCE_1957:|TAB:{_tabId}|SEQ:' + (window.__cstTitleSeq = (window.__cstTitleSeq || 0) + 1);
+                                    document.title = 'CST_VIEW_SOURCE_FIRST:|TAB:{_tabId}|SEQ:' + (window.__cstTitleSeq = (window.__cstTitleSeq || 0) + 1);
                                     return false;
                                 }
 
