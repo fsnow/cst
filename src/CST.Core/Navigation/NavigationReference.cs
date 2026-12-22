@@ -27,8 +27,13 @@ namespace CST.Navigation
         /// <summary>
         /// A page in a specific edition. <paramref name="Volume"/> may be null; the resolver then resolves
         /// it from the catalog when available, otherwise defaults to volume 0.
+        ///
+        /// <para><paramref name="Division"/> is the id of the book div holding the page break, as the page anchor's
+        /// <c>data-div</c> gives it. A book that holds several texts may number each from page 1 (abh02t, abh06t,
+        /// abh09t), so without it a page is the first text's. Null: the first break with that number. (#1229)</para>
         /// </summary>
-        public sealed record Page(PageEdition Edition, int Number, int? Volume = null) : NavigationReference;
+        public sealed record Page(PageEdition Edition, int Number, int? Volume = null, string? Division = null)
+            : NavigationReference;
 
         /// <summary>
         /// A verse (or passage) by the number the app gives it, in a book with neither paragraph numbers nor

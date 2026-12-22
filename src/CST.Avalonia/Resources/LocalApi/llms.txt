@@ -327,9 +327,21 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   gathered, so the same position answers differently per task). NOTE the body carries ONLY what a user would
   choose: the book, position and selection come from the LIVE reader, not from you - to preview a specific
   passage, drive the reader with `/v1/navigate` first (which needs the remote-control permission described
-  above), then call this. Where the reader shows no paragraph number (a book with none), the window is
-  read from the page on screen: it opens at the start of the paragraph that page's break falls in, runs for the
-  normal budget, and the normalized reference names the range of pages it covers (e.g. `Myanmar pages 22-24`).
+  above), then call this. The window is read from whichever anchor is nearer the top of the view, measured in
+  the page: the last paragraph number above it, or the last page break. Where it is the page (a book with no
+  paragraph numbers, or a numbered paragraph that began above that break), the window opens at the start of the
+  paragraph that page's break falls in and runs for the normal budget. Its normalized reference is then that
+  paragraph where it is numbered, or where it is in the verses directly under a number standing alone
+  (e.g. `paragraph 640`);
+  the page on screen and the last numbered paragraph before it in the same section, where the window opens in
+  unnumbered text (e.g. `Myanmar page 2.118, after paragraph 640`); or the page alone where no numbered paragraph
+  precedes it in its section, with the text it is in where it is inside one, as paragraph citations carry theirs
+  (e.g. `Myanmar page 50 (abh3)`). At a section's heading the reader is placed by that section's first paragraph or
+  page break on screen.
+  In a book with no paragraph numbers at all it names the range of pages the window covers (e.g.
+  `Myanmar pages 22-24`). "after paragraph N" says only that N is the last number before the passage, not that
+  the passage is paragraph N; the pages the window covers are always in `pages`. A selection is placed the same
+  way, from its own paragraph and page.
   A book with neither paragraph numbers nor page breaks is read from the verse on screen, and the normalized
   reference names the verses the window covers: the book's printed verse numbers where it has them (e.g.
   `verses 310-318`), otherwise numbers the app counts, by chapter where the book has chapters, marked as such

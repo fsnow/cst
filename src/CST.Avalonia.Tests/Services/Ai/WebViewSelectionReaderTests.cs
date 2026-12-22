@@ -224,7 +224,7 @@ public class WebViewSelectionReaderTests
     [Fact]
     public void The_script_ends_in_a_top_level_return()
     {
-        Assert.Matches(new Regex(@"\breturn JSON\.stringify\(\{ t: text, p: para, s: section, v: verse \}\);\s*$"), WebViewSelectionReader.Script);
+        Assert.Matches(new Regex(@"\breturn JSON\.stringify\(\{ t: text, p: para, s: section, v: verse, g: pages \}\);\s*$"), WebViewSelectionReader.Script);
         Assert.DoesNotMatch(new Regex(@"^\s*\(function"), WebViewSelectionReader.Script);
     }
 

@@ -150,6 +150,25 @@ Design rules, each load-bearing:
 rendered by us from `CitationRef` — never parsed back out of model output. A model that garbles the citation in
 its prose cannot produce a false citation in the UI.
 
+**Where the passage is (#1194, #1229).** [fsnow, 2026-12-21] chose "Nearest anchor": the passage is read from
+whichever is nearer the top of the view, the last numbered paragraph above it or the last page break, measured in
+the page at one offset (`TopOfView`, from the status tick; the status bar's own readouts measure at different
+offsets and look down at a section start, so they are only the fallback). At a section's heading, where the
+heading pushes the section's first paragraph below the top, the first paragraph mark or page anchor of that section on
+screen is taken instead, as the status bar's page readout looks down at a section start (#542). A selection is placed the same way from
+its own anchors. A page carries the book div it is in, so a book whose texts each number their pages from 1 is read
+in the right text. The citation then takes one of three forms (`PassageTool.DescribeAtPage`), accepted by [fsnow,
+2026-12-21] ("Yes"), with two later choices of his: verses under a hangnum number count as inside it ("Inside ¶N"),
+and the page named is the one on screen, not the range the window covers ("The page on screen").
+
+| The window opens… | Citation |
+|---|---|
+| inside numbered paragraph N, or in the run of verses directly under a hangnum N | `paragraph N`, as before |
+| in unnumbered text after paragraph N, in the same section | `Myanmar page 2.118, after paragraph 640` |
+| before any numbered paragraph in its section | `Myanmar page 50`, with its text (book div) where it is in one |
+
+A book with no paragraph numbers keeps the page range it has been cited by since #1193.
+
 ### 3.1 Selection is a pipeline, not a field
 
 The selection is the one input that genuinely is scraped from the DOM, and it needs real work before it is
