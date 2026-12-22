@@ -13,7 +13,9 @@ namespace CST.Avalonia.Tests.Conversion;
 /// au as o + asat), Tibetan (stacking, tsheg) and Khmer (coeng). (#1049 review)
 ///
 /// <para><see cref="ConverterEquivalenceTests"/> only checks that the fast and reference paths agree, so a
-/// rule that misreads real text in BOTH paths would pass it. This one would not. Joiners are compared
+/// rule that misreads real text in BOTH paths would pass it. This one would not - except where the reverse
+/// converter folds two forms into one, as Mymr2Deva does tall and short aa (#1252), so the choice between
+/// them is guarded by MyanmarTallAaTests instead. Joiners are compared
 /// stripped (the converters drop and re-insert them by their own rules), and the Devanagari abbreviation
 /// sign U+0970 by the "." these scripts write for it. No-ops when the corpus is absent.</para>
 /// </summary>
