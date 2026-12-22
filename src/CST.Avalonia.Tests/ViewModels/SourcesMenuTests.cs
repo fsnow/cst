@@ -55,6 +55,93 @@ public class SourcesMenuTests
     }
 
     [Fact]
+    public void An_atthakatha_in_the_2024_edition_lists_it_after_1957()
+    {
+        var vm = Open("s0103a.att.xml");
+
+        Assert.Equal(
+            new[] { "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "2024-2025 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)" },
+            vm.AvailableSources.Select(s => s.Label));
+
+        // Read from the PDF's text layer (2026-12-22): print 1 is PDF 10, print 251, the book's last page, PDF 260.
+        var source = Sources.Inst.GetSource("s0103a.att.xml", Sources.SourceType.Burmese2024)!;
+        Assert.Equal(10, source.PdfPageFor(1));
+        Assert.Equal(260, source.PdfPageFor(251));
+    }
+
+    [Fact]
+    public void A_book_with_several_editions_names_the_edition_in_the_PDF_tab_title()
+    {
+        // The 1957 and 2024 PDFs have the same file name (#1255).
+        Assert.Equal("x (1957) - Page 9", PdfDisplayViewModel.LoadedTitle("x", 9, "s0103a.att.xml", Sources.SourceType.Burmese1957));
+        Assert.Equal("x (2024) - Page 10", PdfDisplayViewModel.LoadedTitle("x", 10, "s0103a.att.xml", Sources.SourceType.Burmese2024));
+        Assert.Equal("x - Page 2", PdfDisplayViewModel.LoadedTitle("x", 2, "e0704n.nrf.xml", Sources.SourceType.BurmeseAnya));
+        Assert.Equal("x - Page 2", PdfDisplayViewModel.LoadedTitle("x", 2, null, Sources.SourceType.Burmese1957));
+    }
+
+    [Theory]
+    [InlineData(Sources.SourceType.Burmese1957, "01 - Burmese-CST/1957 edition/")]
+    [InlineData(Sources.SourceType.Burmese2010, "01 - Burmese-CST/2010 edition/")]
+    [InlineData(Sources.SourceType.Burmese2014, "01 - Burmese-CST/2014-2016 edition/")]
+    [InlineData(Sources.SourceType.Burmese2024, "01 - Burmese-CST/2024-2025 edition/")]
+    [InlineData(Sources.SourceType.BurmeseAnya, "01 - Burmese-CST/Anya/")]
+    public void Every_PDF_of_an_edition_is_in_that_editions_folder(Sources.SourceType edition, string folder)
+    {
+        // The editions share file names, so a mapping with the wrong folder opens another edition's PDF (#1255).
+        var wrong = Books.Inst
+            .Select(b => (b.FileName, Source: Sources.Inst.GetSource(b.FileName, edition)))
+            .Where(x => x.Source != null)
+            .SelectMany(x => x.Source!.AllPdfs.Select(p => (x.FileName, p.Path)))
+            .Where(x => !x.Path.StartsWith(folder, System.StringComparison.Ordinal));
+
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void Every_edition_has_one_row_in_the_table()
+    {
+        // The order here is the order of the Sources menu (#1255).
+        Assert.Equal(
+            new[]
+            {
+                Sources.SourceType.Burmese1957, Sources.SourceType.Burmese2010, Sources.SourceType.Burmese2014,
+                Sources.SourceType.Burmese2024, Sources.SourceType.VriPrint, Sources.SourceType.BurmeseAnya,
+            },
+            Sources.AllSourceTypes);
+        Assert.Equal(System.Enum.GetValues<Sources.SourceType>().OrderBy(t => t), Sources.AllSourceTypes.OrderBy(t => t));
+        Assert.All(Sources.AllSourceTypes, t =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(Sources.GetSourceMenuLabel(t)));
+            Assert.False(string.IsNullOrWhiteSpace(Sources.GetSourcePaneTitle(t)));
+            // A short name finds its own edition, so no two editions share one.
+            Assert.Equal(t, Sources.FindSourceType(Sources.GetSourceLabel(t).ToLowerInvariant()));
+        });
+        Assert.Null(Sources.FindSourceType("1999"));
+    }
+
+    [Fact]
+    public void Every_edition_is_named_in_the_API_documentation()
+    {
+        var assembly = typeof(CST.Avalonia.Services.LocalApi.SourceService).Assembly;
+        using var stream = assembly.GetManifestResourceStream(
+            assembly.GetManifestResourceNames().Single(n => n.EndsWith("llms.txt")))!;
+        var docs = new System.IO.StreamReader(stream).ReadToEnd();
+        var mcp = string.Join(" ", assembly.GetTypes()
+            .Where(t => t.Name == "SourceMcpTool")
+            .SelectMany(t => t.GetMethods())
+            .SelectMany(m => m.GetParameters())
+            .SelectMany(p => p.GetCustomAttributes(typeof(System.ComponentModel.DescriptionAttribute), false))
+            .Cast<System.ComponentModel.DescriptionAttribute>().Select(d => d.Description));
+
+        Assert.All(Sources.AllSourceTypes, t =>
+        {
+            var name = Sources.GetSourceLabel(t).ToLowerInvariant();
+            Assert.Contains($"`{name}`", docs);
+            Assert.Contains($"'{name}'", mcp);
+        });
+    }
+
+    [Fact]
     public void The_Local_API_keeps_the_short_source_names()
     {
         // The menu's long names are for people; /v1/source still takes 1957, 2010, vri and pdf.

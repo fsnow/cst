@@ -47,7 +47,7 @@ Get the [latest release](https://github.com/fsnow/cst/releases/latest):
 Print a whole book, or print the current selection.
 
 ### Source Texts (View Source PDF)
-- **Burmese edition PDFs**: the 1957 and 2010 editions, plus the extra-canonical (Anya) texts, in dockable tabs — downloaded on demand and kept locally
+- **Burmese edition PDFs**: the dated editions, plus the extra-canonical (Anya) texts, in dockable tabs — downloaded on demand and kept locally
 - **Context-Aware Navigation**: opens the PDF at the page matching your position in the rendered book
 - Each book offers only the editions it actually has
 

@@ -3826,7 +3826,7 @@ namespace CST.Avalonia.Services
                     OpenBook(linkedBook, anchorForLinked);
                 };
 
-                // View Source PDF buttons (1957 / 2010) — same reasoning as OpenBookRequested above.
+                // View Source PDFs — same reasoning as OpenBookRequested above.
                 bookViewModel.OpenPdfRequested += (bookFilename, sourceType, volume, division, printPage) =>
                 {
                     _logger.Information("OpenPdfRequested event fired for book: {BookFile}, source: {SourceType}, volume {Volume}, div {Division}, print page: {Page}",

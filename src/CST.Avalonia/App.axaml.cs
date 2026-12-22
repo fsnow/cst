@@ -2115,8 +2115,8 @@ public partial class App : Application
             var shortcuts = new (KeyGesture Gesture, Action Invoke)[]
             {
                 (PlatformGesture.Parse("g"),        () => OnGoToMenuItemClickFromFloatingWindow(window)),
-                (PlatformGesture.Parse("e"),        () => OnViewSourceFromFloatingWindow(window, source2010: false)),
-                (PlatformGesture.Parse("shift+e"),  () => OnViewSourceFromFloatingWindow(window, source2010: true)),
+                (PlatformGesture.Parse("e"),        () => OnViewSourceFromFloatingWindow(window, secondary: false)),
+                (PlatformGesture.Parse("shift+e"),  () => OnViewSourceFromFloatingWindow(window, secondary: true)),
                 (PlatformGesture.Parse("d"),        () => _ = SimpleTabbedWindow.LookUpInDictionaryAsync(FindActiveBookInFloatingWindow(window))),
                 // #570: F is Find in Page; Search for Selection moves to Shift+F.
                 (PlatformGesture.Parse("f"),        () => FindActiveBookInFloatingWindow(window)?.BookDisplayControl?.ShowFindBar()),
@@ -2252,10 +2252,10 @@ public partial class App : Application
             };
 
             // View Source as app-level shortcuts so they work without the WebView having focus. (Cmd+E/Shift+Cmd+E)
-            var viewSource1957Item = new NativeMenuItem { Header = "View Source", Gesture = PlatformGesture.Parse("E") };
-            viewSource1957Item.Click += (s, e) => OnViewSourceFromFloatingWindow(window, source2010: false);
-            var viewSource2010Item = new NativeMenuItem { Header = "View Source (2010 ed.)", Gesture = PlatformGesture.Parse("Shift+E") };
-            viewSource2010Item.Click += (s, e) => OnViewSourceFromFloatingWindow(window, source2010: true);
+            var viewSourceItem = new NativeMenuItem { Header = "View Source", Gesture = PlatformGesture.Parse("E") };
+            viewSourceItem.Click += (s, e) => OnViewSourceFromFloatingWindow(window, secondary: false);
+            var viewSecondSourceItem = new NativeMenuItem { Header = "View Second Source", Gesture = PlatformGesture.Parse("Shift+E") };
+            viewSecondSourceItem.Click += (s, e) => OnViewSourceFromFloatingWindow(window, secondary: true);
 
             // #448: Look Up in Dictionary (Cmd+D) and Search for Selection (Cmd+F). These were declared only
             // in the main window's Tools menu, and macOS shows the menu bar of whichever window is active —
@@ -2277,8 +2277,8 @@ public partial class App : Application
             toolsMenu.Add(lookUpItem);
             toolsMenu.Add(findInPageItem);
             toolsMenu.Add(searchSelectionItem);
-            toolsMenu.Add(viewSource1957Item);
-            toolsMenu.Add(viewSource2010Item);
+            toolsMenu.Add(viewSourceItem);
+            toolsMenu.Add(viewSecondSourceItem);
 
             // #110: File > Close Tab (⌘W) — closes the active document tab in this floating window.
             var closeTabItem = new NativeMenuItem { Header = "Close Tab", Gesture = PlatformGesture.Parse("W") };
@@ -2734,7 +2734,7 @@ public partial class App : Application
         }
     }
 
-    // View Source (Cmd+E = 1957, Shift+Cmd+E = 2010) for the active book in a floating window, so the
+    // View Source (Cmd+E = its first source, Shift+Cmd+E = its second) for the active book in a floating window, so the
     // shortcut works without the book's WebView having focus (previously only a JS keydown handled it).
     // #110: ⌘W in a floating window closes its active document tab (book or PDF). Uses the same close path
     // as the main window (SimpleTabbedWindow.CloseDockableIfClosable) — skips a non-closable tab; a float
@@ -2767,7 +2767,7 @@ public partial class App : Application
         }
     }
 
-    private void OnViewSourceFromFloatingWindow(Window floatingWindow, bool source2010)
+    private void OnViewSourceFromFloatingWindow(Window floatingWindow, bool secondary)
     {
         try
         {
@@ -2778,10 +2778,10 @@ public partial class App : Application
                         TryGetService<ActiveDocumentTracker>()?.Recent) is BookDisplayViewModel bookViewModel)
                 {
                     Log.Information("View Source ({Edition}) via floating-window menu for book: {BookFile}",
-                        source2010 ? "2010" : "1957", bookViewModel.Book.FileName);
+                        secondary ? "second source" : "first source", bookViewModel.Book.FileName);
                     // Queue-intent (see BookDisplayViewModel.RequestShowSource): fire now if the Myanmar page
                     // is resolved, else once it resolves, so a mid-recalc shortcut isn't a silent no-op.
-                    bookViewModel.RequestShowSource(source2010);
+                    bookViewModel.RequestShowSource(secondary);
                 }
             }
         }

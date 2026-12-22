@@ -9,7 +9,7 @@ namespace CST.Avalonia.Services.LocalApi;
 /// </summary>
 /// <param name="BookId">The book's file name or the part left of its first dot ("s0101m"); the same key as
 /// navigate's.</param>
-/// <param name="Source">"1957", "2010", "vri" or "pdf"; null for the book's first source in toolbar order.</param>
+/// <param name="Source">"1957", "2010", "2014", "2024", "vri" or "pdf"; null for the book's first source, in the order of its Sources menu.</param>
 /// <param name="Page">A book page in the numbering the PDF counts in: "120", "2.0120" or "M2.0120".</param>
 /// <param name="PdfPage">A PDF page, used as given. At most one of <paramref name="Page"/> and this.</param>
 /// <param name="Text">With <paramref name="Page"/>: the text of the book to find the page in, by the id of its book

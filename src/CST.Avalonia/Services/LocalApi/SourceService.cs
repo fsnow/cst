@@ -73,7 +73,8 @@ namespace CST.Avalonia.Services.LocalApi
                 sourceType = available[0];
             else if (ParseSource(req.Source) is not { } parsed)
                 return (SourceOutcome.InvalidRequest,
-                    Failed($"Unknown source '{req.Source}'. Use one of: 1957, 2010, vri, pdf."));
+                    Failed($"Unknown source '{req.Source}'. Use one of: " +
+                           string.Join(", ", Sources.AllSourceTypes.Select(Label)) + "."));
             else if (!available.Contains(parsed))
                 return (SourceOutcome.InvalidRequest,
                     Failed($"'{book.FileName}' has no {Label(parsed)} source PDF. It has: " +
@@ -264,15 +265,8 @@ namespace CST.Avalonia.Services.LocalApi
         private static string? WindowIdOf(SourceRequest req) =>
             string.IsNullOrWhiteSpace(req.WindowId) ? null : req.WindowId.Trim();
 
-        /// <summary>The source names the API takes: the toolbar labels, in lower case.</summary>
-        internal static Sources.SourceType? ParseSource(string text) => text.Trim().ToLowerInvariant() switch
-        {
-            "1957" => Sources.SourceType.Burmese1957,
-            "2010" => Sources.SourceType.Burmese2010,
-            "vri" => Sources.SourceType.VriPrint,
-            "pdf" => Sources.SourceType.BurmeseAnya,
-            _ => null
-        };
+        /// <summary>The source names the API takes: each edition's short name, in any case.</summary>
+        internal static Sources.SourceType? ParseSource(string text) => Sources.FindSourceType(text);
 
         internal static string Label(Sources.SourceType type) => Sources.GetSourceLabel(type).ToLowerInvariant();
 

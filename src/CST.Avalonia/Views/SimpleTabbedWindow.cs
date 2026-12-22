@@ -783,8 +783,8 @@ public partial class SimpleTabbedWindow : Window
             // Selection, which held F, moves to Shift+F.
             (PlatformGesture.Parse("f"),       () => OnFindInPageClick(this, EventArgs.Empty)),
             (PlatformGesture.Parse("shift+f"), () => OnSearchForSelectionClick(this, EventArgs.Empty)),
-            (PlatformGesture.Parse("e"),       () => OnViewSource1957Click(this, EventArgs.Empty)),
-            (PlatformGesture.Parse("shift+e"), () => OnViewSource2010Click(this, EventArgs.Empty)),
+            (PlatformGesture.Parse("e"),       () => OnViewSourceClick(this, EventArgs.Empty)),
+            (PlatformGesture.Parse("shift+e"), () => OnViewSecondSourceClick(this, EventArgs.Empty)),
             // #572 book zoom is NOT in this list — it is matched separately below, by physical key as well
             // as by produced character, because a non-Latin input source makes the KeyGesture route
             // unreliable. See ZoomKeys.
@@ -1337,11 +1337,11 @@ public partial class SimpleTabbedWindow : Window
         return s.Trim().Trim('.', ',', ';', ':', '!', '?', '"', '\'', '(', ')', '\u0964', '\u0965');
     }
 
-    // View Source (Cmd+E = 1957, Cmd+Shift+E = 2010) as app-level native-menu shortcuts, so they work
+    // View Source (Cmd+E = the book's first source, Cmd+Shift+E = its second) as app-level native-menu shortcuts, so they work
     // regardless of whether the book's WebView has focus. Previously only a JS keydown INSIDE the WebView
     // handled these, so they required browser focus.
-    private void OnViewSource1957Click(object? sender, EventArgs e) => TriggerViewSource(source2010: false);
-    private void OnViewSource2010Click(object? sender, EventArgs e) => TriggerViewSource(source2010: true);
+    private void OnViewSourceClick(object? sender, EventArgs e) => TriggerViewSource(secondary: false);
+    private void OnViewSecondSourceClick(object? sender, EventArgs e) => TriggerViewSource(secondary: true);
 
     // #110: ⌘W closes the active document tab in THIS window (main or floating routes here for the main
     // window; floating windows use App.OnCloseTabFromFloatingWindow). Resolves the active dockable the same
@@ -1433,7 +1433,7 @@ public partial class SimpleTabbedWindow : Window
         }
     }
 
-    private void TriggerViewSource(bool source2010)
+    private void TriggerViewSource(bool secondary)
     {
         try
         {
@@ -1447,10 +1447,10 @@ public partial class SimpleTabbedWindow : Window
                 return;
 
             _logger.Information("View Source ({Edition}) via menu/shortcut for book: {BookFile}",
-                source2010 ? "2010" : "1957", bookViewModel.Book.FileName);
+                secondary ? "second source" : "first source", bookViewModel.Book.FileName);
             // Queue-intent: fires now if the Myanmar page is resolved, else once it resolves (so a shortcut
             // pressed mid-recalc during fast UI sequences isn't a silent no-op). (#54 follow-up)
-            bookViewModel.RequestShowSource(source2010);
+            bookViewModel.RequestShowSource(secondary);
         }
         catch (Exception ex)
         {

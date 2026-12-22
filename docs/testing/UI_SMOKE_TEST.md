@@ -104,7 +104,7 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
   - [ ] Ctrl+G → Go To
   - [ ] Ctrl+C → Copy selection
   - [ ] Ctrl+A → Select All
-  - [ ] Alt+1 / Alt+2 → View Source (1957 / 2010)
+  - [ ] Ctrl+E / Ctrl+Shift+E → View Source / View Second Source (the first and second in the book's Sources menu)
   - [ ] Ctrl+D → Look Up ; Ctrl+F → Search for Selection
   - Notes (which worked / which didn't; was a book focused?): __________________________
 

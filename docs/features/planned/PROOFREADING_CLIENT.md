@@ -130,7 +130,7 @@ CST Reader finds the place again in the text it has:
 
 ### 3b. Which print to compare with
 
-[observed] A book can have up to four sources in `Sources.cs`: the 1957 and 2010 Burmese editions, the Añña scan, and the VRI print (`SourceType.VriPrint`).
+[observed] A book's sources are the rows of the editions table in `Sources.cs` that it is mapped to: the dated Burmese editions (1957, 2010, 2014-2016, 2024-2025), the Añña scan, and the VRI print (`SourceType.VriPrint`).
 - The VRI print was set from the same 1990s-era text as the XML, so it isn't an independent witness. [fsnow, 2026-11-13, on the VRI print] "right, it's of no use to us as a source."
 - [suggestion] Review mode opens a Burmese scan, never the VRI print. Each decision records which edition was compared, since the 1957 and 2010 editions can differ.
 - [suggestion] Review mode shows the text in the print's script, Myanmar for the Burmese scans, so the reviewer compares like with like rather than transliterating in their head. The app already renders the text in that script.
