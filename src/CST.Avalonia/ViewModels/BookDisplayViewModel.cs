@@ -720,6 +720,12 @@ namespace CST.Avalonia.ViewModels
             if (token != null) _lastPositionToken = token;
         }
 
+        // The anchors at the top of the view, pushed from the View's status tick: what the Assistant places the reader
+        // by (#1194). Null until the anchor cache is built.
+        private volatile Services.Ai.TopOfView? _topOfView;
+        internal Services.Ai.TopOfView? TopOfView => _topOfView;
+        internal void UpdateTopOfView(Services.Ai.TopOfView top) => _topOfView = top;
+
         /// <summary>
         /// Updates the cached anchor for scroll position restoration.
         /// Called by BookDisplayView scroll timer every 200ms.
@@ -2243,7 +2249,8 @@ namespace CST.Avalonia.ViewModels
         }
 
         // The status-bar page in an edition: the numbering a source's PDF counts in (Sources.Source.PageEdition,
-        // #1100), and the position the Assistant reports where there is no positive paragraph number (#1193).
+        // #1100), and the position the Assistant falls back to before the page reports the anchors at the top of the
+        // view (#1193, #1194).
         internal string PageFor(PageEdition edition) => edition switch
         {
             PageEdition.Vri => VriPage,

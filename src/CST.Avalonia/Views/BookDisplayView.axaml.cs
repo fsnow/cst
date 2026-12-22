@@ -275,14 +275,17 @@ public partial class BookDisplayView : UserControl
     /// the reader genuinely selected nothing. Paragraph null means no paragraph anchor precedes the selection,
     /// in which case the caller falls back to the reading position. Verse is the label of the verse the
     /// selection starts in, in a book the app numbers by verse, and null in every other book. (#1193) Section is
-    /// the paragraph's deepest enclosing div's id, null when no div with an id encloses it. (#447 step 2)
+    /// the paragraph's deepest enclosing div's id, null when no div with an id encloses it. (#447 step 2) Pages is
+    /// the page the selection starts on in each edition, with its text; null when it could not be read. (#1194)
     /// </returns>
     /// <remarks>
     /// Read by evaluating a script and taking its return value, not through <c>document.title</c>, whose
     /// 4096-character cap made a medium paragraph too long to read. (#827) See
     /// <see cref="CST.Avalonia.Services.Ai.WebViewSelectionReader"/>.
     /// </remarks>
-    public async Task<(string? Text, int? Paragraph, string? Verse, string? Section)> GetWebViewSelectionWithParagraphAsync()
+    public async Task<(string? Text, int? Paragraph, string? Verse, string? Section,
+        IReadOnlyDictionary<CST.Navigation.PageEdition, CST.Avalonia.Services.Ai.WebViewSelectionReader.SelectionPage>? Pages)>
+        GetWebViewSelectionWithParagraphAsync()
     {
         // EVERY WAY THIS CAN FAIL SAYS WHICH ONE IT WAS — a failure with nowhere to report itself is the
         // shape of #817 and #824.
@@ -293,7 +296,7 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: webView={HasWebView} browserInitialized={Initialized} "
                 + "shutDown={ShutDown} tab={Tab}",
                 webView != null, _isBrowserInitialized, _isShutDown, _tabId);
-            return (null, null, null, null);
+            return (null, null, null, null, null);
         }
 
         // A read that crosses a reload, a re-script or a rebind to another book is about a document that is
@@ -318,14 +321,14 @@ public partial class BookDisplayView : UserControl
                 "AI selection unavailable: {Failure}{Detail} after {Elapsed}ms, load generation {Before}->{After}, tab={Tab}",
                 result.Failure, result.Detail is { } d ? " (" + d + ")" : "", result.ElapsedMs,
                 loadGeneration, Volatile.Read(ref _loadGeneration), _tabId);
-            return (null, null, null, null);
+            return (null, null, null, null, null);
         }
 
         _logger.Information(
             "AI selection read in {Elapsed}ms: {Length} char(s), paragraph {Paragraph} section {Section}, verse {Verse}, tab={Tab}",
             result.ElapsedMs, result.Text?.Length ?? 0, result.Paragraph?.ToString() ?? "(none)",
             result.Section ?? "(none)", result.Verse ?? "(none)", _tabId);
-        return (result.Text, result.Paragraph, result.Verse, result.Section);
+        return (result.Text, result.Paragraph, result.Verse, result.Section, result.Pages);
     }
 
     /// <summary>
@@ -1818,6 +1821,73 @@ public partial class BookDisplayView : UserControl
                         }}
                     }} catch(ptErr) {{ }}
 
+                    // The anchors at the top of the view, for the Assistant (#1194): the last paragraph mark and, per edition,
+                    // the last page anchor at or above ONE offset. The status readouts above are not comparable with each
+                    // other: the page readout measures from +20 and looks DOWN at a section start (#542), the paragraph
+                    // readout from +100. At a section head the same look-down applies here, kept to the screen: where a
+                    // section starts between those anchors and the top of the view (a heading at the top pushes its first
+                    // paragraph down), the section's first paragraph mark and page anchors on screen are reported instead,
+                    // flagged, and the EARLIER of them is the nearer. Format: 'name,pos;V,n,div,pos;M,...;P;T;O;head'.
+                    var near = '';
+                    try {{
+                        var nc = window.cstAnchorCache;
+                        if (nc && nc.isBuilt) {{
+                            var nTop = scrollY + 20;
+                            var nLast = function(list, limit) {{
+                                var found = null;
+                                if (list) for (var nk = 0; nk < list.length; nk++) {{
+                                    if (list[nk].position <= limit) found = list[nk]; else break;
+                                }}
+                                return found;
+                            }};
+                            var nFirst = function(list, from, to) {{
+                                var found = null;
+                                if (list) for (var nk = 0; nk < list.length; nk++) {{
+                                    if (list[nk].position < from) continue;
+                                    if (list[nk].position > to) break;
+                                    // Several marks at one position (para5, para5_kn1, para5_kn1_2): the last is the deepest.
+                                    if (found && list[nk].position !== found.position) break;
+                                    found = list[nk];
+                                }}
+                                return found;
+                            }};
+                            var nEds = ['V', 'M', 'P', 'T', 'O'];
+                            var nPara = nLast(nc.paragraphMarks, nTop);
+                            var nPages = nEds.map(function(px) {{ return nLast(nc.sortedPageAnchors[px], nTop); }});
+                            var nAbove = nPara ? nPara.position : -1;
+                            nPages.forEach(function(pg) {{ if (pg && pg.position > nAbove) nAbove = pg.position; }});
+                            var nDiv = -1;
+                            [nc.sortedChapterAnchors, nc.sortedBookAnchors].forEach(function(dl) {{
+                                var d = nLast(dl, nTop);
+                                if (d && d.position > nDiv) nDiv = d.position;
+                            }});
+                            var nHead = '';
+                            if (nDiv > nAbove) {{
+                                var nBottom = scrollY + window.innerHeight;
+                                var hPara = nFirst(nc.paragraphMarks, nDiv, nBottom);
+                                var hPages = nEds.map(function(px) {{
+                                    var l = nc.sortedPageAnchors[px], f = null;
+                                    if (l) for (var nk = 0; nk < l.length; nk++) {{
+                                        if (l[nk].position < nDiv) continue;
+                                        if (l[nk].position <= nBottom) f = l[nk];
+                                        break;
+                                    }}
+                                    return f;
+                                }});
+                                if (hPara || hPages.some(function(pg) {{ return pg; }})) {{
+                                    nPara = hPara; nPages = hPages; nHead = '1';
+                                }}
+                            }}
+                            var nParts = [nPara ? nPara.name + ',' + nPara.position : ''];
+                            nEds.forEach(function(px, ni) {{
+                                var pg = nPages[ni];
+                                nParts.push(pg ? px + ',' + pg.name.substring(1) + ',' + (pg.div || '') + ',' + pg.position : '');
+                            }});
+                            nParts.push(nHead);
+                            near = nParts.join(';');
+                        }}
+                    }} catch(nearErr) {{ }}
+
                     // ATOMIC UPDATE: Send all status info in one message with tab ID including chapter and best anchor
                     // SCROLL is ROUNDED. On a Retina display scroll offsets quantize to half CSS pixels, so
                     // scrollIntoView (chapter jump / anchor restore) rests at the element's fractional layout
@@ -1838,7 +1908,7 @@ public partial class BookDisplayView : UserControl
                         }}
                     }} catch(hvErr) {{ }}
 
-                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|DIVS=' + divs + '|PARA=' + para + '|SECTION=' + section + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|TAB:__TAB_ID_PLACEHOLDER__';
+                    document.title = 'CST_STATUS_UPDATE:VRI=' + vri + '|MYANMAR=' + myanmar + '|PTS=' + pts + '|THAI=' + thai + '|OTHER=' + other + '|DIVS=' + divs + '|PARA=' + para + '|SECTION=' + section + '|VERSE=' + verse + '|CHAPTER=' + currentChapter + '|ANCHOR=' + bestAnchor + '|SCROLL=' + Math.round(scrollY) + '|PTA=' + ptA + '|PTAP=' + ptAP + '|PTB=' + ptB + '|PTBP=' + ptBP + '|HITVIS=' + hitVis + '|NEAR=' + near + '|TAB:__TAB_ID_PLACEHOLDER__';
                 }} catch(e) {{
                     // Emit nothing on error — an all-'*' title would clobber a good readout (#432
                     // constraint). The next scroll tick retries. (#423)
@@ -2953,6 +3023,12 @@ public partial class BookDisplayView : UserControl
                     else if (part.StartsWith("PTA=")) ptA = part.Substring(4);
                     else if (part.StartsWith("PTBP=")) ptBP = part.Substring(5);
                     else if (part.StartsWith("PTB=")) ptB = part.Substring(4);
+                    else if (part.StartsWith("NEAR="))
+                    {
+                        // #1194: the anchors at the top of the view, for the Assistant. Kept when the cache is not built.
+                        if (CST.Avalonia.Services.Ai.TopOfView.Parse(part.Substring(5)) is { } top)
+                            _viewModel?.UpdateTopOfView(top);
+                    }
                     else if (part.StartsWith("HITVIS="))
                     {
                         var v = part.Substring(7);

@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Threading.Tasks;
+using CST.Navigation;
 using Serilog;
 
 namespace CST.Avalonia.Services.Ai;
@@ -37,7 +39,7 @@ public static class WebViewSelectionReader
 
     /// <summary>
     /// The selection, the paragraph it starts in, that paragraph's section and the verse it starts in, as JSON:
-    /// <c>{"t": text, "p": paragraph, "s": section, "v": verse}</c>.
+    /// <c>{"t": text, "p": paragraph, "s": section, "v": verse, "g": pages}</c>.
     ///
     /// <para><b>The paragraph is found in DOCUMENT ORDER, not by geometry.</b> Comparing the selection's pixel top
     /// with an anchor's was a race between an empty inline <c>&lt;a&gt;</c> box and a text line, with anchor
@@ -57,6 +59,12 @@ public static class WebViewSelectionReader
     /// selection is above the first verse, in the headings or an unnumbered opening stanza; empty in a book
     /// with no verse anchors.</para>
     ///
+    /// <para><b>The pages the same way</b>: for each edition, the last page anchor before the selection, as
+    /// <c>{"M": ["1.0023", "abh2a", 1]}</c>: its number, the book div its <c>data-div</c> names ("" outside one), and
+    /// 1 where it comes after the paragraph anchor found above (or there is none before the selection), so that it is
+    /// the nearer of the two. In a book whose numbered paragraphs are sparse the last paragraph anchor can be hundreds
+    /// of pages back, or, above the first, at the end of the book. (#1194)</para>
+    ///
     /// <para><b>It must end in a top-level <c>return</c></b> — see the class remarks.</para>
     /// </summary>
     public const string Script = @"
@@ -65,6 +73,8 @@ public static class WebViewSelectionReader
         var para = '';
         var section = '';
         var verse = '';
+        var pages = {};
+        var bestAt = -1;
         if (sel && sel.rangeCount > 0 && text.length > 0) {
             var startNode = sel.getRangeAt(0).startContainer;
             var verses = document.querySelectorAll('a[name^=""cstverse-""]');
@@ -81,10 +91,15 @@ public static class WebViewSelectionReader
             var best = null;
             for (var i = 0; i < anchors.length; i++) {
                 var a = anchors[i];
-                if (!a.name || a.name.indexOf('para') !== 0) continue;
+                if (!a.name) continue;
+                var isPara = a.name.indexOf('para') === 0;
+                if (!isPara && !/^[VMPTO][0-9]/.test(a.name)) continue;
                 var rel = a.compareDocumentPosition(startNode);
                 // The selection's node comes after this anchor, so the anchor precedes it.
-                if (rel === 0 || (rel & Node.DOCUMENT_POSITION_FOLLOWING)) best = a;
+                if (rel === 0 || (rel & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    if (isPara) { best = a; bestAt = i; }
+                    else pages[a.name.charAt(0)] = [a.name.substring(1), a.getAttribute('data-div') || '', i];
+                }
                 // querySelectorAll returns document order: once one stops preceding, so do the rest.
                 else break;
             }
@@ -99,6 +114,7 @@ public static class WebViewSelectionReader
                     else break;
                 }
             }
+            for (var px in pages) pages[px][2] = pages[px][2] > bestAt ? 1 : 0;
             var name = best ? (best.name || '') : '';
             if (name.indexOf('para') === 0) {
                 var t = name.substring(4);
@@ -109,7 +125,7 @@ public static class WebViewSelectionReader
                 para = t;
             }
         }
-        return JSON.stringify({ t: text, p: para, s: section, v: verse });";
+        return JSON.stringify({ t: text, p: para, s: section, v: verse, g: pages });";
 
     /// <summary>Why a read produced no selection. <see cref="None"/> means it did.</summary>
     public enum Failure
@@ -133,9 +149,16 @@ public static class WebViewSelectionReader
     /// null in every other book. (#1193)</param>
     /// <param name="Section">The section <paramref name="Paragraph"/> is in, its deepest enclosing div's id; null
     /// when no div with an id encloses it. (#447 step 2)</param>
+    /// <param name="Pages">For each edition, the page the selection starts on, with its text; empty when no page
+    /// anchor precedes it. (#1194)</param>
+    /// <remarks>See <see cref="SelectionPage"/>.</remarks>
     public readonly record struct Result(
         string? Text, int? Paragraph, Failure Failure, string? Detail, long ElapsedMs, string? Verse = null,
-        string? Section = null);
+        string? Section = null, IReadOnlyDictionary<PageEdition, SelectionPage>? Pages = null);
+
+    /// <summary>The page a selection starts on in one edition, and whether its anchor comes after the selection's
+    /// paragraph anchor in the document, which makes it the nearer of the two. (#1194)</summary>
+    public sealed record SelectionPage(NavigationReference.Page Page, bool AfterParagraph);
 
     /// <summary>
     /// Run <see cref="Script"/> through <paramref name="evaluate"/> and decode the answer.
@@ -187,12 +210,14 @@ public static class WebViewSelectionReader
 
         return Parse(raw) is { } selection
             ? new Result(selection.Text, selection.Paragraph, Failure.None, null, watch.ElapsedMilliseconds,
-                selection.Verse, selection.Section)
+                selection.Verse, selection.Section, selection.Pages)
             : Fail(Failure.Parse, raw.Length > 80 ? raw[..80] + "…" : raw, watch);
     }
 
-    /// <summary>The script's JSON as text, paragraph, verse and section; null if it is not that JSON.</summary>
-    public static (string Text, int? Paragraph, string? Verse, string? Section)? Parse(string raw)
+    /// <summary>The script's JSON as text, paragraph, verse, section and pages; null if it is not that JSON. A page
+    /// that is not the status bar's form ("23", "1.0023") is left out.</summary>
+    public static (string Text, int? Paragraph, string? Verse, string? Section,
+        IReadOnlyDictionary<PageEdition, SelectionPage> Pages)? Parse(string raw)
     {
         try
         {
@@ -209,7 +234,27 @@ public static class WebViewSelectionReader
             string? section = doc.RootElement.TryGetProperty("s", out var s)
                               && s.ValueKind == JsonValueKind.String && s.GetString() is { Length: > 0 } id
                 ? id : null;
-            return (t.GetString()!, paragraph, verse, section);
+            var pages = new Dictionary<PageEdition, SelectionPage>();
+            if (doc.RootElement.TryGetProperty("g", out var g) && g.ValueKind == JsonValueKind.Object)
+                foreach (var entry in g.EnumerateObject())
+                {
+                    PageEdition? edition = entry.Name switch
+                    {
+                        "V" => PageEdition.Vri, "M" => PageEdition.Myanmar, "P" => PageEdition.Pts,
+                        "T" => PageEdition.Thai, "O" => PageEdition.Other, _ => null,
+                    };
+                    if (edition is null || entry.Value.ValueKind != JsonValueKind.Array
+                        || entry.Value.GetArrayLength() != 3
+                        || entry.Value[0].ValueKind != JsonValueKind.String
+                        || entry.Value[1].ValueKind != JsonValueKind.String
+                        || !ReaderStateService.TryParsePage(entry.Value[0].GetString(), out var volume, out var number))
+                        continue;
+                    var div = entry.Value[1].GetString();
+                    bool after = entry.Value[2].ValueKind == JsonValueKind.Number && entry.Value[2].GetInt32() == 1;
+                    pages[edition.Value] = new SelectionPage(new NavigationReference.Page(
+                        edition.Value, number, volume, string.IsNullOrEmpty(div) ? null : div), after);
+                }
+            return (t.GetString()!, paragraph, verse, section, pages);
         }
         // Not only JsonException: GetString() throws InvalidOperationException on a lone surrogate, and
         // JSON.stringify writes one for an unpaired half in the page. Any reply that is not the script's JSON is

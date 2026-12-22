@@ -135,8 +135,9 @@ namespace CST.Avalonia.Services.Tools
             // could centre the window on a different occurrence entirely and caption it confidently.
             //
             // For a page, three searches in turn, the first to find it winning (#1193):
-            //  1. From the break, over the text the window would show. The page readout is the last break at or
-            //     before the top of the viewport, so this is the text on screen.
+            //  1. From the break, over the text the window would show. The Assistant's page is the last break at or
+            //     above the top of the view, or above the selection (ReaderState, TopOfView), so this is the text on
+            //     screen.
             //  2. From where the window opens, over the same text: a selection in the lead-in above the break, or
             //     one spanning it. Second, because the lead-in is usually above the viewport, and a copy of the
             //     words there must not beat the copy the reader is looking at.
@@ -215,7 +216,7 @@ namespace CST.Avalonia.Services.Tools
                 : TeiPassageReader.ReadWindow(
                     // A page window then runs on for the ordinary budget, like any window, ending at a sentence
                     // boundary. It is not stopped at the next page break: in e0901n-e0907n a break marks each
-                    // short printed line, and the text below the readout's page is what is on screen. (#1193)
+                    // short printed line, and the text below the Assistant's page is what is on screen. (#1193)
                     xml, pageStart ?? startPos, budget,
                     request.IncludeFootnotes, request.OutputScript, markers,
                     snapStartToSentence: request.Cursor.HasValue,
@@ -223,17 +224,15 @@ namespace CST.Avalonia.Services.Tools
 
             return new PassageResult(
                 BookId: request.BookId,
-                // By page where the reader asked by page and the window carries no paragraph number: without
-                // this, every such window would be cited as "start of book" wherever in the book it was. Named
-                // as the range of pages the window covers, in the edition asked for. Only for page references,
-                // and only where the window has no paragraph number, so every window that has one keeps the
-                // citation it always had. (#1193)
+                // By page where the reader asked by page and the window does not open inside a numbered
+                // paragraph: without this, every such window would be cited as "start of book", or by a paragraph
+                // hundreds of pages back, wherever in the book it was. (#1193, #1194)
                 //
                 // In a book numbered by the app, by the verses the window covers, however it was asked for: by
                 // verse, by cursor, or from the start. Only such a book has Verses, so no other book's citation
                 // changes. (#1193)
-                NormalizedReference: page is not null && w.ParagraphNumber is null
-                    ? DescribePages(page.Edition, w.Pages)
+                NormalizedReference: page is not null
+                    ? DescribeAtPage(xml, markers, page, w)
                     : w.ParagraphNumber is null && markers.Verses?.Describe(w.ReadStart, w.ReadEnd) is { } verses
                         ? verses
                         : Describe(
@@ -258,7 +257,7 @@ namespace CST.Avalonia.Services.Tools
             null => 0,
             NavigationReference.WholeBook => 0,
             NavigationReference.Paragraph p => markers.PositionOfParagraph(p.Number, p.BookCode),
-            NavigationReference.Page p => markers.PositionOfPage(p.Edition, p.Number, p.Volume),
+            NavigationReference.Page p => PositionOf(markers, p),
             // Number 0 is before the first verse: the headings and any unnumbered opening stanza, so from the
             // start of the book. (#1193)
             NavigationReference.Verse { Number: 0 } when markers.Verses is not null => 0,
@@ -267,7 +266,84 @@ namespace CST.Avalonia.Services.Tools
         };
 
         /// <summary>
-        /// The citation for a window read by page: the pages of <paramref name="edition"/> it covers, "Myanmar
+        /// Where a page's break is: in the text the page names, where it names one, because each text of abh02t,
+        /// abh06t and abh09t numbers its pages from 1 and the bare number is the first text's (#1229). -1 where there
+        /// is none.
+        /// </summary>
+        internal static int PositionOf(BookMarkers markers, NavigationReference.Page page) =>
+            page.Division is { } div && page.Volume is int volume
+                ? markers.PositionOfPageIn(page.Edition, volume, page.Number, div)
+                : markers.PositionOfPage(page.Edition, page.Number, page.Volume);
+
+        /// <summary>
+        /// The citation for a window read by page, in one of three forms, by where the window opens. [fsnow,
+        /// 2026-12-21] accepted these ("Yes"), having asked: "if we include a paragraph number that is above the
+        /// viewport can we indicate that?" (#1194)
+        /// <list type="bullet">
+        /// <item>Inside a numbered paragraph: that paragraph, as every paragraph window is cited
+        /// (<see cref="Describe"/>). The verses under a hangnum number (a <c>&lt;p rend="hangnum"&gt;</c> holding only
+        /// "1.", its verses following as unnumbered paragraphs) count as inside it: [fsnow, 2026-12-21] chose "Inside
+        /// ¶N" for them. [observed] 47% of the corpus's numbered paragraphs are hangnum. Only the unbroken run of
+        /// verse paragraphs (<c>rend="gatha…"</c>) directly after the number: the prose that follows it in the
+        /// commentaries is often the next story (s0513a1, s0502a), and keeps the literal form.</item>
+        /// <item>In unnumbered text after a numbered paragraph of the same section: the page, then "after paragraph
+        /// N". It claims nothing about how far back paragraph N is, only that it is the last number before this
+        /// text. A printed range is named by its last number.</item>
+        /// <item>Before any numbered paragraph of its section: the page alone, with the text it is in where the
+        /// page names one, since the texts of abh02t, abh06t and abh09t each number their pages from 1. A number
+        /// from an earlier section would mislead.</item>
+        /// </list>
+        /// <para><b>The page is the one on screen</b>, the page asked for: [fsnow, 2026-12-21] chose "The page on
+        /// screen" over the range the window covers, which nearly always began a page early (the window opens at the
+        /// start of the paragraph the break falls in) and at a text's first page named the previous text's last.
+        /// The pages the window covers are still in <c>Pages</c>. A book with no paragraph numbers keeps the range
+        /// it has been cited by since #1193.</para>
+        /// The section is the innermost div enclosing the window's start (<c>BookMarkers.EnclosingDivRange</c>).
+        /// </summary>
+        internal static string DescribeAtPage(string xml, BookMarkers markers, NavigationReference.Page page, PassageWindow w)
+        {
+            var whole = Describe(w.ParagraphNumber, w.ParagraphBookCode, w.EndParagraphNumber,
+                w.EndParagraphBookCode, w.ParagraphsContiguous);
+
+            // Numbered as the markers number it: a paragraph whose n they do not read is not cited by it anywhere.
+            int open = TeiPassageReader.ParagraphOpenAt(xml, w.ReadStart);
+            if (open >= 0 && markers.ParagraphsBetween(open, open + 1).Count > 0) return whole;
+
+            if (!markers.HasParagraphs) return DescribePages(page.Edition, w.Pages);
+
+            var onScreen = $"{EditionLabel(page.Edition)} page " +
+                           (page.Volume is int v && v > 0 ? $"{v}.{page.Number}" : $"{page.Number}");
+            var before = markers.ParagraphsBetween(markers.EnclosingDivRange(w.ReadStart).Start, w.ReadStart);
+            if (before.Count == 0)
+                return page.Division is { } text ? $"{onScreen} ({text})" : onScreen;
+
+            var last = before[^1];
+            return IsHangnum(xml, last.Position) && InVersesAfter(xml, last.Position, open)
+                ? whole
+                : $"{onScreen}, after {Name(last.Last, last.BookCode)}";
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex ParagraphTag =
+            new(@"<p[\s>][^>]*>", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        // Whether the <p> opening at `open` is in the unbroken run of verse paragraphs that follows the <p> at `number`.
+        private static bool InVersesAfter(string xml, int number, int open)
+        {
+            if (open <= number) return false;
+            for (var m = ParagraphTag.Match(xml, number + 1); m.Success && m.Index <= open; m = m.NextMatch())
+                if (m.Value.IndexOf("rend=\"gatha", StringComparison.Ordinal) < 0) return false;
+            return true;
+        }
+
+        // Whether the <p> opening at pos is a hangnum: the number alone, its verses following as unnumbered paragraphs.
+        private static bool IsHangnum(string xml, int pos)
+        {
+            int close = xml.IndexOf('>', pos);
+            return close > pos && xml.AsSpan(pos, close - pos).IndexOf("rend=\"hangnum\"".AsSpan(), StringComparison.Ordinal) >= 0;
+        }
+
+        /// <summary>
+        /// The pages of <paramref name="edition"/> it covers, "Myanmar
         /// page 23", or "Myanmar pages 1.23-1.24" where the edition has volumes. A window usually crosses page
         /// breaks, and naming only the first page would understate it, the same reason <see cref="Describe"/>
         /// names paragraph ranges. (#1193)

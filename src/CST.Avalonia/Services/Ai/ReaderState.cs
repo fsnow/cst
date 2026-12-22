@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CST.Avalonia.Services;
+using CST.Avalonia.Services.Tools;
 using CST.Avalonia.ViewModels;
 using CST.Conversion;
 using CST.Navigation;
@@ -109,8 +110,10 @@ public enum ReaderStateProblem
 /// the page carries, and page breaks are anchors. (#1193)</para>
 /// </param>
 /// <param name="Page">
-/// Where the reader reports no positive paragraph number, the page the viewport is on, in the book's own page
-/// edition (Myanmar where it has one). Null whenever <paramref name="Paragraph"/> is set. (#1193)
+/// The page the viewport is on, in the book's own page edition (Myanmar where it has one), with the text it is in
+/// (<see cref="NavigationReference.Page.Division"/>), where the reader reports no positive paragraph number or the
+/// page break is the nearer anchor to the top of the view (<see cref="TopOfView"/>). Null
+/// whenever <paramref name="Paragraph"/> is set. (#1193, #1194, #1229)
 ///
 /// <para>[observed, 2026-12-06] 15 of the 218 corpus books have no <c>&lt;p n=…&gt;</c>; 13 of them carry page
 /// breaks (ten Myanmar, three ed="O"). The page is cited as printed, rather than numbering the paragraphs by
@@ -135,6 +138,9 @@ public enum ReaderStateProblem
 /// </param>
 /// <param name="SelectionSection">The section <paramref name="SelectionParagraph"/> is in, read from the
 /// selection's own anchor; null when there is no selection paragraph or no enclosing div with an id.</param>
+/// <param name="SelectionPage">The page the SELECTION starts on, with its text, where that page break is nearer the
+/// selection than its paragraph anchor or there is no paragraph anchor: the selection's counterpart of
+/// <paramref name="Page"/>. Null whenever <paramref name="SelectionParagraph"/> is set. (#1194)</param>
 public sealed record ReaderState(
     string BookId,
     int? Paragraph,
@@ -146,10 +152,12 @@ public sealed record ReaderState(
     NavigationReference.Verse? Verse = null,
     NavigationReference.Verse? SelectionVerse = null,
     string? Section = null,
-    string? SelectionSection = null)
+    string? SelectionSection = null,
+    NavigationReference.Page? SelectionPage = null)
 {
     /// <summary>Where the viewport is, as a reference the passage tool resolves: the paragraph, or the page where
-    /// there is no positive paragraph number, or the verse in a book with neither. (#1193)</summary>
+    /// that is the nearer anchor or there is no positive paragraph number, or the verse in a book with neither.
+    /// (#1193, #1194)</summary>
     public NavigationReference Position =>
         Paragraph is int paragraph
             ? new NavigationReference.Paragraph(paragraph, Section)
@@ -176,12 +184,12 @@ public sealed record ReaderState(
     /// </summary>
     public NavigationReference PassageReference =>
         SelectionParagraph is int selected ? new NavigationReference.Paragraph(selected, SelectionSection)
-        : SelectionVerse ?? Position;
+        : (NavigationReference?)SelectionPage ?? SelectionVerse ?? Position;
 
     /// <summary>The position for a log line: "paragraph 12", "Myanmar page 0.3" or "verse 2.14".</summary>
     internal string DescribePosition() =>
         Paragraph is int p ? (Section is { } s ? $"paragraph {p} ({s})" : $"paragraph {p}")
-        : Page is { } pg ? $"{pg.Edition} page {pg.Volume}.{pg.Number}"
+        : Page is { } pg ? $"{pg.Edition} page {pg.Volume}.{pg.Number}" + (pg.Division is { } d ? $" ({d})" : "")
         : Verse is { } v ? (v.ChapterNumber > 0 ? $"verse {v.ChapterNumber}.{v.Number}" : $"verse {v.Number}")
         : "(none)";
 }
@@ -283,8 +291,13 @@ public sealed class ReaderStateService : IReaderStateService
 
         ct.ThrowIfCancellationRequested();
 
-        var (selection, unavailable, selectionParagraph, selectionVerse, selectionSection) =
+        var (selection, unavailable, selectionParagraph, selectionVerse, selectionSection, selectionPages) =
             await ReadSelectionAsync(document, ct);
+
+        // The selection is placed as the scroll position is, by the nearer of its paragraph anchor and its page
+        // anchor: the one later in the document before it. (#1194)
+        (selectionParagraph, var selectionPage) =
+            PlaceSelection(selection, document.Editions, selectionPages, selectionParagraph);
 
         // Logged at Information because the difference between these two numbers is the whole of #649: the
         // scroll paragraph is where the viewport is, the selection paragraph is where the reader pointed, and
@@ -292,8 +305,10 @@ public sealed class ReaderStateService : IReaderStateService
         // scroll, the anchor is not arriving.
         _logger.LogInformation(
             "Reader state: scroll position {ScrollPosition}, selection paragraph {SelectionPara} ({SelectionSection}), " +
-            "selection verse {SelectionVerse}, selection {Length} char(s), unavailable {Unavailable}",
+            "selection page {SelectionPage}, selection verse {SelectionVerse}, selection {Length} char(s), " +
+            "unavailable {Unavailable}",
             result.State.DescribePosition(), selectionParagraph?.ToString() ?? "(none)", selectionSection ?? "-",
+            selectionPage is { } spg ? $"{spg.Edition} {spg.Volume}.{spg.Number}{(spg.Division is { } sd ? " (" + sd + ")" : "")}" : "(none)",
             selectionVerse is { } sv ? $"{sv.ChapterNumber}.{sv.Number}" : "(none)",
             selection?.Length ?? 0, unavailable);
 
@@ -303,6 +318,7 @@ public sealed class ReaderStateService : IReaderStateService
             SelectionUnavailable = unavailable,
             SelectionParagraph = selectionParagraph,
             SelectionSection = selectionParagraph is null ? null : selectionSection,
+            SelectionPage = selectionPage,
             // Only for a selection: with nothing selected the window follows the scroll position.
             SelectionVerse = string.IsNullOrEmpty(selection) ? null : selectionVerse,
         };
@@ -399,9 +415,11 @@ public sealed class ReaderStateService : IReaderStateService
             return (ReaderStateResult.Fail(ReaderStateProblem.AmbiguousBookWindow), null);
         }
 
-        var (paragraph, page, verse, problem) = ResolvePosition(
-            document.CurrentParagraph, document.Editions, document.PageFor, document.CurrentVerse,
-            document.HasPositionMarkers);
+        // The nearer of the anchors at the top of the view (#1194); the readouts until the page has reported them, and in
+        // a book placed by verse.
+        var (paragraph, page, verse, problem, section) = Locate(
+            document.TopOfView, document.CurrentParagraph, document.CurrentSection, document.Editions,
+            document.PageFor, document.CurrentVerse, document.HasPositionMarkers, document.DivisionFor);
         if (problem is { } refused)
         {
             _logger.LogDebug(
@@ -416,7 +434,6 @@ public sealed class ReaderStateService : IReaderStateService
         // Checked after the position, so a Multi volume still waiting for its readout is refused as transient, not
         // as this. A paragraph number with its section is a reference; a bare one is the first match across every
         // sub-book. A page has no such problem. (#447 step 2)
-        var section = document.CurrentSection;
         if (document.Book.BookType == BookType.Multi && paragraph is not null && section is null)
         {
             _logger.LogDebug(
@@ -450,11 +467,49 @@ public sealed class ReaderStateService : IReaderStateService
     }
 
     /// <summary>
+    /// Where the reader is: the nearer of the anchors at the top of the view (<see cref="TopOfView"/>, #1194), with
+    /// the paragraph's own section; where the page has not reported them, or in a book placed by verse, the readouts
+    /// (<see cref="ResolvePosition"/>) and the section readout.
+    /// </summary>
+    internal static (int? Paragraph, NavigationReference.Page? Page, NavigationReference.Verse? Verse,
+        ReaderStateProblem? Problem, string? Section) Locate(
+        TopOfView? top, string? currentParagraph, string? currentSection, IReadOnlyList<PageEdition>? editions,
+        Func<PageEdition, string?> pageFor, string? currentVerse = null, bool? hasPositionMarkers = null,
+        Func<PageEdition, string?>? divisionFor = null)
+    {
+        var nearest = hasPositionMarkers == false ? null : top?.Nearest(PageEditionFor(editions));
+        if (nearest is NavigationReference.Paragraph near)
+            return (near.Number, null, null, null, near.BookCode);
+        if (nearest is NavigationReference.Page onPage)
+            return (null, onPage, null, null, null);
+        var (paragraph, page, verse, problem) = ResolvePosition(
+            currentParagraph, editions, pageFor, currentVerse, hasPositionMarkers, divisionFor);
+        return (paragraph, page, verse, problem, currentSection);
+    }
+
+    /// <summary>
+    /// Where a selection is: by the nearer of its paragraph anchor and its page anchor in the book's page edition,
+    /// the later of the two before it in the document (<see cref="WebViewSelectionReader.SelectionPage"/>), as the
+    /// scroll position is placed. Returns the paragraph, or null and the page. Only for a selection. (#1194)
+    /// </summary>
+    internal static (int? Paragraph, NavigationReference.Page? Page) PlaceSelection(
+        string? selection, IReadOnlyList<PageEdition>? editions,
+        IReadOnlyDictionary<PageEdition, WebViewSelectionReader.SelectionPage>? pages, int? paragraph)
+    {
+        if (!string.IsNullOrEmpty(selection) && PageEditionFor(editions) is PageEdition edition
+            && pages is not null && pages.TryGetValue(edition, out var onPage)
+            && (paragraph is null || onPage.AfterParagraph))
+            return (null, onPage.Page);
+        return (paragraph, null);
+    }
+
+    /// <summary>
     /// Where the reader is, from what the book view model reports: a paragraph, a page, or a named refusal.
     /// Pure, so the rules are tested without a running reader. (#1193)
     ///
     /// <list type="bullet">
-    /// <item>A positive paragraph number is the position, exactly as before #1193.</item>
+    /// <item>A positive paragraph number is the position, exactly as before #1193. (Since #1194 these readouts are
+    /// the fallback: the reader is placed by <see cref="TopOfView"/> once the page has reported it.)</item>
     /// <item>Otherwise, in ANY book, the page in <see cref="PageEditionFor"/>'s edition. Waiting for a
     /// paragraph that never comes is what left the Assistant refusing for good: a book with no paragraph
     /// numbers reads <c>"*"</c> forever. Applied to every book rather than only those, because it cannot
@@ -480,23 +535,29 @@ public sealed class ReaderStateService : IReaderStateService
     /// book.</param>
     /// <param name="hasPositionMarkers">Whether the book has paragraph numbers, page breaks or numbered
     /// verses (<c>BookDisplayViewModel.HasPositionMarkers</c>); null until its XML has been read.</param>
+    /// <param name="divisionFor">The book div the current page of an edition is in
+    /// (<c>BookDisplayViewModel.DivisionFor</c>), which the page carries so it is looked up in that text. (#1229)</param>
     internal static (int? Paragraph, NavigationReference.Page? Page, NavigationReference.Verse? Verse,
         ReaderStateProblem? Problem) ResolvePosition(
         string? currentParagraph, IReadOnlyList<PageEdition>? editions,
-        Func<PageEdition, string?> pageFor, string? currentVerse = null, bool? hasPositionMarkers = null)
+        Func<PageEdition, string?> pageFor, string? currentVerse = null, bool? hasPositionMarkers = null,
+        Func<PageEdition, string?>? divisionFor = null)
     {
         if (hasPositionMarkers == false)
             return (null, null, null, ReaderStateProblem.NoPositionMarkers);
 
+        var edition = PageEditionFor(editions);
+        NavigationReference.Page? page = edition is PageEdition e && TryParsePage(pageFor(e), out var volume, out var number)
+            ? new NavigationReference.Page(e, number, volume, divisionFor?.Invoke(e))
+            : null;
+
         if (int.TryParse(currentParagraph, out var paragraph) && paragraph > 0)
             return (paragraph, null, null, null);
 
-        if (PageEditionFor(editions) is PageEdition edition)
-        {
-            return TryParsePage(pageFor(edition), out var volume, out var number)
-                ? (null, new NavigationReference.Page(edition, number, volume), null, null)
+        if (edition is not null)
+            return page is not null
+                ? (null, page, null, null)
                 : (null, null, null, ReaderStateProblem.PositionUnknown);
-        }
 
         return GeneratedVerses.TryParseLabel(currentVerse, out var chapter, out var verse)
             ? (null, null, new NavigationReference.Verse(verse, chapter), null)
@@ -535,24 +596,26 @@ public sealed class ReaderStateService : IReaderStateService
     /// are the ones it started on, and those are UI-thread state.</para>
     /// </summary>
     private static async Task<(string? Text, bool Unavailable, int? Paragraph, NavigationReference.Verse? Verse,
-        string? Section)> ReadSelectionAsync(BookDisplayViewModel document, CancellationToken ct)
+        string? Section, IReadOnlyDictionary<PageEdition, WebViewSelectionReader.SelectionPage>? Pages)> ReadSelectionAsync(
+        BookDisplayViewModel document, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        var (raw, paragraph, verseLabel, section) = await Dispatcher.UIThread.InvokeAsync(async () =>
+        var (raw, paragraph, verseLabel, section, pages) = await Dispatcher.UIThread.InvokeAsync(async () =>
         {
             var control = document.BookDisplayControl;
             return control is null
-                ? ((string?)null, (int?)null, (string?)null, (string?)null)
+                ? ((string?)null, (int?)null, (string?)null, (string?)null,
+                    (IReadOnlyDictionary<PageEdition, WebViewSelectionReader.SelectionPage>?)null)
                 : await control.GetWebViewSelectionWithParagraphAsync();
         });
         ct.ThrowIfCancellationRequested();
 
         // null = could not read it; "" = read it, and there was nothing to read.
-        if (raw is null) return (null, true, null, null, null);
+        if (raw is null) return (null, true, null, null, null, null);
 
         var verse = GeneratedVerses.TryParseLabel(verseLabel, out var chapter, out var number)
             ? new NavigationReference.Verse(number, chapter)
             : null;
-        return (SelectionPipeline.Normalize(raw, document.BookScript), false, paragraph, verse, section);
+        return (SelectionPipeline.Normalize(raw, document.BookScript), false, paragraph, verse, section, pages);
     }
 }

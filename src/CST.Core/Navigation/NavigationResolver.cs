@@ -177,7 +177,10 @@ namespace CST.Navigation
                     "the page reference (the 1 in V1.0023).");
             }
 
-            string anchor = $"{prefix}{volume}.{pg.Number:D4}";
+            // A page in a named text is reached by its id, which names the text (M0.0100_abh2a). (#1229)
+            string anchor = pg.Division is { Length: > 0 } div
+                ? $"{prefix}{volume}.{pg.Number:D4}_{div}"
+                : $"{prefix}{volume}.{pg.Number:D4}";
             string normalized = $"{editionName} page {volume}.{pg.Number}";
             // Three paths reach here and only the two catalog paths above actually checked the page exists —
             // an explicit volume with no catalog is UNCHECKED and must not be stamped as validated. (fable HIGH-1)

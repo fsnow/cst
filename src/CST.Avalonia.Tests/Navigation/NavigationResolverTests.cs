@@ -132,6 +132,17 @@ namespace CST.Avalonia.Tests.Navigation
         }
 
         [Fact]
+        public void A_page_in_a_named_text_builds_the_anchor_that_names_it()
+        {
+            // The id the XSL gives a page marker inside a book div, {ed}{n}_{div}: the bare name is the first text's.
+            // (#1229)
+            var b = NonMultiBook();
+            var r = Resolver().Resolve(new NavigationRequest(
+                b.FileName, new NavigationReference.Page(PageEdition.Myanmar, 100, 0, "abh2a")));
+            Assert.Equal("M0.0100_abh2a", r.Target!.Anchor);
+        }
+
+        [Fact]
         public void Page_without_volume_asks_for_one_rather_than_guessing_zero()
         {
             // Volume 0 used to be assumed here. On a multi-volume book that produces a DEAD anchor which reports

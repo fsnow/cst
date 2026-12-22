@@ -436,6 +436,18 @@ namespace CST.Search
             return close < 0 ? xml.Length : close + "</p>".Length;
         }
 
+        /// <summary>
+        /// The opening tag of the <c>&lt;p&gt;</c> that opens at <paramref name="pos"/> or contains it; -1 between
+        /// paragraphs. (#1194)
+        /// </summary>
+        public static int ParagraphOpenAt(string xml, int pos)
+        {
+            pos = Math.Clamp(pos, 0, xml.Length);
+            return string.CompareOrdinal(xml, pos, "<p ", 0, 3) == 0 || string.CompareOrdinal(xml, pos, "<p>", 0, 3) == 0
+                ? pos
+                : EnclosingParagraphOpen(xml, pos);
+        }
+
         // The position of the opening tag of the <p> that contains pos, or -1 when pos is between paragraphs.
         private static int EnclosingParagraphOpen(string xml, int pos)
         {
