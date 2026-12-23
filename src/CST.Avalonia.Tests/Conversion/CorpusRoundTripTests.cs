@@ -10,7 +10,8 @@ namespace CST.Avalonia.Tests.Conversion;
 /// <summary>
 /// The whole corpus, Devanagari -> script -> Devanagari, for the scripts whose converters move or combine
 /// letters: Thai (pre-vowels, the au frame, vocalic r after a consonant), Myanmar (medials, kinzi, tall aa,
-/// au as o + asat), Tibetan (stacking, tsheg) and Khmer (coeng). (#1049 review)
+/// au as o + asat), Tibetan (stacking, tsheg) and Khmer (coeng); and Bengali, which writes a joined va as
+/// ba (#1258). (#1049 review)
 ///
 /// <para><see cref="ConverterEquivalenceTests"/> only checks that the fast and reference paths agree, so a
 /// rule that misreads real text in BOTH paths would pass it. This one would not - except where the reverse
@@ -28,6 +29,7 @@ public class CorpusRoundTripTests
     public static IEnumerable<object[]> Pairs => new[]
     {
         new object[] { "Thai" }, new object[] { "Myanmar" }, new object[] { "Tibetan" }, new object[] { "Khmer" },
+        new object[] { "Bengali" },
     };
 
     private static (Func<string, string> To, Func<string, string> Back) For(string name) => name switch
@@ -36,6 +38,7 @@ public class CorpusRoundTripTests
         "Myanmar" => (Deva2Mymr.Convert, Mymr2Deva.Convert),
         "Tibetan" => (Deva2Tibt.Convert, Tibt2Deva.Convert),
         "Khmer" => (Deva2Khmr.Convert, Khmr2Deva.Convert),
+        "Bengali" => (Deva2Beng.Convert, Beng2Deva.Convert),
         _ => throw new ArgumentException(name),
     };
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace CST.Conversion
 {
@@ -75,7 +76,8 @@ namespace CST.Conversion
             // do the la with a String.Replace before the character replacement loop
             //beng2Deva["\u09B2\u09BC"] = '\u0933'; // l underdot a *** la with dot, there's no l underdot in Bengali***
             
-            beng2Deva['\u09F0'] = '\u0935'; // va *** Bengali ra with middle diagonal. Used for Assamese. ***
+            beng2Deva['\u09F1'] = '\u0935'; // va; also ba after most consonants, see Deva2Beng.IsJoinedVa (#1258)
+            beng2Deva['\u09F0'] = '\u0935'; // va, as builds before #1258 wrote it
             beng2Deva['\u09B6'] = '\u0936'; // sha (palatal)
             beng2Deva['\u09B7'] = '\u0937'; // sha (retroflex)
             beng2Deva['\u09B8'] = '\u0938'; // sa
@@ -135,6 +137,8 @@ namespace CST.Conversion
                     continue;
                 }
                 char m = (c < MapLen) ? map[c] : '\0';
+                if (c == 0x09AC && i >= 2 && Deva2Beng.IsJoinedVa(str[i - 2], str[i - 1]))
+                    m = (char)0x0935; // ba joined to another consonant is va (#1258)
                 k = EmitDeva(buf, k, (m != '\0') ? m : c, ref prevC2Index, ref prevC1, ref prevC2);
             }
             return new string(buf, 0, k);
@@ -188,6 +192,9 @@ namespace CST.Conversion
         /// </summary>
         public static string ConvertReference(string str)
         {
+            // ba joined to any consonant but ba and ma is va (#1258)
+            str = Regex.Replace(str, "(?<=[\u0995-\u09AB\u09AD\u09AF-\u09B9\u09BC\u09F1]\u09CD)\u09AC", "\u09F1");
+
             // la with dot
             str = str.Replace("\u09B2\u09BC", "\u0933");
 
