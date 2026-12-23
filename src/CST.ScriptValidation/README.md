@@ -22,10 +22,10 @@ cd src/CST.ScriptValidation
 dotnet run validate
 ```
 
-This tests ~2,600 carefully selected words — `syllable-test-words.txt` (every unique syllable pattern), `vowel-test-words.txt` (every vowel-hiatus combination) and `sanskrit-test-words.txt` (the Sanskrit letters of IPE 2) — across all 15 scripts.
+This tests ~2,800 carefully selected words — `syllable-test-words.txt` (every unique syllable pattern), `vowel-test-words.txt` (every vowel-hiatus combination) and `sanskrit-test-words.txt` (the Sanskrit letters of IPE 2) — across all 15 scripts.
 
 ### Full Corpus Validation Mode
-Test using all unique Devanagari tokens from the 217 XML files (about 973,000):
+Test using all unique Devanagari tokens from the 220 XML files (about 973,000):
 
 ```bash
 dotnet run validate --full-corpus
@@ -71,7 +71,8 @@ dotnet run extract --help
 ## Test Data
 
 ### Syllable Test Words (`syllable-test-words.txt`)
-This curated file contains test words specifically chosen to cover:
+This file is extracted from the corpus (see [Extract](#4-extract-dotnet-run-extract)); every word in it occurs there. Last
+rebuilt 2026-12-23 (#1260). It covers:
 - All Pali consonants (velar, palatal, retroflex, dental, labial stops, nasals, liquids, fricatives)
 - All vowels (short and long: a, ā, i, ī, u, ū, e, o)
 - Special characters (niggahita ṃ, virama)
@@ -113,7 +114,7 @@ representative per pattern; words exhibiting doubled vowels or corruption are ex
 listed separately in `reports/vowel-hiatus-candidate-errors.md` for source-text review.
 
 ### Full Corpus
-The full corpus includes every unique word from all 217 Pali texts in the CSCD (Chaṭṭha Saṅgāyana CD) collection. This provides:
+The full corpus includes every unique word from all 220 Pali texts in the CSCD (Chaṭṭha Saṅgāyana CD) collection. This provides:
 - Real-world validation across 2.9M+ words
 - Detection of rare edge cases
 - Comprehensive coverage
@@ -183,7 +184,7 @@ Breaks a word into syllables and tests each syllable individually, then tests co
 ### 4. Extract (`dotnet run extract`)
 **Purpose:** Generate minimal test set from full corpus
 
-Scans all 217 XML files and extracts a minimal set of words that cover all unique syllable patterns and edge cases in the corpus.
+Scans every book and extracts a small set of words that covers all unique syllable patterns and edge cases in the corpus. The most frequent words are taken first, so a rare word or a typo is chosen only for a syllable that no commoner word has. (#1260)
 
 **Use when:**
 - Regenerating `syllable-test-words.txt` after corpus updates
@@ -222,7 +223,8 @@ Each failure shows:
 
 ### Adding Test Words
 
-To add test words to `syllable-test-words.txt`:
+`syllable-test-words.txt` is replaced whenever it is extracted again, so a word added by hand is lost then.
+To add test words to it:
 
 1. Identify missing phonetic patterns
 2. Find or create minimal test words containing those patterns
@@ -381,7 +383,7 @@ dotnet run extract --help
 When fixing conversion bugs:
 
 1. **Identify the failing pattern** - Look at the IPE difference
-2. **Create minimal test case** - Add to `syllable-test-words.txt`
+2. **Create minimal test case** - Add a test in `src/CST.Avalonia.Tests/Conversion` (`syllable-test-words.txt` is replaced when it is extracted again)
 3. **Trace the conversion** - Use debugger or add console output to converter
 4. **Fix the conversion logic** - Update the relevant converter class
 5. **Verify the fix** - Run validation to ensure no regressions

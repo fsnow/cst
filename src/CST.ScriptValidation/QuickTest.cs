@@ -16,8 +16,8 @@ public class QuickTest
         string dataSource;
         if (useFullCorpus)
         {
-            Console.WriteLine("Data source: Full corpus (all words from 217 XML files)");
-            dataSource = "Full corpus (all words from 217 XML files)";
+            Console.WriteLine("Data source: Full corpus (all words from 220 XML files)");
+            dataSource = "Full corpus (all words from 220 XML files)";
             testWords = LoadFullCorpus(xmlDir!);
         }
         else
