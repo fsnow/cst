@@ -74,7 +74,7 @@ namespace CST.Conversion
             deva2Beng['\u0930'] = '\u09B0'; // ra
             deva2Beng['\u0932'] = '\u09B2'; // la
             deva2Beng['\u0933'] = "\u09B2\u09BC"; // l underdot a *** la with dot, there's no l underdot in Bengali***
-            deva2Beng['\u0935'] = "\u09F0"; // va *** Bengali ra with middle diagonal. Used for Assamese. ***
+            deva2Beng['\u0935'] = "\u09F1"; // va: the Assamese va; after most consonants it is the Bengali ba, see IsJoinedVa (#1258)
             deva2Beng['\u0936'] = '\u09B6'; // sha (palatal)
             deva2Beng['\u0937'] = '\u09B7'; // sha (retroflex)
             deva2Beng['\u0938'] = '\u09B8'; // sa
@@ -134,6 +134,30 @@ namespace CST.Conversion
         }
 
         /// <summary>
+        /// Whether a va written after these two Bengali characters joins the consonant before it, and so is
+        /// written as ba (U+09AC), the Bengali form of tva, dva and sva. Elsewhere va is U+09F1. (#1258)
+        ///
+        /// <para>After ba and ma it stays U+09F1: bba and mba are common, and writing bva and mva the same way
+        /// would lose the difference. A ZWNJ after the virama means no conjunct, so there it stays U+09F1 too.
+        /// <see cref="Beng2Deva"/> reads ba back by the same rule.</para>
+        ///
+        /// <para>A real ba in that position is written with a ZWNJ, so the virama shows and <see cref="Beng2Deva"/>
+        /// does not read it as va. Search and dictionary lookups strip joiners first, so there it does read as va.
+        /// The corpus has none (ba joins only to ba and ma); a misspelling or a Sanskrit word can.</para>
+        ///
+        /// <para>Before #1258 va was U+09F0, the Assamese ra, which fonts join exactly as they do the Bengali
+        /// ra: tva looked like tra, and vha like rha.</para>
+        /// </summary>
+        internal static bool IsJoinedVa(char consonant, char virama)
+        {
+            if (virama != '\u09CD' || consonant == '\u09AC' || consonant == '\u09AE')
+                return false;
+            return (consonant >= '\u0995' && consonant <= '\u09B9')
+                || consonant == '\u09BC'  // the dot of l underdot
+                || consonant == '\u09F1'; // va
+        }
+
+        /// <summary>
         /// FROZEN reference implementation (the original readable version) - the correctness oracle for the
         /// optimized Convert(). Do NOT change; tests assert Convert == ConvertReference over the corpus. (#86)
         /// </summary>
@@ -142,7 +166,12 @@ namespace CST.Conversion
             StringBuilder sb = new StringBuilder();
             foreach (char c in devStr.ToCharArray())
             {
-                if (deva2Beng.ContainsKey(c))
+                bool joined = sb.Length >= 2 && IsJoinedVa(sb[sb.Length - 2], sb[sb.Length - 1]);
+                if (joined && c == '\u0935')
+                    sb.Append('\u09AC'); // va
+                else if (joined && c == '\u092C')
+                    sb.Append("\u200C\u09AC"); // ba, kept apart from va
+                else if (deva2Beng.ContainsKey(c))
                     sb.Append(deva2Beng[c]);
                 else
                     sb.Append(c);
@@ -155,7 +184,7 @@ namespace CST.Conversion
         // no stylesheet modifications or capitalization
         // Optimized single pass (#86): byte-identical to ConvertReference (verified by tests). Replaces the
         // per-char dictionary lookup (ContainsKey + indexer, plus Append(object) boxing) with one scan over a
-        // char buffer using a string[] table. Pure dictionary substitution - no inherent-'a' or positional rules.
+        // char buffer using a string[] table. The one positional rule is the joined va (#1258).
         public static string Convert(string devStr)
         {
             if (string.IsNullOrEmpty(devStr))
@@ -169,6 +198,13 @@ namespace CST.Conversion
                 char c = devStr[i];
                 if (c == 0x200D) // ZWJ -> removed; ZWNJ passes through, as in the reference (#1206)
                     continue;
+
+                if ((c == 0x0935 || c == 0x092C) && k >= 2 && IsJoinedVa(buf[k - 2], buf[k - 1])) // (#1258)
+                {
+                    if (c == 0x092C) buf[k++] = (char)0x200C; // a real ba, kept apart from va
+                    buf[k++] = (char)0x09AC;
+                    continue;
+                }
 
                 string? m = (c < MapLen) ? map[c] : null;
                 if (m == null) buf[k++] = c; // pass through (danda, Latin, punctuation, etc.)
