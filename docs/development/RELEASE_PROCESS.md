@@ -2,12 +2,12 @@
 
 This document describes the complete process for releasing a new version of CST Reader.
 
-**Last Updated:** December 7, 2026
-**Current Version:** 5.0.0-beta.11 (in development; Beta 10 released 2026-12-07)
+**Last Updated:** December 23, 2026
+**Current Version:** 5.0.0-beta.12 (in development; Beta 11 released 2026-12-23)
 
-> **Clean-start status for Beta 11: none needed from Beta 5–10, so far** [observed 2026-12-07, at the
-> opening of the cycle]. Nothing has changed since `v5.0.0-beta.10`. Upgraders from Beta 5–8 still get one
-> automatic index rebuild, from Beta 9's IPE version 2 (#1049; `IndexIpeStamp`); Beta 9 and 10 get none.
+> **Clean-start status for Beta 12: none needed from Beta 5–11, so far** [observed 2026-12-23, at the
+> opening of the cycle]. Nothing has changed since `v5.0.0-beta.11`. Upgraders from Beta 5–8 still get one
+> automatic index rebuild, from Beta 9's IPE version 2 (#1049; `IndexIpeStamp`); Beta 9 to 11 get none.
 > **Beta 4 and earlier still need a wipe** (the Beta 5 index-offset change, #53). Re-derive this at the start of each cycle rather than carrying the line forward: a
 > tokenizer or index-format change is what flips it to a mandatory clean start, because no migration can
 > absorb that one.
