@@ -66,10 +66,14 @@ Two categories were excluded deliberately:
   for either lands on print page 158. Pages like these only turn up when someone checks the scan
   against the print. The 1957 Jātaka-aṭṭhakathā-7 scan (`s0514a3`) is a second case: it lacks print pages
   2 and 3, which have XML markers. [fsnow, 2026-11-19: "The s0514a3.att.xml PDF is missing its print
-  pages 2 and 3"] Listed in `MissingPages` with the seeded 150.
+  pages 2 and 3"] Listed in `MissingPages` with the seeded 150. Two 2014-2016 scans also lack pages with
+  text: the Milindapañha (4–9 and 40–99) and the Sagāthāvagga-Nidānavagga (85). Their repaired copies have placeholders.
 - **The derivation is a correlation, not proof.** An XML gap could be a *dropped marker* rather than a
   blank leaf, in which case we subtract where we shouldn't. That failure looks like a page that was
   right before and is now one *early*.
+- **The 2014-2016 rows have no arrays** (#1255, 2026-12-23). The ten PDFs that lacked pages were repaired with
+  placeholders, so every volume is a straight run. The 1957 arrays do not apply: the 2014-2016 Mūlapaṇṇāsa has a
+  page for print 379, which the seed lists as missing.
 - **The 2010 arrays are unverified.** They carry the same seed as 1957 on the assumption that both
   scans skipped the same pages — which is exactly what may not hold, given they came from different
   groups. Five books have both editions: `abh03m10`, `abh03m11`, `abh03m4`, `s0201m`, `s0510m2`.

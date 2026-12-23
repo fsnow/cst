@@ -108,6 +108,31 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(15, seen);
         }
 
+        // 2014-2016 pages in the ten PDFs repaired on 2026-12-23, which have a placeholder for every page the scan lacks (#1255).
+        [Theory]
+        [InlineData("s0302m.mul.xml", 472, 509)]
+        [InlineData("s0402m3.mul.xml", 580, 582)]
+        [InlineData("s0501m.mul.xml", 11, 35)]
+        [InlineData("s0505m.mul.xml", 454, 478)]
+        [InlineData("s0509m.mul.xml", 433, 449)]
+        [InlineData("s0512m.mul.xml", 420, 436)]
+        [InlineData("s0518m.nrf.xml", 3, 4)]
+        [InlineData("s0518m.nrf.xml", 39, 40)]
+        [InlineData("s0518m.nrf.xml", 100, 101)]
+        [InlineData("s0518m.nrf.xml", 408, 409)]
+        [InlineData("abh02m.mul.xml", 452, 462)]
+        [InlineData("abh02m.mul.xml", 453, 463)]
+        [InlineData("abh03m4.mul.xml", 265, 277)]
+        [InlineData("abh03m10.mul.xml", 636, 646)]
+        [InlineData("abh03m11.mul.xml", 230, 234)]
+        [InlineData("abh03m11.mul.xml", 442, 446)]
+        public void Edition2014_OpensThePageReadOnScreen(string book, int print, int pdf)
+        {
+            var s = Sources.Inst.GetSource(book, Sources.SourceType.Burmese2014);
+            Assert.NotNull(s);
+            Assert.Equal(pdf, s!.PdfPageFor(print));
+        }
+
         [Fact]
         public void PagesTheScanHoldsTwice_PushLaterPagesBack()
         {
