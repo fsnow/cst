@@ -499,84 +499,87 @@ public class Sources
 		// =============================================
 		// 2014-2016 Edition Mappings
 		// =============================================
-		// The start pages are not set yet (#1255): 1 is a placeholder on every row. The books and PDFs pair up as in the
-		// 1957 edition; its start, missing and extra pages describe its own scans, so none are copied here.
+		// Start pages read from the print page numbers in the PDFs, near the beginning and the end of each volume
+		// (#1255, 2026-12-23). These are scans of their own: the 1957 start and missing pages do not apply. Ten PDFs were repaired
+		// that day with a placeholder for every page the scan lacks, so no row lists missing pages.
+		// Until those copies are on SharePoint, pages after a missing one land ahead of the page asked for: by up to 66 pages
+		// in the Milindapañha, 11 in Paṭṭhānapāḷi-5, and 3 or fewer in the rest.
 
 		// --- Vinaya Pitaka ---
-		addSource("vin01m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Vinaya}/{Vin_Parajika_1957}");
-		addSource("vin02m1.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Vinaya}/{Vin_Pacittiya_1957}");
-		addSource("vin02m2.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Vinaya}/{Vin_Mahavagga_1957}");
-		addSource("vin02m3.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Vinaya}/{Vin_Culavagga_1957}");
-		addSource("vin02m4.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Vinaya}/{Vin_Parivara_1957}");
+		addSource("vin01m.mul.xml", SourceType.Burmese2014, 12, $"{Burmese2014Vinaya}/{Vin_Parajika_1957}");
+		addSource("vin02m1.mul.xml", SourceType.Burmese2014, 16, $"{Burmese2014Vinaya}/{Vin_Pacittiya_1957}");
+		addSource("vin02m2.mul.xml", SourceType.Burmese2014, 14, $"{Burmese2014Vinaya}/{Vin_Mahavagga_1957}");
+		addSource("vin02m3.mul.xml", SourceType.Burmese2014, 13, $"{Burmese2014Vinaya}/{Vin_Culavagga_1957}");
+		addSource("vin02m4.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Vinaya}/{Vin_Parivara_1957}");
 
 		// --- Sutta Pitaka - Dīgha Nikāya ---
-		addSource("s0101m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{DN_Silakkhandhavagga_1957}");
-		addSource("s0102m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{DN_Mahavagga_1957}");
-		addSource("s0103m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{DN_Pathikavagga_1957}");
+		addSource("s0101m.mul.xml", SourceType.Burmese2014, 19, $"{Burmese2014Sutta}/{DN_Silakkhandhavagga_1957}");
+		addSource("s0102m.mul.xml", SourceType.Burmese2014, 31, $"{Burmese2014Sutta}/{DN_Mahavagga_1957}");
+		addSource("s0103m.mul.xml", SourceType.Burmese2014, 10, $"{Burmese2014Sutta}/{DN_Pathikavagga_1957}");
 
 		// --- Sutta Pitaka - Majjhima Nikāya ---
-		addSource("s0201m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{MN_Mulapannasa_1957}");
-		addSource("s0202m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{MN_Majjhimapannasa_1957}");
-		addSource("s0203m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{MN_Uparipannasa_1957}");
+		addSource("s0201m.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{MN_Mulapannasa_1957}");
+		addSource("s0202m.mul.xml", SourceType.Burmese2014, 12, $"{Burmese2014Sutta}/{MN_Majjhimapannasa_1957}");
+		addSource("s0203m.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{MN_Uparipannasa_1957}");
 
 		// --- Sutta Pitaka - Saṃyutta Nikāya ---
-		addSource("s0301m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{SN_SagathaNidana_1957}");
-		addSource("s0302m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{SN_SagathaNidana_1957}");
-		addSource("s0303m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{SN_KhandhaSalayatana_1957}");
-		addSource("s0304m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{SN_KhandhaSalayatana_1957}");
-		addSource("s0305m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{SN_Mahavagga_1957}");
+		addSource("s0301m.mul.xml", SourceType.Burmese2014, 38, $"{Burmese2014Sutta}/{SN_SagathaNidana_1957}");
+		addSource("s0302m.mul.xml", SourceType.Burmese2014, 38, $"{Burmese2014Sutta}/{SN_SagathaNidana_1957}");
+		addSource("s0303m.mul.xml", SourceType.Burmese2014, 21, $"{Burmese2014Sutta}/{SN_KhandhaSalayatana_1957}");
+		addSource("s0304m.mul.xml", SourceType.Burmese2014, 21, $"{Burmese2014Sutta}/{SN_KhandhaSalayatana_1957}");
+		addSource("s0305m.mul.xml", SourceType.Burmese2014, 21, $"{Burmese2014Sutta}/{SN_Mahavagga_1957}");
 
 		// --- Sutta Pitaka - Aṅguttara Nikāya ---
-		addSource("s0401m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
-		addSource("s0402m1.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
-		addSource("s0402m2.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
-		addSource("s0402m3.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
-		addSource("s0403m1.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_PancakaSattaka_1957}");
-		addSource("s0403m2.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_PancakaSattaka_1957}");
-		addSource("s0403m3.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_PancakaSattaka_1957}");
-		addSource("s0404m1.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
-		addSource("s0404m2.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
-		addSource("s0404m3.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
-		addSource("s0404m4.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
+		addSource("s0401m.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
+		addSource("s0402m1.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
+		addSource("s0402m2.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
+		addSource("s0402m3.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_EkakaCatukka_1957}");
+		addSource("s0403m1.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_PancakaSattaka_1957}");
+		addSource("s0403m2.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_PancakaSattaka_1957}");
+		addSource("s0403m3.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{AN_PancakaSattaka_1957}");
+		addSource("s0404m1.mul.xml", SourceType.Burmese2014, 22, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
+		addSource("s0404m2.mul.xml", SourceType.Burmese2014, 22, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
+		addSource("s0404m3.mul.xml", SourceType.Burmese2014, 22, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
+		addSource("s0404m4.mul.xml", SourceType.Burmese2014, 22, $"{Burmese2014Sutta}/{AN_AtthakaEkadasaka_1957}");
 
 		// --- Sutta Pitaka - Khuddaka Nikāya ---
-		addSource("s0501m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
-		addSource("s0502m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
-		addSource("s0503m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
-		addSource("s0504m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
-		addSource("s0505m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
-		addSource("s0506m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
-		addSource("s0507m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
-		addSource("s0508m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
-		addSource("s0509m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
-		addSource("s0510m1.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Apadana1_1957}");
-		addSource("s0510m2.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Apadana2Buddhavamsa_1957}");
-		addSource("s0511m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Apadana2Buddhavamsa_1957}");
-		addSource("s0512m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Apadana2Buddhavamsa_1957}");
-		addSource("s0513m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Jataka1_1957}");
-		addSource("s0514m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Jataka2_1957}");
-		addSource("s0515m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Mahaniddesa_1957}");
-		addSource("s0516m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Culaniddesa_1957}");
-		addSource("s0517m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Patisambhidamagga_1957}");
-		addSource("s0519m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_NettiPetakopadesa_1957}");
-		// This scan lacks the front matter and about 60 pages of text, and its index is out of order (2026-12-12).
-		addSource("s0518m.nrf.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_Milindapanha_1957}");
-		addSource("s0520m.nrf.xml", SourceType.Burmese2014, 1, $"{Burmese2014Sutta}/{KN_NettiPetakopadesa_1957}");
+		addSource("s0501m.mul.xml", SourceType.Burmese2014, 25, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
+		addSource("s0502m.mul.xml", SourceType.Burmese2014, 25, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
+		addSource("s0503m.mul.xml", SourceType.Burmese2014, 25, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
+		addSource("s0504m.mul.xml", SourceType.Burmese2014, 25, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
+		addSource("s0505m.mul.xml", SourceType.Burmese2014, 25, $"{Burmese2014Sutta}/{KN_KhuddakaSuttanipata_1957}");
+		addSource("s0506m.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
+		addSource("s0507m.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
+		addSource("s0508m.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
+		addSource("s0509m.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_VimanavattuTherigatha_1957}");
+		addSource("s0510m1.mul.xml", SourceType.Burmese2014, 21, $"{Burmese2014Sutta}/{KN_Apadana1_1957}");
+		addSource("s0510m2.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_Apadana2Buddhavamsa_1957}");
+		addSource("s0511m.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_Apadana2Buddhavamsa_1957}");
+		addSource("s0512m.mul.xml", SourceType.Burmese2014, 17, $"{Burmese2014Sutta}/{KN_Apadana2Buddhavamsa_1957}");
+		addSource("s0513m.mul.xml", SourceType.Burmese2014, 27, $"{Burmese2014Sutta}/{KN_Jataka1_1957}");
+		addSource("s0514m.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{KN_Jataka2_1957}");
+		addSource("s0515m.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Sutta}/{KN_Mahaniddesa_1957}");
+		addSource("s0516m.mul.xml", SourceType.Burmese2014, 5, $"{Burmese2014Sutta}/{KN_Culaniddesa_1957}");
+		addSource("s0517m.mul.xml", SourceType.Burmese2014, 10, $"{Burmese2014Sutta}/{KN_Patisambhidamagga_1957}");
+		addSource("s0519m.mul.xml", SourceType.Burmese2014, 6, $"{Burmese2014Sutta}/{KN_NettiPetakopadesa_1957}");
+		// This scan lacks most of the front matter; print pages 4-9 and 40-99 are placeholders, and its index is out of order (2026-12-23).
+		addSource("s0518m.nrf.xml", SourceType.Burmese2014, 2, $"{Burmese2014Sutta}/{KN_Milindapanha_1957}");
+		addSource("s0520m.nrf.xml", SourceType.Burmese2014, 6, $"{Burmese2014Sutta}/{KN_NettiPetakopadesa_1957}");
 
 		// --- Abhidhamma Pitaka ---
-		addSource("abh01m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Dhammasangani_1957}");
-		addSource("abh02m.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Vibhanga_1957}");
-		addSource("abh03m1.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_DhatukathaPuggalapannatti_1957}");
-		addSource("abh03m2.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_DhatukathaPuggalapannatti_1957}");
-		addSource("abh03m3.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Kathavatthu_1957}");
-		addSource("abh03m4.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Yamaka1_1957}");
-		addSource("abh03m5.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Yamaka2_1957}");
-		addSource("abh03m6.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Yamaka3_1957}");
-		addSource("abh03m7.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Patthana1_1957}");
-		addSource("abh03m8.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Patthana2_1957}");
-		addSource("abh03m9.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Patthana3_1957}");
-		addSource("abh03m10.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Patthana4_1957}");
-		addSource("abh03m11.mul.xml", SourceType.Burmese2014, 1, $"{Burmese2014Abhidhamma}/{Abh_Patthana5_1957}");
+		addSource("abh01m.mul.xml", SourceType.Burmese2014, 19, $"{Burmese2014Abhidhamma}/{Abh_Dhammasangani_1957}");
+		addSource("abh02m.mul.xml", SourceType.Burmese2014, 11, $"{Burmese2014Abhidhamma}/{Abh_Vibhanga_1957}");
+		addSource("abh03m1.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Abhidhamma}/{Abh_DhatukathaPuggalapannatti_1957}");
+		addSource("abh03m2.mul.xml", SourceType.Burmese2014, 3, $"{Burmese2014Abhidhamma}/{Abh_DhatukathaPuggalapannatti_1957}");
+		addSource("abh03m3.mul.xml", SourceType.Burmese2014, 14, $"{Burmese2014Abhidhamma}/{Abh_Kathavatthu_1957}");
+		addSource("abh03m4.mul.xml", SourceType.Burmese2014, 13, $"{Burmese2014Abhidhamma}/{Abh_Yamaka1_1957}");
+		addSource("abh03m5.mul.xml", SourceType.Burmese2014, 13, $"{Burmese2014Abhidhamma}/{Abh_Yamaka2_1957}");
+		addSource("abh03m6.mul.xml", SourceType.Burmese2014, 11, $"{Burmese2014Abhidhamma}/{Abh_Yamaka3_1957}");
+		addSource("abh03m7.mul.xml", SourceType.Burmese2014, 32, $"{Burmese2014Abhidhamma}/{Abh_Patthana1_1957}");
+		addSource("abh03m8.mul.xml", SourceType.Burmese2014, 29, $"{Burmese2014Abhidhamma}/{Abh_Patthana2_1957}");
+		addSource("abh03m9.mul.xml", SourceType.Burmese2014, 4, $"{Burmese2014Abhidhamma}/{Abh_Patthana3_1957}");
+		addSource("abh03m10.mul.xml", SourceType.Burmese2014, 11, $"{Burmese2014Abhidhamma}/{Abh_Patthana4_1957}");
+		addSource("abh03m11.mul.xml", SourceType.Burmese2014, 5, $"{Burmese2014Abhidhamma}/{Abh_Patthana5_1957}");
 
 		// =============================================
 		// 1957 Atthakatha (Commentary) Mappings
@@ -658,84 +661,86 @@ public class Sources
 		// =============================================
 		// 2024-2025 Atthakatha (Commentary) Mappings
 		// =============================================
-		// The start pages are not set yet (#1255): 1 is a placeholder on every row. s0103a, whose start page is known, is
-		// with its 1957 row above. The books, volumes and PDFs pair up as in the 1957 edition; its start, missing and
-		// extra pages describe its own scans, so none are copied here.
+		// The start pages come from the page numbers in each PDF's text layer (2026-12-22, #1255). Each start holds to the
+		// end of the book's text, so no row needs missing or extra pages. All but 6 single pages match the same page of
+		// the XML, except in volume 1 of vin01a, where the XML's own markers come up to a page or so late from print 125 to
+		// 337. The PDF is right there: its print 154 begins with the words the 1957 scan's does. s0103a is with its 1957 row
+		// above.
 
 		// --- Vinaya Atthakatha ---
-		addSource("vin01a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Vin_Parajika1_1957}");
-		addVolume("vin01a.att.xml", SourceType.Burmese2024, 2, 1, $"{Burmese2024Atthakatha}/{Att_Vin_Parajika2_1957}");
-		addSource("vin02a1.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Vin_Pacittiyadi_1957}");
-		addSource("vin02a2.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Vin_Pacittiyadi_1957}");
-		addSource("vin02a3.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Vin_Culavagga_1957}");
-		addSource("vin02a4.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Vin_Culavagga_1957}");
+		addSource("vin01a.att.xml", SourceType.Burmese2024, 15, $"{Burmese2024Atthakatha}/{Att_Vin_Parajika1_1957}");
+		addVolume("vin01a.att.xml", SourceType.Burmese2024, 2, 7, $"{Burmese2024Atthakatha}/{Att_Vin_Parajika2_1957}");
+		addSource("vin02a1.att.xml", SourceType.Burmese2024, 11, $"{Burmese2024Atthakatha}/{Att_Vin_Pacittiyadi_1957}");
+		addSource("vin02a2.att.xml", SourceType.Burmese2024, 11, $"{Burmese2024Atthakatha}/{Att_Vin_Pacittiyadi_1957}");
+		addSource("vin02a3.att.xml", SourceType.Burmese2024, 11, $"{Burmese2024Atthakatha}/{Att_Vin_Culavagga_1957}");
+		addSource("vin02a4.att.xml", SourceType.Burmese2024, 11, $"{Burmese2024Atthakatha}/{Att_Vin_Culavagga_1957}");
 
 		// --- DN Atthakatha ---
-		addSource("s0101a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_DN_Silakkhandhavagga_1957}");
-		addSource("s0102a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_DN_Mahavagga_1957}");
+		addSource("s0101a.att.xml", SourceType.Burmese2024, 17, $"{Burmese2024Atthakatha}/{Att_DN_Silakkhandhavagga_1957}");
+		addSource("s0102a.att.xml", SourceType.Burmese2024, 9, $"{Burmese2024Atthakatha}/{Att_DN_Mahavagga_1957}");
 
 		// --- MN Atthakatha ---
-		addSource("s0201a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_MN_Mulapannasa1_1957}");
-		addVolume("s0201a.att.xml", SourceType.Burmese2024, 2, 1, $"{Burmese2024Atthakatha}/{Att_MN_Mulapannasa2_1957}");
-		addSource("s0202a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_MN_Majjhimapannasa_1957}");
-		addSource("s0203a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_MN_Uparipannasa_1957}");
+		addSource("s0201a.att.xml", SourceType.Burmese2024, 16, $"{Burmese2024Atthakatha}/{Att_MN_Mulapannasa1_1957}");
+		addVolume("s0201a.att.xml", SourceType.Burmese2024, 2, 5, $"{Burmese2024Atthakatha}/{Att_MN_Mulapannasa2_1957}");
+		addSource("s0202a.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_MN_Majjhimapannasa_1957}");
+		addSource("s0203a.att.xml", SourceType.Burmese2024, 6, $"{Burmese2024Atthakatha}/{Att_MN_Uparipannasa_1957}");
 
 		// --- SN Atthakatha ---
-		addSource("s0301a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_SN_Sagathavagga_1957}");
-		addSource("s0302a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_SN_NidanaKhandha_1957}");
-		addSource("s0303a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_SN_NidanaKhandha_1957}");
-		addSource("s0304a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_SN_SalayatanaMaha_1957}");
-		addSource("s0305a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_SN_SalayatanaMaha_1957}");
+		addSource("s0301a.att.xml", SourceType.Burmese2024, 25, $"{Burmese2024Atthakatha}/{Att_SN_Sagathavagga_1957}");
+		addSource("s0302a.att.xml", SourceType.Burmese2024, 19, $"{Burmese2024Atthakatha}/{Att_SN_NidanaKhandha_1957}");
+		addSource("s0303a.att.xml", SourceType.Burmese2024, 19, $"{Burmese2024Atthakatha}/{Att_SN_NidanaKhandha_1957}");
+		addSource("s0304a.att.xml", SourceType.Burmese2024, 23, $"{Burmese2024Atthakatha}/{Att_SN_SalayatanaMaha_1957}");
+		addSource("s0305a.att.xml", SourceType.Burmese2024, 23, $"{Burmese2024Atthakatha}/{Att_SN_SalayatanaMaha_1957}");
 
 		// --- AN Atthakatha ---
-		addSource("s0401a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_AN_Ekakanipata_1957}");
-		addSource("s0402a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_AN_DukaTikaCatukka_1957}");
-		addSource("s0403a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_AN_Pancakanipata_1957}");
-		addSource("s0404a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_AN_Pancakanipata_1957}");
+		addSource("s0401a.att.xml", SourceType.Burmese2024, 17, $"{Burmese2024Atthakatha}/{Att_AN_Ekakanipata_1957}");
+		addSource("s0402a.att.xml", SourceType.Burmese2024, 19, $"{Burmese2024Atthakatha}/{Att_AN_DukaTikaCatukka_1957}");
+		addSource("s0403a.att.xml", SourceType.Burmese2024, 27, $"{Burmese2024Atthakatha}/{Att_AN_Pancakanipata_1957}");
+		addSource("s0404a.att.xml", SourceType.Burmese2024, 27, $"{Burmese2024Atthakatha}/{Att_AN_Pancakanipata_1957}");
 
 		// --- KN Atthakatha ---
-		addSource("s0501a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Khuddakapatha_1957}");
-		addSource("s0502a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Dhammapada1_1957}");
-		addVolume("s0502a.att.xml", SourceType.Burmese2024, 2, 1, $"{Burmese2024Atthakatha}/{Att_KN_Dhammapada2_1957}");
-		addSource("s0503a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Udana_1957}");
-		addSource("s0504a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Itivuttaka_1957}");
-		addSource("s0505a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Suttanipata1_1957}");
-		addVolume("s0505a.att.xml", SourceType.Burmese2024, 2, 1, $"{Burmese2024Atthakatha}/{Att_KN_Suttanipata2_1957}");
-		addSource("s0506a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Vimanavatthu_1957}");
-		addSource("s0507a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Petavatthu_1957}");
-		addSource("s0508a1.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Theragatha1_1957}");
-		addSource("s0508a2.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Theragatha2_1957}");
-		addSource("s0509a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Therigatha_1957}");
-		addSource("s0510a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Apadana1_1957}");
-		addVolume("s0510a.att.xml", SourceType.Burmese2024, 2, 1, $"{Burmese2024Atthakatha}/{Att_KN_Apadana2_1957}");
-		addSource("s0511a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Buddhavamsa_1957}");
-		addSource("s0512a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Cariyapitaka_1957}");
-		addSource("s0513a1.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka1_1957}");
-		addSource("s0513a2.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka2_1957}");
-		addSource("s0513a3.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka3_1957}");
-		addSource("s0513a4.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka4_1957}");
-		addVolume("s0513a4.att.xml", SourceType.Burmese2024, 5, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka5_1957}");
-		addSource("s0514a1.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka5_1957}");
-		addSource("s0514a2.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka6_1957}");
-		addSource("s0514a3.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Jataka7_1957}");
-		addSource("s0515a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Mahaniddesa_1957}");
-		addSource("s0516a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_CulaniddesaNetti_1957}");
-		addSource("s0517a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_Patisambhida1_1957}");
-		addVolume("s0517a.att.xml", SourceType.Burmese2024, 2, 1, $"{Burmese2024Atthakatha}/{Att_KN_Patisambhida2_1957}");
-		addSource("s0519a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_KN_CulaniddesaNetti_1957}");
+		addSource("s0501a.att.xml", SourceType.Burmese2024, 17, $"{Burmese2024Atthakatha}/{Att_KN_Khuddakapatha_1957}");
+		addSource("s0502a.att.xml", SourceType.Burmese2024, 8, $"{Burmese2024Atthakatha}/{Att_KN_Dhammapada1_1957}");
+		addVolume("s0502a.att.xml", SourceType.Burmese2024, 2, 13, $"{Burmese2024Atthakatha}/{Att_KN_Dhammapada2_1957}");
+		addSource("s0503a.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_KN_Udana_1957}");
+		addSource("s0504a.att.xml", SourceType.Burmese2024, 8, $"{Burmese2024Atthakatha}/{Att_KN_Itivuttaka_1957}");
+		addSource("s0505a.att.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Att_KN_Suttanipata1_1957}");
+		addVolume("s0505a.att.xml", SourceType.Burmese2024, 2, 7, $"{Burmese2024Atthakatha}/{Att_KN_Suttanipata2_1957}");
+		addSource("s0506a.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_KN_Vimanavatthu_1957}");
+		addSource("s0507a.att.xml", SourceType.Burmese2024, 6, $"{Burmese2024Atthakatha}/{Att_KN_Petavatthu_1957}");
+		addSource("s0508a1.att.xml", SourceType.Burmese2024, 11, $"{Burmese2024Atthakatha}/{Att_KN_Theragatha1_1957}");
+		addSource("s0508a2.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_KN_Theragatha2_1957}");
+		addSource("s0509a.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_KN_Therigatha_1957}");
+		addSource("s0510a.att.xml", SourceType.Burmese2024, 4, $"{Burmese2024Atthakatha}/{Att_KN_Apadana1_1957}");
+		addVolume("s0510a.att.xml", SourceType.Burmese2024, 2, 13, $"{Burmese2024Atthakatha}/{Att_KN_Apadana2_1957}");
+		addSource("s0511a.att.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Att_KN_Buddhavamsa_1957}");
+		addSource("s0512a.att.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Att_KN_Cariyapitaka_1957}");
+		addSource("s0513a1.att.xml", SourceType.Burmese2024, 10, $"{Burmese2024Atthakatha}/{Att_KN_Jataka1_1957}");
+		addSource("s0513a2.att.xml", SourceType.Burmese2024, 10, $"{Burmese2024Atthakatha}/{Att_KN_Jataka2_1957}");
+		addSource("s0513a3.att.xml", SourceType.Burmese2024, 11, $"{Burmese2024Atthakatha}/{Att_KN_Jataka3_1957}");
+		addSource("s0513a4.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_KN_Jataka4_1957}");
+		addVolume("s0513a4.att.xml", SourceType.Burmese2024, 5, 5, $"{Burmese2024Atthakatha}/{Att_KN_Jataka5_1957}");
+		addSource("s0514a1.att.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Att_KN_Jataka5_1957}");
+		addSource("s0514a2.att.xml", SourceType.Burmese2024, 4, $"{Burmese2024Atthakatha}/{Att_KN_Jataka6_1957}");
+		addSource("s0514a3.att.xml", SourceType.Burmese2024, 4, $"{Burmese2024Atthakatha}/{Att_KN_Jataka7_1957}");
+		addSource("s0515a.att.xml", SourceType.Burmese2024, 4, $"{Burmese2024Atthakatha}/{Att_KN_Mahaniddesa_1957}");
+		addSource("s0516a.att.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Att_KN_CulaniddesaNetti_1957}");
+		addSource("s0517a.att.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_KN_Patisambhida1_1957}");
+		addVolume("s0517a.att.xml", SourceType.Burmese2024, 2, 7, $"{Burmese2024Atthakatha}/{Att_KN_Patisambhida2_1957}");
+		addSource("s0519a.att.xml", SourceType.Burmese2024, 183, $"{Burmese2024Atthakatha}/{Att_KN_CulaniddesaNetti_1957}");
 
 		// --- Abhidhamma Atthakatha ---
-		addSource("abh01a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Abh_Dhammasangani_1957}");
-		addSource("abh02a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Abh_Vibhanga_1957}");
-		addSource("abh03a.att.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Abh_Pancappakarana_1957}");
+		addSource("abh01a.att.xml", SourceType.Burmese2024, 15, $"{Burmese2024Atthakatha}/{Att_Abh_Dhammasangani_1957}");
+		addSource("abh02a.att.xml", SourceType.Burmese2024, 9, $"{Burmese2024Atthakatha}/{Att_Abh_Vibhanga_1957}");
+		addSource("abh03a.att.xml", SourceType.Burmese2024, 13, $"{Burmese2024Atthakatha}/{Att_Abh_Pancappakarana_1957}");
 
 		// --- In the Atthakatha folder here, in the Tika folder in 1957 ---
-		addSource("vin04t.nrf.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Tik_Vin_Kankhavitarani_1957}");
-		addSource("vin05t.nrf.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Tik_Vin_Vinayasangaha_1957}");
+		addSource("vin04t.nrf.xml", SourceType.Burmese2024, 19, $"{Burmese2024Atthakatha}/{Tik_Vin_Kankhavitarani_1957}");
+		addSource("vin05t.nrf.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Tik_Vin_Vinayasangaha_1957}");
 
 		// --- Visuddhimagga (an Anya PDF otherwise) ---
-		addSource("e0101n.mul.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Visuddhimagga1_2024}");
-		addSource("e0102n.mul.xml", SourceType.Burmese2024, 1, $"{Burmese2024Atthakatha}/{Att_Visuddhimagga2_2024}");
+		addSource("e0101n.mul.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_Visuddhimagga1_2024}");
+		addSource("e0102n.mul.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_Visuddhimagga2_2024}");
 
 		// =============================================
 		// 1957 Tika (Sub-Commentary) Mappings

@@ -25,9 +25,9 @@ There are currently **156+ XML books mapped** to their corresponding PDFs in `sr
 │   └── 5 - Tika_/                (13 PDFs)
 ├── 2010 edition/
 │   └── Mula/                     (40 PDFs)
-├── 2014-2016 edition/            (40 PDFs, mula; 1957 folder and file names; none mapped yet, #1255)
+├── 2014-2016 edition/            (40 PDFs, mula; 1957 folder and file names; all mapped, #1255)
 ├── 2024-2025 edition/
-│   └── Atthakatha/               (51 PDFs, mostly 1957 file names; one mapped, #1255)
+│   └── Atthakatha/               (51 PDFs, mostly 1957 file names; all mapped, #1255)
 └── Anya/
     └── 1. Visuddhimagga/          (5 PDFs)
 ```
@@ -83,6 +83,23 @@ A book's page mapping can differ between versions of its PDF. [fsnow, 2026-11-26
 
 - **When a repaired PDF goes up.** Not before the release that carries its mapping. Older releases have only the original mapping, and they apply it to whatever file they download first. For the PDFs repaired in November 2026: [fsnow, 2026-11-27] "After beta 10 ships". [observed] All 67 in cst-sources `data/pdf-repair-hashes.tsv` went up on 2026-12-08, the day after beta 10 was published, and each file's SharePoint `quickXorHash` and size matched its `repaired_quickxor` and `repaired_bytes`.
 
+#### The ten 2014-2016 PDFs repaired on 2026-12-23 (#1255)
+
+[observed, egret-cst] The repaired copies' `quickXorHash` and page count, to check the uploads against. `Sources.cs` maps these copies and needs no hashes: no release had the old ones.
+
+| PDF | Pages | quickXorHash |
+|-----|-------|--------------|
+| Khuddakapāṭha–Suttanipāta | 556 | `GHG+t7EGkTtXHT1JBrOmSOwgCUg=` |
+| Ekaka–Catukka-nipāta | 657 | `t8GzG6WVgqR9fmCyEurf8yWMnBM=` |
+| Vimānavatthu–Therīgāthā | 548 | `Yil7NXRK3XiW+5echFporY/2fNs=` |
+| Apadāna-2 | 539 | `D4BK2RHxj/i7wxejfQRL/qbNTsQ=` |
+| Milindapañha | 458 | `+qsMz5UsBe5NexA4NI1eZh7l1VM=` |
+| Sagāthāvagga-Nidānavagga | 553 | `zQnLHCOXnVKxZwSA4/NWbljE7Ho=` |
+| Yamaka-1 | 286 | `LyOrFMSGL6S8VsmPxk3RKQE6MYs=` |
+| Paṭṭhāna-4 | 651 | `mBSyzZ8lDYr8m5Jko4GZMnlomS0=` |
+| Paṭṭhāna-5 | 453 | `m1Vh328R6dQwbPvrFcMWzkZhLu0=` |
+| Vibhaṅga | 478 | `TK3lmBH4VjCiOFlqogNUK4C5zgA=` |
+
 ### Phase 2: Page Marker Verification
 
 Systematically verify that each Myanmar page marker in the XML files points to the correct page in the corresponding PDF:
@@ -131,6 +148,8 @@ This could be done by:
 | Pages scanned twice | Jātaka-aṭṭhakathā-3 1957 (`s0513a3`), Vibhaṅga-mūlaṭīkā-anuṭīkā (`abh02t`) | `s0513a3`: PDF 417–418 repeat print 406–407; the mapping already skips them. `abh02t`: PDF 267–268 repeat the second run's print 2–3. [observed] The repaired copies (2026-12-05, 2026-12-07) drop them; `s0513a3`'s repaired copy maps with no `ExtraPagesAfter`, and the original keeps it. |
 | Wrong book or volume linked | Bālāvatāra gaṇṭhipadatthavinicchayasāra (`e0813n`), Moggallāna vuttivivaraṇapañcikā (`e1201n`) | `e0813n`'s PDF is volume 2 (it starts at para 270; the XML ends at 269). `e1201n`'s PDF is the pañcikā commentary, not the XML's text. [fsnow, 2026-12-07: "yes, remove the link" and "Remove it"]; [observed] Both links are removed (#841). e0813n now holds both volumes (VipassanaTech/tipitaka-xml#3413); its volume 1 PDF was uploaded, and each volume opens its own PDF (checked 2026-12-16). |
 | Page markers follow another edition | `e0501n` (Paṭṭhānuddesa dīpanīpāṭha), `e0809n`, `e1203n`, `e1205n`, `e1209n` | A straight-run mapping is right only at the first page. `e0501n` exists in three editions with three paginations, two of them scanned; the maintainer is taking it to the team. For the Sīhaḷa books a per-page `pageOverrides` table from verse anchors is drafted [suggestion]; anchors are in the content map. |
+| Text pages missing from the scan | 2014-2016 Milindapañha (`s0518m`: print 4–9, 40–99), Sagāthāvagga-Nidānavagga (`s0301m`, `s0302m`: 85) | [observed, fsnow reading page numbers on screen, 2026-12-23] 67 pages. [observed, egret-cst, 2026-12-23] The repaired copies have a placeholder for each, so a straight run maps them (#1255). The repaired copies are not on SharePoint yet (2026-12-23); until they are, pages after a missing one land ahead of the page asked for. The pages still need a rescan. |
+| Blank pages not scanned | 2014-2016: ten PDFs, the two above among them (#1255) | [observed, egret-cst, 2026-12-23] 32 blank pages, 13 of them in the back matter; the repaired copies, not on SharePoint yet, have a placeholder for each. In the Vibhaṅga (`abh02m`) print 453 was the last page of the PDF; it now follows 452. |
 
 ## Page Marker Format Reference
 

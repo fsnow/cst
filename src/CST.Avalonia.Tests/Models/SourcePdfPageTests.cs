@@ -108,6 +108,60 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(15, seen);
         }
 
+        // Every row of these editions first went in with a placeholder start page of 1, and no scan in them starts there (#1255).
+        [Theory]
+        [InlineData(Sources.SourceType.Burmese2014, 61)]
+        [InlineData(Sources.SourceType.Burmese2024, 40)]
+        public void NewEditions_HaveNoPlaceholderStartPages(Sources.SourceType edition, int atLeast)
+        {
+            int seen = 0;
+            foreach (var book in Books.Inst)
+            {
+                if (Sources.Inst.GetSource(book.FileName, edition) is not { } source) continue;
+                foreach (var s in source.Volumes.Values.OfType<Sources.Source>().Append(source))
+                {
+                    seen++;
+                    Assert.True(s.PageStart > 1, $"{book.FileName}: {s.Path} starts at {s.PageStart}");
+                }
+            }
+            Assert.True(seen >= atLeast, $"only {seen} rows");
+        }
+
+        // 2024-2025 pages whose text layer matches the book's text on that page (#1255).
+        [Theory]
+        [InlineData("s0201a.att.xml", 1, 16)]
+        [InlineData("s0514a1.att.xml", 114, 118)]
+        [InlineData("s0519a.att.xml", 1, 183)]
+        [InlineData("vin05t.nrf.xml", 1, 5)]
+        [InlineData("e0102n.mul.xml", 1, 7)]
+        public void Edition2024_OpensThePageWithThatText(string book, int print, int pdf) =>
+            Assert.Equal(pdf, Sources.Inst.GetSource(book, Sources.SourceType.Burmese2024)!.PdfPageFor(print));
+
+        // 2014-2016 pages in the ten PDFs repaired on 2026-12-23, which have a placeholder for every page the scan lacks (#1255).
+        [Theory]
+        [InlineData("s0302m.mul.xml", 472, 509)]
+        [InlineData("s0402m3.mul.xml", 580, 582)]
+        [InlineData("s0501m.mul.xml", 11, 35)]
+        [InlineData("s0505m.mul.xml", 454, 478)]
+        [InlineData("s0509m.mul.xml", 433, 449)]
+        [InlineData("s0512m.mul.xml", 420, 436)]
+        [InlineData("s0518m.nrf.xml", 3, 4)]
+        [InlineData("s0518m.nrf.xml", 39, 40)]
+        [InlineData("s0518m.nrf.xml", 100, 101)]
+        [InlineData("s0518m.nrf.xml", 408, 409)]
+        [InlineData("abh02m.mul.xml", 452, 462)]
+        [InlineData("abh02m.mul.xml", 453, 463)]
+        [InlineData("abh03m4.mul.xml", 265, 277)]
+        [InlineData("abh03m10.mul.xml", 636, 646)]
+        [InlineData("abh03m11.mul.xml", 230, 234)]
+        [InlineData("abh03m11.mul.xml", 442, 446)]
+        public void Edition2014_RepairedCopiesOpenThePageAskedFor(string book, int print, int pdf)
+        {
+            var s = Sources.Inst.GetSource(book, Sources.SourceType.Burmese2014);
+            Assert.NotNull(s);
+            Assert.Equal(pdf, s!.PdfPageFor(print));
+        }
+
         [Fact]
         public void PagesTheScanHoldsTwice_PushLaterPagesBack()
         {
