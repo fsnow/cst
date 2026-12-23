@@ -108,6 +108,35 @@ namespace CST.Avalonia.Tests.Models
             Assert.Equal(15, seen);
         }
 
+        // Every row of these editions first went in with a placeholder start page of 1, and no scan in them starts there (#1255).
+        [Theory]
+        [InlineData(Sources.SourceType.Burmese2014, 61)]
+        [InlineData(Sources.SourceType.Burmese2024, 40)]
+        public void NewEditions_HaveNoPlaceholderStartPages(Sources.SourceType edition, int atLeast)
+        {
+            int seen = 0;
+            foreach (var book in Books.Inst)
+            {
+                if (Sources.Inst.GetSource(book.FileName, edition) is not { } source) continue;
+                foreach (var s in source.Volumes.Values.OfType<Sources.Source>().Append(source))
+                {
+                    seen++;
+                    Assert.True(s.PageStart > 1, $"{book.FileName}: {s.Path} starts at {s.PageStart}");
+                }
+            }
+            Assert.True(seen >= atLeast, $"only {seen} rows");
+        }
+
+        // 2024-2025 pages whose text layer matches the book's text on that page (#1255).
+        [Theory]
+        [InlineData("s0201a.att.xml", 1, 16)]
+        [InlineData("s0514a1.att.xml", 114, 118)]
+        [InlineData("s0519a.att.xml", 1, 183)]
+        [InlineData("vin05t.nrf.xml", 1, 5)]
+        [InlineData("e0102n.mul.xml", 1, 7)]
+        public void Edition2024_OpensThePageWithThatText(string book, int print, int pdf) =>
+            Assert.Equal(pdf, Sources.Inst.GetSource(book, Sources.SourceType.Burmese2024)!.PdfPageFor(print));
+
         // 2014-2016 pages in the ten PDFs repaired on 2026-12-23, which have a placeholder for every page the scan lacks (#1255).
         [Theory]
         [InlineData("s0302m.mul.xml", 472, 509)]
@@ -126,7 +155,7 @@ namespace CST.Avalonia.Tests.Models
         [InlineData("abh03m10.mul.xml", 636, 646)]
         [InlineData("abh03m11.mul.xml", 230, 234)]
         [InlineData("abh03m11.mul.xml", 442, 446)]
-        public void Edition2014_OpensThePageReadOnScreen(string book, int print, int pdf)
+        public void Edition2014_RepairedCopiesOpenThePageAskedFor(string book, int print, int pdf)
         {
             var s = Sources.Inst.GetSource(book, Sources.SourceType.Burmese2014);
             Assert.NotNull(s);

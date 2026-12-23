@@ -83,6 +83,23 @@ A book's page mapping can differ between versions of its PDF. [fsnow, 2026-11-26
 
 - **When a repaired PDF goes up.** Not before the release that carries its mapping. Older releases have only the original mapping, and they apply it to whatever file they download first. For the PDFs repaired in November 2026: [fsnow, 2026-11-27] "After beta 10 ships". [observed] All 67 in cst-sources `data/pdf-repair-hashes.tsv` went up on 2026-12-08, the day after beta 10 was published, and each file's SharePoint `quickXorHash` and size matched its `repaired_quickxor` and `repaired_bytes`.
 
+#### The ten 2014-2016 PDFs repaired on 2026-12-23 (#1255)
+
+[observed, egret-cst] The repaired copies' `quickXorHash` and page count, to check the uploads against. `Sources.cs` maps these copies and needs no hashes: no release had the old ones.
+
+| PDF | Pages | quickXorHash |
+|-----|-------|--------------|
+| Khuddakapāṭha–Suttanipāta | 556 | `GHG+t7EGkTtXHT1JBrOmSOwgCUg=` |
+| Ekaka–Catukka-nipāta | 657 | `t8GzG6WVgqR9fmCyEurf8yWMnBM=` |
+| Vimānavatthu–Therīgāthā | 548 | `Yil7NXRK3XiW+5echFporY/2fNs=` |
+| Apadāna-2 | 539 | `D4BK2RHxj/i7wxejfQRL/qbNTsQ=` |
+| Milindapañha | 458 | `+qsMz5UsBe5NexA4NI1eZh7l1VM=` |
+| Sagāthāvagga-Nidānavagga | 553 | `zQnLHCOXnVKxZwSA4/NWbljE7Ho=` |
+| Yamaka-1 | 286 | `LyOrFMSGL6S8VsmPxk3RKQE6MYs=` |
+| Paṭṭhāna-4 | 651 | `mBSyzZ8lDYr8m5Jko4GZMnlomS0=` |
+| Paṭṭhāna-5 | 453 | `m1Vh328R6dQwbPvrFcMWzkZhLu0=` |
+| Vibhaṅga | 478 | `TK3lmBH4VjCiOFlqogNUK4C5zgA=` |
+
 ### Phase 2: Page Marker Verification
 
 Systematically verify that each Myanmar page marker in the XML files points to the correct page in the corresponding PDF:

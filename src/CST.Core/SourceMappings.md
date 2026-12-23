@@ -211,16 +211,13 @@ Path: `01 - Burmese-CST/2010 edition/Mula/`
 ## 2014-2016 Edition Mula
 
 Path: `01 - Burmese-CST/2014-2016 edition/`, with the 1957 edition's folder and file names. 40 PDFs, added to SharePoint
-on 2026-12-22; none mapped yet (#1255).
+on 2026-12-22. All are mapped (#1255), each book to the PDF with its 1957 file name; the start pages are in `Sources.cs`.
 
 ## 2024-2025 Edition Atthakatha (Commentary)
 
 Path: `01 - Burmese-CST/2024-2025 edition/Atthakatha/`, with the 1957 edition's file names. 51 PDFs, added to SharePoint
-on 2026-12-22 (#1255). Mapped so far:
-
-| XML File | PDF File | startPage | Notes |
-|----------|----------|-----------|-------|
-| s0103a.att.xml | Pāthikavagga-aṭṭhakathā.pdf | 10 | From the page numbers in the PDF's text layer, 2026-12-22 |
+on 2026-12-22. All are mapped (#1255); the start pages, from the page numbers in each PDF's text layer, are in
+`Sources.cs`.
 
 ## 1957 Edition Atthakatha (Commentary)
 

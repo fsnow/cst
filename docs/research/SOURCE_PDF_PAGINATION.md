@@ -72,7 +72,7 @@ Two categories were excluded deliberately:
   blank leaf, in which case we subtract where we shouldn't. That failure looks like a page that was
   right before and is now one *early*.
 - **The 2014-2016 rows have no arrays** (#1255, 2026-12-23). The ten PDFs that lacked pages were repaired with
-  placeholders, so every volume is a straight run. The 1957 arrays do not apply: the 2014-2016 Mūlapaṇṇāsa has a
+  placeholders, so every volume is a straight run once those copies are on SharePoint. The 1957 arrays do not apply: the 2014-2016 Mūlapaṇṇāsa has a
   page for print 379, which the seed lists as missing.
 - **The 2010 arrays are unverified.** They carry the same seed as 1957 on the assumption that both
   scans skipped the same pages — which is exactly what may not hold, given they came from different

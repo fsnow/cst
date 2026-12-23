@@ -502,7 +502,8 @@ public class Sources
 		// Start pages read from the print page numbers in the PDFs, near the beginning and the end of each volume
 		// (#1255, 2026-12-23). These are scans of their own: the 1957 start and missing pages do not apply. Ten PDFs were repaired
 		// that day with a placeholder for every page the scan lacks, so no row lists missing pages.
-		// Until those copies are on SharePoint, pages after a missing one land ahead of the page asked for in those ten.
+		// Until those copies are on SharePoint, pages after a missing one land ahead of the page asked for: by up to 66 pages
+		// in the Milindapañha, 11 in Paṭṭhānapāḷi-5, and 3 or fewer in the rest.
 
 		// --- Vinaya Pitaka ---
 		addSource("vin01m.mul.xml", SourceType.Burmese2014, 12, $"{Burmese2014Vinaya}/{Vin_Parajika_1957}");
