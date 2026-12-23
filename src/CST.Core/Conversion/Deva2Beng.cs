@@ -141,8 +141,9 @@ namespace CST.Conversion
         /// would lose the difference. A ZWNJ after the virama means no conjunct, so there it stays U+09F1 too.
         /// <see cref="Beng2Deva"/> reads ba back by the same rule.</para>
         ///
-        /// <para>A real ba in that position is written with a ZWNJ, so the virama shows and it is not read as va.
-        /// Correct Pali has none (ba joins only to ba and ma), but a misspelling or a Sanskrit word can.</para>
+        /// <para>A real ba in that position is written with a ZWNJ, so the virama shows and <see cref="Beng2Deva"/>
+        /// does not read it as va. Search and dictionary lookups strip joiners first, so there it does read as va.
+        /// The corpus has none (ba joins only to ba and ma); a misspelling or a Sanskrit word can.</para>
         ///
         /// <para>Before #1258 va was U+09F0, the Assamese ra, which fonts join exactly as they do the Bengali
         /// ra: tva looked like tra, and vha like rha.</para>
