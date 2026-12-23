@@ -63,13 +63,11 @@ public class AutoDetectRoundTripTests
             + string.Join("\n", misses.Take(40)));
     }
 
-    // Characters any script's output may carry outside its own block: ASCII that is not a letter (the word
-    // lists hold a few compounds joined with '+' or '='), the zero-width joiners (Devanagari and Sinhala
-    // write ZWJ/ZWNJ in conjuncts; ScriptDetector keeps them in the surrounding run), and the Devanagari
-    // danda and double danda, which every converter passes through as sentence punctuation.
+    // Characters any script's output may carry outside its own block: the zero-width joiners (Devanagari and
+    // Sinhala write ZWJ/ZWNJ in conjuncts; ScriptDetector keeps them in the surrounding run), and the
+    // Devanagari danda and double danda, which every converter passes through as sentence punctuation.
     private static bool IsShared(char ch) =>
-        (ch < 0x80 && !char.IsAsciiLetter(ch))
-        || ch == '\u200C' || ch == '\u200D'
+        ch == '\u200C' || ch == '\u200D'
         || ch == '\u0964' || ch == '\u0965';
 
     private static readonly char[] Diphthongs = { '\u0910', '\u0914', '\u0948', '\u094C' };

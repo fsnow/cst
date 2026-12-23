@@ -15,17 +15,6 @@ namespace CST.ScriptValidation
     /// </summary>
     public class SingleWordAnalyzer
     {
-        // Devanagari Unicode ranges (same as SyllableExtractor)
-        private const int DEVA_CONSONANT_START = 0x0915; // क
-        private const int DEVA_CONSONANT_END = 0x0939;   // ह
-        private const int DEVA_INDEPENDENT_VOWEL_START = 0x0905; // अ
-        private const int DEVA_INDEPENDENT_VOWEL_END = 0x0914;   // औ
-        private const int DEVA_DEPENDENT_VOWEL_START = 0x093E;   // ा
-        private const int DEVA_DEPENDENT_VOWEL_END = 0x094C;     // ौ
-        private const int DEVA_VIRAMA = 0x094D;                  // ्
-        private const int DEVA_ANUSVARA = 0x0902;                // ं
-        private const int DEVA_CANDRABINDU = 0x0901;             // ँ
-
         private static readonly Script[] InputScripts = new[]
         {
             Script.Bengali,
@@ -134,7 +123,7 @@ namespace CST.ScriptValidation
             }
 
             // Break into syllables
-            var syllables = ParseSyllables(devaWord);
+            var syllables = SyllableExtractor.ParseSyllables(devaWord);
             Console.WriteLine($"SYLLABLES ({syllables.Count}):");
             for (int i = 0; i < syllables.Count; i++)
             {
@@ -373,115 +362,6 @@ namespace CST.ScriptValidation
                 errorMsg = $"Exception: {ex.Message}";
                 return false;
             }
-        }
-
-        /// <summary>
-        /// Parse a Devanagari word into syllables.
-        /// Copied from SyllableExtractor.ParseSyllables()
-        /// </summary>
-        private List<string> ParseSyllables(string word)
-        {
-            var syllables = new List<string>();
-            var currentSyllable = new StringBuilder();
-            int i = 0;
-
-            while (i < word.Length)
-            {
-                char c = word[i];
-                int code = (int)c;
-
-                // Check for independent vowel - this is a complete syllable by itself
-                if (code >= DEVA_INDEPENDENT_VOWEL_START && code <= DEVA_INDEPENDENT_VOWEL_END)
-                {
-                    if (currentSyllable.Length > 0)
-                    {
-                        syllables.Add(currentSyllable.ToString());
-                        currentSyllable.Clear();
-                    }
-                    syllables.Add(c.ToString());
-                    i++;
-                    continue;
-                }
-
-                // Check for consonant - start of a syllable
-                if (code >= DEVA_CONSONANT_START && code <= DEVA_CONSONANT_END)
-                {
-                    // If we already have a syllable building and we hit a new consonant
-                    // without a virama before it, the previous syllable is complete
-                    if (currentSyllable.Length > 0 &&
-                        (i == 0 || word[i - 1] != (char)DEVA_VIRAMA))
-                    {
-                        syllables.Add(currentSyllable.ToString());
-                        currentSyllable.Clear();
-                    }
-
-                    currentSyllable.Append(c);
-                    i++;
-
-                    // Look ahead for virama, dependent vowels, or anusvara
-                    while (i < word.Length)
-                    {
-                        char next = word[i];
-                        int nextCode = (int)next;
-
-                        if (nextCode == DEVA_VIRAMA)
-                        {
-                            // Virama - add it and continue to next consonant
-                            currentSyllable.Append(next);
-                            i++;
-                            // Next should be a consonant in the cluster
-                            if (i < word.Length)
-                            {
-                                char nextCons = word[i];
-                                int nextConsCode = (int)nextCons;
-                                if (nextConsCode >= DEVA_CONSONANT_START && nextConsCode <= DEVA_CONSONANT_END)
-                                {
-                                    currentSyllable.Append(nextCons);
-                                    i++;
-                                }
-                            }
-                        }
-                        else if (nextCode >= DEVA_DEPENDENT_VOWEL_START && nextCode <= DEVA_DEPENDENT_VOWEL_END)
-                        {
-                            // Dependent vowel - add it and continue
-                            currentSyllable.Append(next);
-                            i++;
-                        }
-                        else if (nextCode == DEVA_ANUSVARA || nextCode == DEVA_CANDRABINDU)
-                        {
-                            // Anusvara or candrabindu - add it and syllable is complete
-                            currentSyllable.Append(next);
-                            i++;
-                            break;
-                        }
-                        else
-                        {
-                            // Something else - syllable is complete
-                            break;
-                        }
-                    }
-
-                    // Add the completed syllable
-                    if (currentSyllable.Length > 0)
-                    {
-                        syllables.Add(currentSyllable.ToString());
-                        currentSyllable.Clear();
-                    }
-                }
-                else
-                {
-                    // Non-Devanagari character (punctuation, space, etc.) - skip it
-                    i++;
-                }
-            }
-
-            // Add any remaining syllable
-            if (currentSyllable.Length > 0)
-            {
-                syllables.Add(currentSyllable.ToString());
-            }
-
-            return syllables;
         }
     }
 }

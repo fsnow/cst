@@ -133,7 +133,7 @@ Examples:
 Usage: dotnet run validate [OPTIONS]
 
 Options:
-  -f, --full-corpus    Test using full corpus (all words from 217 XML files)
+  -f, --full-corpus    Test using full corpus (all words from 220 XML files)
                        Default: the curated lists (syllable-, vowel- and
                        sanskrit-test-words.txt)
   --xml-dir <path>     Corpus XML directory for --full-corpus

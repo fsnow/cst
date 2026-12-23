@@ -22,10 +22,10 @@ cd src/CST.ScriptValidation
 dotnet run validate
 ```
 
-This tests ~2,600 carefully selected words — `syllable-test-words.txt` (every unique syllable pattern), `vowel-test-words.txt` (every vowel-hiatus combination) and `sanskrit-test-words.txt` (the Sanskrit letters of IPE 2) — across all 15 scripts.
+This tests ~2,800 carefully selected words — `syllable-test-words.txt` (every unique syllable pattern), `vowel-test-words.txt` (every vowel-hiatus combination) and `sanskrit-test-words.txt` (the Sanskrit letters of IPE 2) — across all 15 scripts.
 
 ### Full Corpus Validation Mode
-Test using all unique Devanagari tokens from the 217 XML files (about 973,000):
+Test using all unique Devanagari tokens from the 220 XML files (about 982,000):
 
 ```bash
 dotnet run validate --full-corpus
@@ -35,7 +35,7 @@ dotnet run -- validate -f
 dotnet run validate --full-corpus --xml-dir /path/to/xml
 ```
 
-⚠️ **Warning**: This mode takes significantly longer and requires the XML files to be present.
+⚠️ **Warning**: This mode takes longer (about a minute) and requires the XML files to be present.
 
 ### Other Testing Modes
 
@@ -71,7 +71,8 @@ dotnet run extract --help
 ## Test Data
 
 ### Syllable Test Words (`syllable-test-words.txt`)
-This curated file contains test words specifically chosen to cover:
+This file is extracted from the corpus (see [Extract](#4-extract-dotnet-run-extract)); every word in it occurs there. Last
+rebuilt 2026-12-23 (#1260). It covers:
 - All Pali consonants (velar, palatal, retroflex, dental, labial stops, nasals, liquids, fricatives)
 - All vowels (short and long: a, ā, i, ī, u, ū, e, o)
 - Special characters (niggahita ṃ, virama)
@@ -113,13 +114,13 @@ representative per pattern; words exhibiting doubled vowels or corruption are ex
 listed separately in `reports/vowel-hiatus-candidate-errors.md` for source-text review.
 
 ### Full Corpus
-The full corpus includes every unique word from all 217 Pali texts in the CSCD (Chaṭṭha Saṅgāyana CD) collection. This provides:
-- Real-world validation across 2.9M+ words
+The full corpus includes every unique word from all 220 Pali texts in the CSCD (Chaṭṭha Saṅgāyana CD) collection. This provides:
+- Real-world validation across about 982,000 distinct words
 - Detection of rare edge cases
 - Comprehensive coverage
 
 However, it:
-- Takes much longer to run (10+ minutes)
+- Takes longer to run (about a minute)
 - Requires ~1GB of XML files
 - May contain duplicate patterns
 - Harder to debug individual failures
@@ -144,7 +145,7 @@ two things this tool cannot, for every display script except Cyrillic (excluded 
   converter. #1025 (Gurmukhi va written as the Gujarati letter U+0AB5) passed this tool and failed
   330 of 2,364 words there.
 - **Output stays in its own block.** Every character a script's conversion writes must belong to
-  that script's Unicode block, apart from an explicit allow-list (ASCII punctuation, ZWJ/ZWNJ, the
+  that script's Unicode block, apart from an explicit allow-list (ZWJ/ZWNJ, the
   dandas, and the non-Pāli Devanagari letters that several converters pass through). This is the
   property #1025 broke. The round trip alone no longer guards it, because `Guru2Deva` still reads
   U+0AB5 so older Gurmukhi text reads back.
@@ -183,7 +184,7 @@ Breaks a word into syllables and tests each syllable individually, then tests co
 ### 4. Extract (`dotnet run extract`)
 **Purpose:** Generate minimal test set from full corpus
 
-Scans all 217 XML files and extracts a minimal set of words that cover all unique syllable patterns and edge cases in the corpus.
+Scans every book and extracts a small set of words that covers all unique syllable patterns and edge cases in the corpus. The most frequent words are taken first, so a rare word or a typo is chosen only when no commoner word has the syllable in that position (initial or later) or the same vowel hiatus. A few malformed words are in the list for that reason. (#1260)
 
 **Use when:**
 - Regenerating `syllable-test-words.txt` after corpus updates
@@ -222,7 +223,8 @@ Each failure shows:
 
 ### Adding Test Words
 
-To add test words to `syllable-test-words.txt`:
+`syllable-test-words.txt` is replaced whenever it is extracted again, so a word added by hand is lost then.
+To add test words to it:
 
 1. Identify missing phonetic patterns
 2. Find or create minimal test words containing those patterns
@@ -381,7 +383,7 @@ dotnet run extract --help
 When fixing conversion bugs:
 
 1. **Identify the failing pattern** - Look at the IPE difference
-2. **Create minimal test case** - Add to `syllable-test-words.txt`
+2. **Create minimal test case** - Add a test in `src/CST.Avalonia.Tests/Conversion` (`syllable-test-words.txt` is replaced when it is extracted again)
 3. **Trace the conversion** - Use debugger or add console output to converter
 4. **Fix the conversion logic** - Update the relevant converter class
 5. **Verify the fix** - Run validation to ensure no regressions

@@ -25,12 +25,14 @@ namespace CST.ScriptValidation
         private const int DEVA_DEPENDENT_VOWEL_END = 0x094C;     // ौ
         private const int DEVA_VIRAMA = 0x094D;                  // ्
         private const int DEVA_ANUSVARA = 0x0902;                // ं
+        private const int DEVA_VISARGA = 0x0903;
         private const int DEVA_CANDRABINDU = 0x0901;             // ँ
 
         private class SyllableInfo
         {
             public int Count { get; set; }
             public string FirstFile { get; set; }
+            public int FirstBook { get; set; }
         }
 
         private HashSet<string> initialSyllables = new HashSet<string>();
@@ -47,8 +49,7 @@ namespace CST.ScriptValidation
             Console.WriteLine($"Found {books.Count()} books\n");
 
             int booksProcessed = 0;
-            int wordsProcessed = 0;
-            int wordsSelected = 0;
+            var counts = new Dictionary<string, SyllableInfo>(StringComparer.Ordinal);
 
             foreach (var book in books)
             {
@@ -65,17 +66,25 @@ namespace CST.ScriptValidation
                     continue;
                 }
 
-                var words = ExtractWordsFromXml(xmlFile);
-                foreach (var word in words)
+                foreach (var word in ExtractWordsFromXml(xmlFile))
                 {
-                    wordsProcessed++;
-                    if (ProcessWord(word, book.FileName))
-                    {
-                        wordsSelected++;
-                        selectedWords.Add(word);
-                    }
+                    if (counts.TryGetValue(word, out var info))
+                        info.Count++;
+                    else
+                        counts[word] = new SyllableInfo { Count = 1, FirstFile = book.FileName, FirstBook = booksProcessed };
                 }
             }
+
+            // Most frequent words first, so a rare word or a typo is chosen only when no commoner word has the
+            // syllable in that position (initial or later) or the same vowel hiatus. Ties are broken by code point, so the output is the same on every run. (#1260)
+            foreach (var kvp in counts.OrderByDescending(k => k.Value.Count).ThenBy(k => k.Key, StringComparer.Ordinal))
+            {
+                if (ProcessWord(kvp.Key, kvp.Value))
+                    selectedWords.Add(kvp.Key);
+            }
+
+            int wordsProcessed = counts.Values.Sum(c => c.Count);
+            int wordsSelected = selectedWords.Count;
 
             Console.WriteLine($"\nProcessed all {books.Count()} books");
             Console.WriteLine($"Total words processed: {wordsProcessed:N0}");
@@ -87,7 +96,7 @@ namespace CST.ScriptValidation
             Console.WriteLine($"Unique medial independent vowel patterns: {medialIndependentVowelPatterns.Count}");
 
             // Write selected words to file
-            File.WriteAllText(outputFile, string.Join(" ", selectedWords));
+            File.WriteAllText(outputFile, string.Join("\n", selectedWords) + "\n");
             Console.WriteLine($"\nWrote {wordsSelected:N0} words to: {outputFile}");
 
             // Write CSV file if specified
@@ -167,10 +176,11 @@ namespace CST.ScriptValidation
         }
 
         /// <summary>
-        /// Process a word and determine if it contains any new syllables.
+        /// Process a word and determine if it contains any new syllables. <paramref name="wordInfo"/> has the
+        /// word's count and the first book it is in.
         /// Returns true if the word should be added to the selected set.
         /// </summary>
-        private bool ProcessWord(string word, string fileName)
+        private bool ProcessWord(string word, SyllableInfo wordInfo)
         {
             if (string.IsNullOrWhiteSpace(word))
                 return false;
@@ -197,17 +207,15 @@ namespace CST.ScriptValidation
             foreach (var syllable in syllables)
             {
                 // Track statistics for all syllables (regardless of position)
-                if (!syllableStats.ContainsKey(syllable))
+                if (!syllableStats.TryGetValue(syllable, out var stats))
+                    syllableStats[syllable] = stats = new SyllableInfo { FirstBook = int.MaxValue };
+
+                stats.Count += wordInfo.Count;
+                // Words come by frequency, not in book order, so keep the earliest book.
+                if (wordInfo.FirstBook < stats.FirstBook)
                 {
-                    syllableStats[syllable] = new SyllableInfo
-                    {
-                        Count = 1,
-                        FirstFile = fileName
-                    };
-                }
-                else
-                {
-                    syllableStats[syllable].Count++;
+                    stats.FirstBook = wordInfo.FirstBook;
+                    stats.FirstFile = wordInfo.FirstFile;
                 }
             }
 
@@ -278,18 +286,22 @@ namespace CST.ScriptValidation
         /// Parse a Devanagari word into syllables.
         ///
         /// A syllable is:
-        /// - An independent vowel (अ, आ, etc.)
+        /// - An independent vowel, with any anusvara or visarga (अ, आ, etc.)
         /// - OR: One or more consonants (with viramas between) + optional dependent vowel + optional anusvara
+        ///
+        /// Zero-width joiners are ignored: the corpus writes many conjuncts with a ZWJ after the virama, and it
+        /// must not end the syllable. (#1260)
         ///
         /// Examples:
         /// - "अद्धानमग्गप्पटिपन्नो" => ["अ", "द्धा", "न", "म", "ग्ग", "प्प", "टि", "प", "न्नो"]
         /// - "संखित्तेन" => ["सं", "खि", "त्ते", "न"]
         /// - "सङ्खित्तेन" => ["स", "ङ्खि", "त्ते", "न"]
         /// </summary>
-        private List<string> ParseSyllables(string word)
+        internal static List<string> ParseSyllables(string word)
         {
             var syllables = new List<string>();
             var currentSyllable = new StringBuilder();
+            word = word.Replace("\u200C", "").Replace("\u200D", "");
             int i = 0;
 
             while (i < word.Length)
@@ -305,8 +317,11 @@ namespace CST.ScriptValidation
                         syllables.Add(currentSyllable.ToString());
                         currentSyllable.Clear();
                     }
-                    syllables.Add(c.ToString());
-                    i++;
+                    int end = i + 1;
+                    if (end < word.Length && (word[end] == DEVA_ANUSVARA || word[end] == DEVA_VISARGA))
+                        end++;
+                    syllables.Add(word.Substring(i, end - i));
+                    i = end;
                     continue;
                 }
 
@@ -354,9 +369,9 @@ namespace CST.ScriptValidation
                             currentSyllable.Append(next);
                             i++;
                         }
-                        else if (nextCode == DEVA_ANUSVARA || nextCode == DEVA_CANDRABINDU)
+                        else if (nextCode == DEVA_ANUSVARA || nextCode == DEVA_CANDRABINDU || nextCode == DEVA_VISARGA)
                         {
-                            // Anusvara or candrabindu - add it and syllable is complete
+                            // Anusvara, candrabindu or visarga - add it and syllable is complete
                             currentSyllable.Append(next);
                             i++;
                             break;
@@ -394,7 +409,7 @@ namespace CST.ScriptValidation
         /// <summary>
         /// Extract all Devanagari words from an XML file.
         /// </summary>
-        private List<string> ExtractWordsFromXml(string xmlFile)
+        internal static List<string> ExtractWordsFromXml(string xmlFile)
         {
             var words = new List<string>();
 
@@ -403,21 +418,16 @@ namespace CST.ScriptValidation
                 var doc = new XmlDocument();
                 doc.Load(xmlFile);
 
-                // Extract text from all text nodes
-                var textNodes = doc.SelectNodes("//text()");
-                if (textNodes != null)
+                // Read each paragraph as one text, so bold text inside a word does not split it.
+                // A variant-reading note is separate text. (#1260)
+                foreach (XmlNode note in doc.SelectNodes("//note")!.Cast<XmlNode>().ToList())
+                    note.ParentNode!.ReplaceChild(doc.CreateTextNode(" " + note.InnerText + " "), note);
+
+                foreach (XmlNode paragraph in doc.SelectNodes("//p | //head | //trailer")!)
                 {
-                    foreach (XmlNode node in textNodes)
-                    {
-                        if (node.Value != null)
-                        {
-                            // Split on whitespace and punctuation
-                            var nodeWords = Regex.Split(node.Value, @"[\s\p{P}]+")
-                                .Where(w => !string.IsNullOrWhiteSpace(w) && ContainsDevanagari(w))
-                                .ToList();
-                            words.AddRange(nodeWords);
-                        }
-                    }
+                    // Split on whitespace, punctuation, symbols and digits
+                    words.AddRange(Regex.Split(paragraph.InnerText, @"[\s\p{P}\p{S}\p{N}]+")
+                        .Where(w => !string.IsNullOrWhiteSpace(w) && ContainsDevanagari(w)));
                 }
             }
             catch (Exception ex)
@@ -431,7 +441,7 @@ namespace CST.ScriptValidation
         /// <summary>
         /// Check if a string contains any Devanagari characters.
         /// </summary>
-        private bool ContainsDevanagari(string text)
+        private static bool ContainsDevanagari(string text)
         {
             foreach (char c in text)
             {
