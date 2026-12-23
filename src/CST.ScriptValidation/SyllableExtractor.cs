@@ -32,6 +32,7 @@ namespace CST.ScriptValidation
         {
             public int Count { get; set; }
             public string FirstFile { get; set; }
+            public int FirstBook { get; set; }
         }
 
         private HashSet<string> initialSyllables = new HashSet<string>();
@@ -70,15 +71,15 @@ namespace CST.ScriptValidation
                     if (counts.TryGetValue(word, out var info))
                         info.Count++;
                     else
-                        counts[word] = new SyllableInfo { Count = 1, FirstFile = book.FileName };
+                        counts[word] = new SyllableInfo { Count = 1, FirstFile = book.FileName, FirstBook = booksProcessed };
                 }
             }
 
-            // Most frequent words first, so a rare word or a typo is chosen only for a syllable that no
-            // commoner word has. Ties are broken by code point, so the output is the same on every run. (#1260)
+            // Most frequent words first, so a rare word or a typo is chosen only when no commoner word has the
+            // syllable in that position (initial or later) or the same vowel hiatus. Ties are broken by code point, so the output is the same on every run. (#1260)
             foreach (var kvp in counts.OrderByDescending(k => k.Value.Count).ThenBy(k => k.Key, StringComparer.Ordinal))
             {
-                if (ProcessWord(kvp.Key, kvp.Value.FirstFile, kvp.Value.Count))
+                if (ProcessWord(kvp.Key, kvp.Value))
                     selectedWords.Add(kvp.Key);
             }
 
@@ -175,11 +176,11 @@ namespace CST.ScriptValidation
         }
 
         /// <summary>
-        /// Process a word, which occurs <paramref name="occurrences"/> times, and determine if it contains any
-        /// new syllables.
+        /// Process a word and determine if it contains any new syllables. <paramref name="wordInfo"/> has the
+        /// word's count and the first book it is in.
         /// Returns true if the word should be added to the selected set.
         /// </summary>
-        private bool ProcessWord(string word, string fileName, int occurrences)
+        private bool ProcessWord(string word, SyllableInfo wordInfo)
         {
             if (string.IsNullOrWhiteSpace(word))
                 return false;
@@ -206,17 +207,15 @@ namespace CST.ScriptValidation
             foreach (var syllable in syllables)
             {
                 // Track statistics for all syllables (regardless of position)
-                if (!syllableStats.ContainsKey(syllable))
+                if (!syllableStats.TryGetValue(syllable, out var stats))
+                    syllableStats[syllable] = stats = new SyllableInfo { FirstBook = int.MaxValue };
+
+                stats.Count += wordInfo.Count;
+                // Words come by frequency, not in book order, so keep the earliest book.
+                if (wordInfo.FirstBook < stats.FirstBook)
                 {
-                    syllableStats[syllable] = new SyllableInfo
-                    {
-                        Count = occurrences,
-                        FirstFile = fileName
-                    };
-                }
-                else
-                {
-                    syllableStats[syllable].Count += occurrences;
+                    stats.FirstBook = wordInfo.FirstBook;
+                    stats.FirstFile = wordInfo.FirstFile;
                 }
             }
 
@@ -410,7 +409,7 @@ namespace CST.ScriptValidation
         /// <summary>
         /// Extract all Devanagari words from an XML file.
         /// </summary>
-        private List<string> ExtractWordsFromXml(string xmlFile)
+        internal static List<string> ExtractWordsFromXml(string xmlFile)
         {
             var words = new List<string>();
 
@@ -419,7 +418,7 @@ namespace CST.ScriptValidation
                 var doc = new XmlDocument();
                 doc.Load(xmlFile);
 
-                // Read each paragraph as one text, so a page marker or bold text inside a word does not split it.
+                // Read each paragraph as one text, so bold text inside a word does not split it.
                 // A variant-reading note is separate text. (#1260)
                 foreach (XmlNode note in doc.SelectNodes("//note")!.Cast<XmlNode>().ToList())
                     note.ParentNode!.ReplaceChild(doc.CreateTextNode(" " + note.InnerText + " "), note);
@@ -442,7 +441,7 @@ namespace CST.ScriptValidation
         /// <summary>
         /// Check if a string contains any Devanagari characters.
         /// </summary>
-        private bool ContainsDevanagari(string text)
+        private static bool ContainsDevanagari(string text)
         {
             foreach (char c in text)
             {

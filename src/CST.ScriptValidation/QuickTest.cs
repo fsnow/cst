@@ -94,21 +94,7 @@ public class QuickTest
 
         foreach (var xmlFile in xmlFiles)
         {
-            try
-            {
-                string xmlContent = File.ReadAllText(xmlFile);  // detects the corpus's UTF-16 BOM
-                // Extract words using simple regex (you may need more sophisticated extraction)
-                var matches = System.Text.RegularExpressions.Regex.Matches(xmlContent, @"[\u0900-\u097F]+");
-                foreach (System.Text.RegularExpressions.Match match in matches)
-                {
-                    if (!string.IsNullOrWhiteSpace(match.Value))
-                        allWords.Add(match.Value);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Warning: Failed to read {xmlFile}: {ex.Message}");
-            }
+            allWords.UnionWith(CST.ScriptValidation.SyllableExtractor.ExtractWordsFromXml(xmlFile));
         }
 
         return allWords.ToList();
