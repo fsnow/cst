@@ -145,11 +145,12 @@ marking each step **Pass / Fail / N/A** and jotting anything odd in **Notes**.
 
 ## 15. Appearance: light & dark mode  ⊞
 
-The app has no theme setting — it follows the OS — so dark mode is only ever tested by switching the OS before launch. **Merlin cannot run this section**: unactivated Windows greys out Personalization. Use Kingfisher or Placid (see RELEASE_PROCESS, "Neither Windows VM answers every question"). Do the whole section once in light and once in dark.
+The app has no theme setting — it follows the OS — so dark mode is tested by switching the OS, both before launch and with the app open. **Merlin cannot run this section**: unactivated Windows greys out Personalization. Use Kingfisher or Placid (see RELEASE_PROCESS, "Neither Windows VM answers every question"). Do the whole section once in light and once in dark.
 
 - [ ] Chrome (dock tabs, tool panes, menu bar, Settings, status bar): nothing dark-on-dark or light-on-light.
 - [ ] A book page: legible, and in dark mode white text on black.
-- [ ] **Dictionary → select a word → Meaning pane**: its background matches the panel and the text is legible.  ⊞ *(#1001 — on Windows the pane was white with near-white text in dark mode)*
+- [ ] **Dictionary → select a word → Meaning pane**: its background matches the panel and the text is legible.  ⊞ *(#1001 on Windows, #1267 on macOS — the pane was white with near-white text in dark mode)*
+- [ ] **Switch the OS theme with the app open**: the Meaning pane and an open book page both follow.
 - [ ] The Welcome page follows the theme.
 - [ ] **Right-click** in a book, in the Dictionary's Meaning pane, and on the Welcome page.  ⊞ *(#1001 — Windows showed an empty pop-up box; as of the fix, nothing should appear on Windows)*
 

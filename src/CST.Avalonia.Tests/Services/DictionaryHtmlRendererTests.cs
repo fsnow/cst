@@ -76,31 +76,16 @@ public class DictionaryHtmlRendererTests
     }
 
     [Fact]
-    public void Render_WithoutPaintBackground_LeavesThePageTransparent()
+    public void Render_PaintsAnOpaqueBackgroundInLightAndDark()
     {
-        // macOS: the Avalonia border behind the WebView shows through; nothing may paint over it. (#1001)
-        var html = DictionaryHtmlRenderer.Render("x", Id, "Arial", 11, paintBackground: false);
-        Assert.Contains("background: transparent", html);
-        Assert.DoesNotContain("#2b2b2b", html);
-        Assert.DoesNotContain("#ffffff", html);
-    }
-
-    [Fact]
-    public void Render_WithPaintBackground_PaintsLightAndDarkBackgrounds()
-    {
-        // Windows: CEF shows white behind a transparent page, so dark-mode text was white on white. (#1001)
-        var html = DictionaryHtmlRenderer.Render("x", Id, "Arial", 11, paintBackground: true);
-        Assert.Contains("html, body { background: #ffffff; }", html);
-        Assert.Contains("@media (prefers-color-scheme: dark) { html, body { background: #2b2b2b; } }", html);
-        // The opaque rule must come after the base 'transparent' rule to win the cascade.
-        Assert.True(html.IndexOf("#2b2b2b", StringComparison.Ordinal)
-                    > html.IndexOf("background: transparent", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void Render_DefaultOverload_PaintsBackgroundOnlyOnWindows()
-    {
+        // The WebView shows white behind a transparent page, so dark-mode text was white on white. (#1001, #1267)
         var html = DictionaryHtmlRenderer.Render("x", Id, "Arial", 11);
-        Assert.Equal(OperatingSystem.IsWindows(), html.Contains("#2b2b2b"));
+        Assert.DoesNotContain("transparent", html);
+        var light = html.IndexOf("background: #ffffff;", StringComparison.Ordinal);
+        var dark = html.IndexOf("@media (prefers-color-scheme: dark)", StringComparison.Ordinal);
+        Assert.True(light >= 0 && light < dark);   // the dark rule comes later, so it wins the cascade
+        // Directly inside the dark block, and nowhere else: outside it, light mode would be dark too.
+        Assert.Matches(@"@media \(prefers-color-scheme: dark\) \{\s*html, body \{ background: #2b2b2b; \}", html);
+        Assert.Equal(html.IndexOf("#2b2b2b", StringComparison.Ordinal), html.LastIndexOf("#2b2b2b", StringComparison.Ordinal));
     }
 }
