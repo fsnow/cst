@@ -42,6 +42,7 @@ public class DataMigrationsTests : IDisposable
     {
         DataDirectory = _data,
         BundledDictionariesDirectory = withBundled ? _bundled : null,
+        Settings = new Settings(),
     };
 
     private string DataDict(string id)

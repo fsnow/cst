@@ -187,6 +187,11 @@ else
     echo "  WARNING: XSL source directory not found at $XSL_SOURCE_DIR"
 fi
 
+# Copy the fonts that ship for book text, with their licences (#1266)
+echo "Copying book fonts..."
+cp -R "$PROJECT_DIR/book-fonts" "$BUNDLE_NAME/Contents/Resources/" || { echo "ERROR: book-fonts not copied"; exit 1; }
+echo "  - Copied $(ls -1 "$BUNDLE_NAME/Contents/Resources/book-fonts/"*.woff2 | wc -l | tr -d ' ') font(s)"
+
 # Copy Pali dictionaries (per-language subdirs) to Resources; the app seeds app-support from here on first run
 echo "Copying dictionaries..."
 if [ -d "$DICT_SOURCE_DIR" ]; then

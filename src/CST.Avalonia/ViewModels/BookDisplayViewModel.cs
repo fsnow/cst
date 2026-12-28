@@ -1728,6 +1728,7 @@ namespace CST.Avalonia.ViewModels
                                    ?? BookFontResolver.Resolve(_settingsService, _bookScript);
                     var xslArgs = new XsltArgumentList();
                     xslArgs.AddParam("bookFontFamily", "", bookFont);
+                    xslArgs.AddParam("bookFontFace", "", BundledBookFonts.FontFaceRule(_bookScript));
                     _logger.Debug("Book font for {Script}: {Font}", _bookScript, bookFont);
 
                     using var stringWriter = new StringWriter();

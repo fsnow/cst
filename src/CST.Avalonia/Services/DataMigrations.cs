@@ -25,7 +25,7 @@ namespace CST.Avalonia.Services;
 /// </summary>
 public static class DataMigrations
 {
-    /// <summary>Inputs a migration may act on. No services, no DI - everything is a plain path.</summary>
+    /// <summary>Inputs a migration may act on. No services, no DI: plain paths, and the loaded settings.</summary>
     public sealed class Context
     {
         /// <summary>The user data root (.../CSTReader).</summary>
@@ -37,6 +37,12 @@ public static class DataMigrations
         /// the app ships, we cannot safely conclude anything is redundant.
         /// </summary>
         public string? BundledDictionariesDirectory { get; init; }
+
+        /// <summary>The loaded settings, or null if there are none. A migration that changes them returns a note.</summary>
+        public Settings? Settings { get; init; }
+
+        /// <summary>Set by a migration that changed <see cref="Settings"/>, so the caller saves them.</summary>
+        public bool SettingsChanged { get; set; }
     }
 
     /// <summary>What the runner should do with a migration once it returns.</summary>
@@ -91,6 +97,9 @@ public static class DataMigrations
             "Retire the user-editable XSL directory, superseded by the single bundled stylesheet (#42)",
             RetireUserXslDirectory,
             Recurring: true),
+        new("2026-12-tibetan-book-font",
+            "Use the Tibetan font that ships with the app, once, for readers who had chosen another (#1266)",
+            ResetTibetanBookFont),
     };
 
     /// <summary>
@@ -373,5 +382,24 @@ public static class DataMigrations
             notes.Add($"{FailureMarker}: could not retire the user XSL directory: {ex.Message}");
             return Outcome.Retry;
         }
+    }
+
+    /// <summary>
+    /// Clears a saved Tibetan book font, so every reader starts beta 12 on the one that ships with it. A font chosen
+    /// afterwards is kept. [fsnow, 2026-12-26: "We can set the default to Noto Serif Tibetan in beta 12 for
+    /// everyone."] Clearing a saved choice is how that was carried out; he saw it described before approving. (#1266)
+    /// </summary>
+    private static Outcome ResetTibetanBookFont(Context context, List<string> notes)
+    {
+        if (context.Settings == null) return Outcome.Retry;
+
+        if (context.Settings.FontSettings.TryGetFont(CST.Conversion.Script.Tibetan, out var font)
+            && !string.IsNullOrWhiteSpace(font?.BookFontFamily))
+        {
+            notes.Add($"Tibetan book font '{font.BookFontFamily}' replaced by the one that ships with the app");
+            font.BookFontFamily = "";
+            context.SettingsChanged = true;
+        }
+        return Outcome.Done;
     }
 }

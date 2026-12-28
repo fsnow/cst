@@ -549,7 +549,7 @@ Add `-NoInstaller` to produce only the portable zip (useful when Inno Setup isn'
 **What the script does:**
 1. Reads `<Version>` from `CST.Avalonia.csproj` (aborts if absent, rather than mislabeling a release)
 2. Cleans and runs `dotnet publish -c Release -r win-<arch> --self-contained`
-3. Stages `xsl/` and `dictionaries/` beside the exe (the app seeds `%APPDATA%\CSTReader` from these on first run)
+3. Stages `xsl/`, `dictionaries/` and `book-fonts/` beside the exe, where the app looks for them
 4. **Asserts `libcef.dll` is present** — this is the packaging failure that matters most; see the warning
    in the shipping matrix above
 5. Writes a portable `.zip` (forward-slash entry names, streamed so the 178–205 MB `libcef.dll` isn't
