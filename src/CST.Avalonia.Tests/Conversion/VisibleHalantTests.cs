@@ -256,6 +256,7 @@ public class VisibleHalantTests
             // corpus's ZWJ in the conjuncts that carry one (C + U+094D + U+200D + C, e.g. nya+ja, ca+ca). Strip
             // them from the result too, or a correct round trip of e0201n's "byanjanassin" reads as a miss.
             var back = StripJoiners(p.Back(fast));
+            if (IsPhonetic(script) && deva == MohnyinKing) continue; // shown correctly, not read back the same
             if (back != deva) misses.Add($"{Cp(deva)} -> {Cp(fast)} -> {Cp(back)}");
         }
         Assert.True(misses.Count == 0, $"{script}: {misses.Count} of {words.Count}:\n" + string.Join("\n", misses.Take(20)));
@@ -263,6 +264,12 @@ public class VisibleHalantTests
 
     // Scripts that write the halant as the bare consonant and cannot mark one before an independent vowel.
     private static bool IsPhonetic(Script s) => s is Script.Latin or Script.Cyrillic;
+
+    // The Burmese king Mohnyin in e0702n: the vowel of the Burmese name is written as the
+    // signs i and u on one consonant. Latin and Cyrillic show "iu", which reads back as i and an independent u.
+    // Listed as a word, not a rule: anywhere else, two vowel signs together are probably a mistake in the text.
+    private const string MohnyinKing =
+        "\u092E\u093F\u0941\u0903\u091E\u094D\u091E\u094D\u0939\u0919\u094D\u0903";
 
     private static readonly Regex HalantBeforeVowel = new("\u094D[\u0904-\u0914]");
 
