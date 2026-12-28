@@ -31,7 +31,7 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
             [Description("A PDF page, used as given. Give this or 'page', not both.")]
             int? pdfPage = null,
             [Description("Instead of a book: a PDF named by its path in the source library, as the 'pdf' field of a "
-                + "response gives it, e.g. to see a PDF no book is mapped to yet. Give it with 'pdfPage' only.")]
+                + "response gives it, e.g. to see a PDF no book is mapped to yet. Not with 'bookId', 'source' or 'page'.")]
             string? pdf = null,
             [Description("A PDF tab's windowId, from an earlier response or the 'windows' tool, to load this into "
                 + "instead of opening a new tab. The tab keeps its windowId.")]
@@ -40,17 +40,23 @@ namespace CST.Avalonia.Services.LocalApi.Mcp
                 + "abh09t): the text to find the page in, by the id of its book div, e.g. 'abh2a'. Omit for the first "
                 + "text that has the page; 'note' names the others and 'text' says which one opened.")]
             string? text = null,
+            [Description("The PDF's zoom as a percentage, 25 to 500. Omit it to keep the zoom the user has set in the "
+                + "tab named by windowId; a new tab gets the viewer's own.")]
+            double? zoom = null,
+            [Description("The horizontal position, as the windows tool gives it in 'left'. Send it with 'zoom' to show a book's PDF as "
+                + "the user last had it. Omit it to centre the page.")]
+            double? left = null,
             CancellationToken cancellationToken = default)
         {
             var (_, response) = await service.OpenAsync(
-                new SourceRequest(bookId, source, page, pdfPage, pdf, windowId, text), cancellationToken);
+                new SourceRequest(bookId, source, page, pdfPage, pdf, windowId, text, zoom, left), cancellationToken);
             return response;
         }
 
         [McpServerTool(Name = "windows")]
         [Description("List the book and PDF tabs open in the CST Reader window, with the windowId that 'navigate' "
             + "and 'open_source' take to move that same tab: for example the two panes of a side-by-side layout "
-            + "the user set up. 'front' is whether a tab is the one showing in its pane. Needs the same "
+            + "the user set up. 'front' is whether a tab is the one showing in its pane, 'zoom' its zoom in percent, 'left' a PDF's horizontal position and 'visiblePage' the page showing now. Needs the same "
             + "remote-control permission as 'navigate'.")]
         public static async Task<WindowsResponse> WindowsAsync(SourceService service,
             CancellationToken cancellationToken = default)

@@ -24,17 +24,22 @@ namespace CST.Avalonia.Tests.Integration
             public readonly List<string?> Paths = new();
             public readonly List<int?> Volumes = new();
             public readonly List<string?> WindowIds = new();
+            public readonly List<double?> Zooms = new();
+            public readonly List<double?> Lefts = new();
             public IReadOnlyList<WindowInfo>? Windows = new List<WindowInfo>();
 
             public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
 
             public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume,
-                string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
+                string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId,
+                double? zoom, double? left, CancellationToken ct)
             {
                 Opened.Add((bookFileName, sourceType, printPage, pdfPage));
                 Volumes.Add(volume);
             Paths.Add(sharePointPath);
             WindowIds.Add(windowId);
+            Zooms.Add(zoom);
+            Lefts.Add(left);
                 return Task.FromResult(new SourcePresentResult(true, LoadFinished: true, PdfPage: pdfPage ?? 30));
             }
         }
@@ -152,6 +157,21 @@ namespace CST.Avalonia.Tests.Integration
 
             _consent = false;
             Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/v1/windows")).StatusCode);
+        }
+
+        [Fact]
+        public async Task Zoom_goes_in_with_a_source_and_comes_back_in_the_windows()
+        {
+            var (status, _) = await PostAsync(new { bookId = _api.MulaBook, pdfPage = 4, zoom = 122.4, left = -9.5 });
+            Assert.Equal(HttpStatusCode.OK, status);
+            Assert.Equal(122.4, Assert.Single(_pane.Zooms));
+            Assert.Equal(-9.5, Assert.Single(_pane.Lefts));
+
+            _pane.Windows = new List<WindowInfo> { new("Pdf_1", "pdf", "t", true, false, Zoom: 122.4, Left: 28, VisiblePage: 5) };
+            using var http = _api.Http();
+            var list = await http.GetFromJsonAsync<WindowsResponse>("/v1/windows");
+            Assert.Equal(122.4, Assert.Single(list!.Windows!).Zoom);
+            Assert.Equal((28, 5), (list.Windows![0].Left, list.Windows![0].VisiblePage));
         }
 
         [Fact]

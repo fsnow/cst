@@ -1051,6 +1051,9 @@ namespace CST.Avalonia.ViewModels
         /// <summary>"125%" — the entry box's text when it is not being typed into.</summary>
         public string ZoomDisplay => _zoomReadout?.Display ?? "100%";
 
+        /// <summary>The book text's zoom as a percentage, for the local API's windows listing. (#1261)</summary>
+        public double ZoomPercent => Math.Round((_zoomReadout?.Zoom ?? 1) * 100, 2);
+
         public bool CanZoomIn => _zoomReadout?.CanZoomIn ?? true;
         public bool CanZoomOut => _zoomReadout?.CanZoomOut ?? true;
 

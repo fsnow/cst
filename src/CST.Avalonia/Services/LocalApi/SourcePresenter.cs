@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -23,15 +24,18 @@ public interface ISourcePresenter
     /// <param name="volume">The printed page's volume, which picks the PDF of a book with one per volume (#546).</param>
     /// <param name="division">The id of the book div the page is in, which picks the mapping of a text whose page
     /// numbers start over inside one volume (#1205).</param>
+    /// <param name="zoom">A percentage; null keeps the tab's zoom, or the viewer's own in a new tab (#1261).</param>
+    /// <param name="left">The horizontal position, as in the windows listing; null centres the page (#1261).</param>
     Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume,
-        string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct);
+        string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId, double? zoom,
+        double? left, CancellationToken ct);
 
     /// <summary>Every open book and PDF tab, or null when there is no reader window.</summary>
     Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct);
 }
 
 /// <summary>
-/// Opens the pane through the same <see cref="CstDockFactory.OpenPdf(string, Sources.SourceType, int, int?, string?, int?, string?)"/>
+/// Opens the pane through the same <see cref="CstDockFactory.OpenPdf(string, Sources.SourceType, int, int?, string?, int?, string?, double?, double?)"/>
 /// that View Source uses, then waits a short while for the PDF to load so the page can be reported. A PDF that is
 /// not cached yet can take minutes to download; the pane still opens at the page once it arrives.
 /// </summary>
@@ -42,7 +46,7 @@ internal sealed class SourcePresenter : ISourcePresenter
 
     public async Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType,
         int? volume, string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId,
-        CancellationToken ct)
+        double? zoom, double? left, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         const string NoWindow = "CST Reader is not presentable (no reader window is available).";
@@ -60,12 +64,12 @@ internal sealed class SourcePresenter : ISourcePresenter
                 {
                     // The tab's own browser loads the new URL: nothing is re-parented. (#1190)
                     factory.ShowTab(tab);
-                    var retargeted = tab.Retarget(bookFileName, sourceType, printPage, pdfPage, sharePointPath, volume, division);
+                    var retargeted = tab.Retarget(bookFileName, sourceType, printPage, pdfPage, sharePointPath, volume, division, zoom, left);
                     return (tab, retargeted, tab.LoadGeneration, null, false, null);
                 }
                 note = $"Window '{windowId}' is no longer open, so a new tab was opened.";
             }
-            var opened = factory.OpenPdf(bookFileName, sourceType, printPage, pdfPage, sharePointPath, volume, division);
+            var opened = factory.OpenPdf(bookFileName, sourceType, printPage, pdfPage, sharePointPath, volume, division, zoom, left);
             return opened == null
                 ? (null, null, 0, NoWindow, false, null)
                 : (opened, opened.Loaded, opened.LoadGeneration, null, false, note);
@@ -91,20 +95,32 @@ internal sealed class SourcePresenter : ISourcePresenter
     public async Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        return await Dispatcher.UIThread.InvokeAsync<IReadOnlyList<WindowInfo>?>(() =>
+        // Async for the PDF tabs' zoom and position, which the browser may answer from another thread. (#1261)
+        return await Dispatcher.UIThread.InvokeAsync<IReadOnlyList<WindowInfo>?>(async () =>
         {
             if ((App.MainWindow?.DataContext as LayoutViewModel)?.Factory is not CstDockFactory factory)
                 return null;
             var list = new System.Collections.Generic.List<WindowInfo>();
-            foreach (var (tab, front, floating) in factory.OpenTabs())
+            var tabs = factory.OpenTabs();
+            // One browser lists the viewers of every PDF tab.
+            var host = tabs.Select(t => (t.Tab as PdfDisplayViewModel)?.Browser?.Invoke().Host).FirstOrDefault(h => h != null);
+            var viewers = await PdfViewerPosition.ReadAllAsync(host, Log.ForContext<SourcePresenter>());
+            foreach (var (tab, front, floating) in tabs)
             {
                 if (tab is BookDisplayViewModel book)
                     list.Add(new WindowInfo(book.Id, "book", book.Title ?? book.Book.FileName, front, floating,
-                        BookId: book.Book.FileName));
+                        BookId: book.Book.FileName, Zoom: book.ZoomPercent));
                 else if (tab is PdfDisplayViewModel pdf)
+                {
+                    var page = pdf.ShownPdfPage;
+                    var at = PdfViewerPosition.For(pdf.Browser?.Invoke().Address, viewers);
+                    var zoom = await pdf.ReadZoomAsync();
+                    // Until the viewer applies the zoom it was given, its position means nothing yet.
+                    if (at is { } a && !(Math.Abs(a.Percent - (zoom ?? a.Percent)) < 0.5)) at = null;
                     list.Add(new WindowInfo(pdf.Id, "pdf", pdf.Title ?? "", front, floating,
                         BookId: string.IsNullOrEmpty(pdf.BookFilename) ? null : pdf.BookFilename,
-                        Pdf: pdf.SharePointPath, PdfPage: pdf.ShownPdfPage));
+                        Pdf: pdf.SharePointPath, PdfPage: page, Zoom: zoom, Left: at?.Left, VisiblePage: at?.Page));
+                }
             }
             return list;
         });

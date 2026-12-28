@@ -1,5 +1,6 @@
 using System;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -7,6 +8,7 @@ using Avalonia.VisualTree;
 using ReactiveUI;
 using WebViewControl;
 using CST.Avalonia.Input;
+using CST.Avalonia.Services;
 using CST.Avalonia.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -19,6 +21,7 @@ public partial class PdfDisplayView : UserControl
     private PdfDisplayViewModel? _viewModel;
     private WebView? _webView;
     private string? _loadedUrl;   // the URL this view's browser was last pointed at
+    private DateTime _loadedAt;   // when, in UTC
 
     public PdfDisplayView()
     {
@@ -127,7 +130,7 @@ public partial class PdfDisplayView : UserControl
     //
     // Kept rather than removed: it is inert, it costs nothing, and it starts working the moment this view
     // shows anything that is not a plugin-rendered PDF. Ctrl+F is deliberately excluded (includeFind:
-    // false) so that if the plugin frame ever does become reachable, we do not take find-in-page away.
+    // false) so that if the plugin frame ever does become reachable (the DevTools protocol reaches it, see PdfViewerPosition), we do not take find-in-page away.
     // The PDF viewer therefore remains an open item on #518.
     private void InjectShortcutRelay()
     {
@@ -216,6 +219,9 @@ public partial class PdfDisplayView : UserControl
 
         // Subscribe to LoadPdfRequested event from ViewModel
         _viewModel.LoadPdfRequested += OnLoadPdfRequested;
+        _viewModel.BrowserZoom = ReadBrowserZoomAsync;   // kept while unloaded: the browser is still there (#1261)
+        _viewModel.Browser = () => (CefBrowserAccess.TryGetBrowserHost(_webView, _logger),
+            ShowsTabsUrl ? _webView?.Address : null);
 
         // Load the tab's URL if this view has not loaded it yet: the first time, or after the tab was retargeted
         // while it was not shown, when no view was listening for LoadPdfRequested (#1190). A tab switch back to
@@ -240,6 +246,17 @@ public partial class PdfDisplayView : UserControl
 
     private void OnLoadPdfRequested(string url) => LoadPdf(url);
 
+    // False when the tab was retargeted while this view was not shown: the browser still has the old page. (#1261)
+    private bool ShowsTabsUrl => _loadedUrl != null && _loadedUrl == _viewModel?.PdfUrl;
+
+    private async Task<(double? Percent, TimeSpan SinceLoad)> ReadBrowserZoomAsync()
+    {
+        if (!ShowsTabsUrl)
+            return (null, TimeSpan.Zero);
+        var level = await CefBrowserAccess.ReadZoomLevelAsync(_webView, _logger);
+        return (level is double l ? BookZoomService.FromCefZoomLevel(l) * 100 : null, DateTime.UtcNow - _loadedAt);
+    }
+
     private void LoadPdf(string url)
     {
         if (_webView == null)
@@ -251,8 +268,10 @@ public partial class PdfDisplayView : UserControl
         try
         {
             _logger.Information("Loading PDF: {Url}", url);
-            _webView.Address = url;
+            // The pane's width is known only here, so centring a zoomed page is added here. (#1261)
+            _webView.Address = _viewModel?.AddressFor(url, _webView.Bounds.Width) ?? url;
             _loadedUrl = url;
+            _loadedAt = DateTime.UtcNow;
         }
         catch (Exception ex)
         {

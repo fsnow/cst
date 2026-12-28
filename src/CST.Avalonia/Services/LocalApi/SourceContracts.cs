@@ -22,6 +22,12 @@ namespace CST.Avalonia.Services.LocalApi;
 /// <param name="WindowId">A PDF tab from an earlier response or the windows listing, to load this into instead of a
 /// new tab; it keeps its id. [fsnow, 2026-12-05] "Is it possible to send back a window ID to the caller, then have
 /// the caller send back that window ID, optionally, to navigate to a new book or page in the same window"</param>
+/// <param name="Zoom">The PDF's zoom as a percentage. Without it a tab named by <paramref name="WindowId"/> keeps its
+/// own, and a new tab has the viewer's. [fsnow, 2026-12-23] "once I set a zoom level on a book when I am making
+/// corrections, I will want that zoom level again" (#1261)</param>
+/// <param name="Left">Where to show the PDF page horizontally, as <see cref="WindowInfo.Left"/> gives it, instead of
+/// centring it. It needs a zoom. [fsnow, 2026-12-28] "have the API caller pass
+/// the last zoom level and horizontal position for the same book" (#1261)</param>
 public sealed record SourceRequest(
     string? BookId,
     string? Source = null,
@@ -29,7 +35,9 @@ public sealed record SourceRequest(
     int? PdfPage = null,
     string? Pdf = null,
     string? WindowId = null,
-    string? Text = null);
+    string? Text = null,
+    double? Zoom = null,
+    double? Left = null);
 
 /// <summary>
 /// Result of opening a source PDF. <paramref name="Presented"/> is false, with <paramref name="Error"/>, whenever
@@ -58,7 +66,11 @@ public sealed record SourceResponse(
 /// <summary>
 /// One open tab, as the <c>windows</c> listing gives it (#1190): its id to pass back as <c>windowId</c>, and what it
 /// shows. <paramref name="Kind"/> is "book" or "pdf". <paramref name="Front"/> is whether it is the tab showing in its
-/// pane; <paramref name="Floating"/> whether that pane is in a floating window.
+/// pane; <paramref name="Floating"/> whether that pane is in a floating window. <paramref name="Zoom"/> is a
+/// percentage: a PDF's own, or the one all books in that script share; null when a PDF's is not known yet (#1261).
+/// <paramref name="Left"/> is how far a PDF page is scrolled sideways, in pixels of the page at 100%, negative when there
+/// is space to its left, and <paramref name="VisiblePage"/> the PDF page it was read on: the one showing now, where
+/// <paramref name="PdfPage"/> is the one last asked for. Both null for a book, or when not known.
 /// </summary>
 public sealed record WindowInfo(
     string WindowId,
@@ -68,7 +80,10 @@ public sealed record WindowInfo(
     bool Floating,
     string? BookId = null,
     string? Pdf = null,
-    int? PdfPage = null);
+    int? PdfPage = null,
+    double? Zoom = null,
+    double? Left = null,
+    int? VisiblePage = null);
 
 /// <summary>Result of the <c>windows</c> listing. <paramref name="Windows"/> is null, with
 /// <paramref name="Error"/>, when the reader could not be listed.</summary>

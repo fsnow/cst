@@ -190,6 +190,116 @@ public class PdfPaneRawPageTests : IDisposable
         Assert.EndsWith("#page=2&navpanes=0", pane.PdfUrl);
     }
 
+    private static readonly TimeSpan LongAgo = TimeSpan.FromMinutes(1);
+
+    private async Task<PdfDisplayViewModel> OpenPane(double? zoom = null, double? left = null)
+    {
+        var pane = new PdfDisplayViewModel(string.Empty, Sources.SourceType.BurmeseAnya, 1, new LocalPdf(_pdf),
+            pdfPage: 1, sharePointPath: "x/a.pdf", zoom: zoom, left: left);
+        await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10));
+        return pane;
+    }
+
+    private static async Task<string> MoveTo(PdfDisplayViewModel pane, int page, double? zoom = null)
+    {
+        await pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, page, "x/a.pdf", zoom: zoom)
+            .WaitAsync(TimeSpan.FromSeconds(10));
+        return pane.PdfUrl;
+    }
+
+    [Fact]
+    public async Task A_moved_tab_keeps_the_zoom_the_reader_set()
+    {
+        // [fsnow, 2026-12-23] "once I set a zoom level on a book when I am making corrections, I will want that
+        // zoom level again" (#1261)
+        var pane = await OpenPane();
+        Assert.DoesNotContain("zoom", pane.PdfUrl);
+        pane.BrowserZoom = () => Task.FromResult<(double?, TimeSpan)>((122.424, LongAgo));
+
+        Assert.EndsWith("#page=2&navpanes=0&zoom=122.42", await MoveTo(pane, 2));
+        Assert.Equal(122.42, await pane.ReadZoomAsync());
+    }
+
+    [Fact]
+    public async Task A_given_zoom_wins_once_and_the_readers_own_after_that()
+    {
+        var pane = await OpenPane(zoom: 80);
+        Assert.EndsWith("&zoom=80", pane.PdfUrl);
+        pane.BrowserZoom = () => Task.FromResult<(double?, TimeSpan)>((90, LongAgo));
+
+        Assert.EndsWith("&zoom=150", await MoveTo(pane, 2, zoom: 150));
+        Assert.EndsWith("&zoom=90", await MoveTo(pane, 3));
+    }
+
+    [Fact]
+    public async Task A_given_zoom_survives_a_later_move_that_overtakes_it()
+    {
+        var pane = await OpenPane();
+        var first = pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 2, "x/a.pdf", zoom: 150);
+        var url = await MoveTo(pane, 3);
+        await first;
+        Assert.EndsWith("#page=3&navpanes=0&zoom=150", url);
+    }
+
+    [Fact]
+    public async Task The_placeholder_page_does_not_lose_the_zoom()
+    {
+        var pane = await OpenPane(zoom: 130);
+        pane.BrowserZoom = () => Task.FromResult<(double?, TimeSpan)>((130, LongAgo));
+        await pane.Retarget("e1007n.nrf.xml", Sources.SourceType.BurmeseAnya, 1, null, null, volume: 2)
+            .WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(pane.ShowsNoScanPlaceholder);
+        pane.BrowserZoom = () => Task.FromResult<(double?, TimeSpan)>((100, LongAgo));   // the placeholder's
+
+        Assert.EndsWith("&zoom=130", await MoveTo(pane, 2));
+    }
+
+    [Theory]
+    [InlineData(100.0, 122.4, 1, 122.4)]    // the viewer has not applied its zoom yet
+    [InlineData(100.0, null, 1, null)]      // nor is it known what it will be
+    [InlineData(100.0, 122.4, 60, 100.0)]   // the reader set 100%
+    [InlineData(110.0, 122.4, 1, 110.0)]
+    [InlineData(null, 122.4, 60, 122.4)]    // no browser to ask
+    public void A_reading_of_100_right_after_a_load_is_not_trusted(double? read, double? given, int seconds, double? expected) =>
+        Assert.Equal(expected, PdfDisplayViewModel.SettledZoom(read, given, TimeSpan.FromSeconds(seconds)));
+
+    [Fact]
+    public async Task A_zoomed_page_is_centred_in_its_pane()
+    {
+        // The case checked in the reader: a 534-point page at 122.42% in a pane about 775 pixels wide. (#1261)
+        Assert.Equal("u#page=423&navpanes=0&zoom=122.42,39.5,0",
+            PdfDisplayViewModel.CentrePage("u#page=423&navpanes=0&zoom=122.42", 122.42, 534, 775));
+        // A page narrower than the pane, in a PDF with wider ones: moved right.
+        Assert.Equal("u&zoom=100,-50,0", PdfDisplayViewModel.CentrePage("u&zoom=100", 100, 300, 500));
+        foreach (var (zoom, page, pane) in new (double?, double?, double)[] { (null, 534, 775), (100, null, 775), (100, 534, 0) })
+            Assert.Equal("u&zoom=100", PdfDisplayViewModel.CentrePage("u&zoom=100", zoom, page, pane));
+
+        var opened = await OpenPane(zoom: 100);
+        Assert.InRange(opened.ShownPageWidth!.Value, 594, 596);   // A4
+        Assert.EndsWith("&zoom=100,146.7,0", opened.AddressFor(opened.PdfUrl, 500));
+    }
+
+    [Fact]
+    public async Task A_given_position_replaces_centring_for_that_page_only()
+    {
+        var pane = await OpenPane(zoom: 150, left: 28);
+        Assert.EndsWith("&zoom=150,28,0", pane.AddressFor(pane.PdfUrl, 500));
+        Assert.EndsWith("&zoom=150,28,0", pane.AddressFor(pane.PdfUrl, 900));   // the same page in a new view
+
+        await MoveTo(pane, 2);
+        Assert.EndsWith("&zoom=150,230,0", pane.AddressFor(pane.PdfUrl, 500));   // centred again
+    }
+
+    [Fact]
+    public async Task A_zoom_or_position_sent_with_a_load_that_fails_is_not_used_later()
+    {
+        var pane = await OpenPane(zoom: 90);
+        await pane.Retarget(string.Empty, Sources.SourceType.BurmeseAnya, 1, 1, null, zoom: 300, left: 28)
+            .WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.EndsWith("&zoom=90", await MoveTo(pane, 2));
+        Assert.DoesNotContain(",28,", pane.AddressFor(pane.PdfUrl, 500));
+    }
+
     [Fact]
     public async Task A_failed_retarget_lists_the_PDF_still_shown()
     {
