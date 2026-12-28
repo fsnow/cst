@@ -5,11 +5,11 @@ using System.Linq;
 namespace CST.Avalonia.Services;
 
 /// <summary>
-/// Locates a bundled resource directory (<c>xsl</c>, <c>dictionaries</c>) that ships with the app and is
+/// Locates a bundled resource directory (<c>xsl</c>, <c>dictionaries</c>, <c>book-fonts</c>) that ships with the app and is
 /// seeded into the per-user data directory on first run, or read straight from the bundle (the book
-/// stylesheet, since #42).
+/// stylesheet, since #42, and the book fonts).
 ///
-/// The same folder lives in three different places depending on how the app was started, so both callers
+/// The same folder lives in three different places depending on how the app was started, so all callers
 /// need the identical precedence - and, more importantly, the identical handling of build-output depth.
 /// </summary>
 public static class BundledResourceLocator

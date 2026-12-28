@@ -25,7 +25,7 @@ namespace CST.Avalonia.Services;
 /// </summary>
 public static class DataMigrations
 {
-    /// <summary>Inputs a migration may act on. No services, no DI - everything is a plain path.</summary>
+    /// <summary>Inputs a migration may act on. No services, no DI: plain paths, and the loaded settings.</summary>
     public sealed class Context
     {
         /// <summary>The user data root (.../CSTReader).</summary>
@@ -387,7 +387,7 @@ public static class DataMigrations
     /// <summary>
     /// Clears a saved Tibetan book font, so every reader starts beta 12 on the one that ships with it. A font chosen
     /// afterwards is kept. [fsnow, 2026-12-26: "We can set the default to Noto Serif Tibetan in beta 12 for
-    /// everyone."] (#1266)
+    /// everyone."] Clearing a saved choice is how that was carried out; he saw it described before approving. (#1266)
     /// </summary>
     private static Outcome ResetTibetanBookFont(Context context, List<string> notes)
     {

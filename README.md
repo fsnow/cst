@@ -126,7 +126,8 @@ src/CST.Avalonia/          # Main application
 ├── Services/              # Core services, incl. the local API and MCP surface
 ├── Resources/             # App resources
 ├── xsl/                   # Book stylesheet (one for all scripts)
-└── dictionaries/          # Bundled dictionary data
+├── dictionaries/          # Bundled dictionary data
+└── book-fonts/            # Fonts that ship for book text
 
 src/CST.Avalonia.Tests/    # Test suite
 src/CST.Avalonia.UiTests/  # Headless Avalonia tests (own process; see its .csproj)

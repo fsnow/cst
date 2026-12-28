@@ -19,11 +19,12 @@ public static class BundledBookFonts
     public const string DirectoryName = "book-fonts";
 
     // Family, file and weight range. NotoSerifTibetan.woff2 is Noto Serif Tibetan 2.103 (SIL Open Font License),
-    // reduced to the Tibetan block, ASCII and common punctuation, and to weights 400 to 700.
+    // reduced to the Tibetan block, ASCII and common punctuation, and to weights 400 to 700, by
+    // docs/development/subset-book-font.py.
     //
     // Ascent and descent replace the font's own (146.6% and 134.9%), which put the lines twice as far apart as
-    // Kailasa does. At 210% in all, about one stack in 180,000 reaches into the line below, counted over the 220
-    // books (2026-12-28); at 200% it is one in 5,800.
+    // Kailasa does. At 210% in all, an estimated one stack in 100,000 or fewer reaches into the line below, over the
+    // text of the 220 books (2026-12-28); at 200% it is more than ten times as many.
     private static readonly Dictionary<Script, (string Family, string File, string Weights, string Ascent, string Descent)> Fonts = new()
     {
         [Script.Tibetan] = ("Noto Serif Tibetan", "NotoSerifTibetan.woff2", "400 700", "115%", "95%"),
