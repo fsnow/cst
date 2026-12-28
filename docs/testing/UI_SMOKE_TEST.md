@@ -159,7 +159,7 @@ The app has no theme setting — it follows the OS — so dark mode is tested by
 ## Windows-specific risk map (the seams most likely to differ from macOS)
 
 1. **Window sizing/position on scaled displays** (#428) — §2, §13.
-2. **Bundled xsl/dictionaries found beside the exe** (#403) — §4 (blank page / "XSL file not found" if broken).
+2. **Bundled xsl/dictionaries/book-fonts found beside the exe** (#403) — §4 (blank page / "XSL file not found" if broken; a book in Tibetan script shows dotted circles if `book-fonts` is missing, #1266).
 3. **14-script font rendering on base Windows** (no manual fonts) — §4.
 4. **CEF re-parenting** on float/unfloat/split (#39) — §7.
 5. **Black-view / GPU stall** under virtualized or quirky GPUs (#401) — §10.

@@ -44,7 +44,9 @@ public static class BookFontDefaults
         [Script.Sinhala]    = "UN-Abhaya,KaputaUnicode",
         [Script.Telugu]     = "Gautami",
         [Script.Thai]       = "CordaliaUPC",
-        [Script.Tibetan]    = "\"Tibetan Machine Uni\"",
+        // Shipped with the app (BundledBookFonts): the Tibetan fonts of macOS lack stacks as common as kkhu and
+        // yyu, and draw dotted circles instead. (#1266)
+        [Script.Tibetan]    = "\"Noto Serif Tibetan\", \"Tibetan Machine Uni\"",
     };
 
     /// <summary>

@@ -54,7 +54,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; The self-contained publish output (app + .NET runtime + CEF + staged xsl/ + dictionaries/).
+; The self-contained publish output (app + .NET runtime + CEF + staged xsl/ + dictionaries/ + book-fonts/).
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [Icons]

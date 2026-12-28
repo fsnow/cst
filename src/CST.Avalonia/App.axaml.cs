@@ -958,8 +958,10 @@ public partial class App : Application
     {
         try
         {
+            var settingsService = ServiceProvider?.GetService<ISettingsService>();
             var context = new DataMigrations.Context
             {
+                Settings = settingsService?.Settings,
                 DataDirectory = AppConstants.DataDirectory,
                 BundledDictionariesDirectory = BundledResourceLocator.Resolve("dictionaries"),
             };
@@ -990,6 +992,8 @@ public partial class App : Application
             // inspecting the notes to guess whether an id was added and coupling this to their wording.
             if (notes.Count > 0)
                 stateService.MarkDirty();
+            if (context.SettingsChanged)
+                settingsService?.RequestSave();
         }
         catch (Exception ex)
         {

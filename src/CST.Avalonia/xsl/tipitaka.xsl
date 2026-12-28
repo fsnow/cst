@@ -13,6 +13,9 @@
      in BookFontResolver needs looking at. Falling back to a plausible font would hide that. -->
 <xsl:param name="bookFontFamily">MISSING-BOOK-FONT-PARAMETER, serif</xsl:param>
 
+<!-- An @font-face rule for a font that ships with the app, or empty. (#1266) -->
+<xsl:param name="bookFontFace"/>
+
 
 <xsl:template match = "/" > 
 <html>
@@ -66,6 +69,7 @@ function getStyleClass (className) {
 }
 </script>
 <style>
+<xsl:value-of select="$bookFontFace"/>
 body { 
   font-family: <xsl:value-of select="$bookFontFamily"/>;
   background: white;

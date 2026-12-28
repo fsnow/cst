@@ -3,7 +3,7 @@
   CST Avalonia Windows packaging script (#403).
 
 .DESCRIPTION
-  Publishes a self-contained win-x64 build, stages the bundled resources (xsl + dictionaries) beside the
+  Publishes a self-contained win-x64 build, stages the bundled resources (xsl, dictionaries, book-fonts) beside the
   executable so a fresh machine can seed them, then produces:
     - a portable .zip
     - an InnoSetup installer (setup.exe), if the InnoSetup compiler (ISCC.exe) is on PATH or installed
@@ -51,8 +51,8 @@ dotnet publish (Join-Path $ProjectDir 'CST.Avalonia.csproj') -c Release -r $RID 
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 
 # --- Stage bundled resources beside the exe (the app seeds %APPDATA%\CSTReader from here on first run) ---
-Write-Host "`nStaging bundled resources (xsl + dictionaries)..." -ForegroundColor Yellow
-foreach ($res in @('xsl','dictionaries')) {
+Write-Host "`nStaging bundled resources (xsl, dictionaries, book-fonts)..." -ForegroundColor Yellow
+foreach ($res in @('xsl','dictionaries','book-fonts')) {
     $src = Join-Path $ProjectDir $res
     $dst = Join-Path $PublishDir $res
     if (-not (Test-Path $src)) { throw "Bundled resource source not found: $src" }
