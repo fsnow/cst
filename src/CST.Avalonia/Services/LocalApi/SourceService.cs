@@ -53,6 +53,13 @@ namespace CST.Avalonia.Services.LocalApi
             if (!_isRemoteControlAllowed())
                 return (SourceOutcome.ConsentDenied, Failed(NavigateService.ConsentDeniedMessage));
 
+            if (req.Zoom is { } zoom && !(zoom >= MinZoom && zoom <= MaxZoom))
+                return (SourceOutcome.InvalidRequest,
+                    Failed($"'zoom' is a percentage from {MinZoom} to {MaxZoom} (got {zoom})."));
+            if (req.Left is { } left && !(Math.Abs(left) <= MaxLeft))
+                return (SourceOutcome.InvalidRequest, Failed($"'left' is a position from the windows listing (got {left})."));
+            if (req.Left != null && req.Zoom == null)
+                return (SourceOutcome.InvalidRequest, Failed("'left' needs 'zoom': send both, as the windows listing gives them."));
             if (req.Pdf is not null)
                 return await OpenByPathAsync(req, ct);
             if (string.IsNullOrWhiteSpace(req.BookId))
@@ -134,7 +141,7 @@ namespace CST.Avalonia.Services.LocalApi
                        "path as 'pdf'.";
 
             var result = await _presenter.OpenAsync(book.FileName, sourceType, volume, division, printPage, req.PdfPage,
-                null, WindowIdOf(req), ct);
+                null, WindowIdOf(req), req.Zoom, req.Left, ct);
             if (!result.Presented)
                 return (result.BadRequest ? SourceOutcome.InvalidRequest : SourceOutcome.NotPresented,
                     Refused(result.Error ?? "The PDF was not opened."));
@@ -195,7 +202,7 @@ namespace CST.Avalonia.Services.LocalApi
 
             if (req.BookId is not null || req.Source is not null || req.Page is not null)
                 return (SourceOutcome.InvalidRequest, Failed(
-                    "'pdf' names the PDF by itself: give it with 'pdfPage' only, not with 'bookId', 'source' or 'page'."));
+                    "'pdf' names the PDF by itself: give it with 'pdfPage', 'windowId', 'zoom' and 'left' only, not with 'bookId', 'source' or 'page'."));
             if (NormalizePath(req.Pdf!) is not { } path)
                 return (SourceOutcome.InvalidRequest, Failed(
                     $"'{req.Pdf}' is not a PDF path in the source library. Give the path below _Source with '/' " +
@@ -209,7 +216,7 @@ namespace CST.Avalonia.Services.LocalApi
             // The caller's page as given: the pane opens a path at page 1 when there is none, and counts the PDF's
             // pages only when a page was asked for.
             var result = await _presenter.OpenAsync(string.Empty, Sources.SourceType.BurmeseAnya, null, null, 1,
-                req.PdfPage, path, WindowIdOf(req), ct);
+                req.PdfPage, path, WindowIdOf(req), req.Zoom, req.Left, ct);
             if (!result.Presented)
                 return (result.BadRequest ? SourceOutcome.InvalidRequest : SourceOutcome.NotPresented,
                     new SourceResponse(false, result.Error ?? "The PDF was not opened.", string.Empty, null, path, booksInPdf));
@@ -261,6 +268,10 @@ namespace CST.Avalonia.Services.LocalApi
 
         private const string OvertakenNote =
             "A later request to the same window replaced this one before its PDF loaded. (#1190)";
+
+        // The PDF viewer's own limits. (#1261)
+        private const int MinZoom = 25, MaxZoom = 500;
+        private const double MaxLeft = 100_000;
 
         private static string? WindowIdOf(SourceRequest req) =>
             string.IsNullOrWhiteSpace(req.WindowId) ? null : req.WindowId.Trim();

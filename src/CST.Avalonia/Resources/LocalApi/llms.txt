@@ -279,7 +279,8 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   look for another way to move their window.
 - `POST /v1/source` - SHOW the user a book's SOURCE PDF, the scan of the printed edition, in the reader window.
   It needs the same permission as `/v1/navigate` and answers with the same status codes.
-  Body: `{ bookId, source?, page?, pdfPage?, windowId? }` or `{ pdf, pdfPage?, windowId? }`. `bookId` is a file name or the part
+  Body: `{ bookId, source?, page?, pdfPage?, windowId?, zoom?, left? }` or
+  `{ pdf, pdfPage?, windowId?, zoom?, left? }`. `bookId` is a file name or the part
   before its first dot (`s0402m1`), as in `/v1/navigate`. `pdf` instead names the PDF by its path in the source
   library (below `_Source`, `/` between folders), exactly as the `pdf` field of a response gives it; it opens at
   `pdfPage` or page 1, works for a PDF no book is mapped to, and takes no `bookId`, `source` or `page`. A leading
@@ -308,6 +309,11 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   `windowId` names a PDF tab to load this into instead of a new tab; it keeps its windowId. A book tab's
   windowId is a `400` here; use `/v1/navigate` for it. If a later request to the same tab replaces this one
   before its PDF loads, `pdfPage` is null and `note` says so.
+  `zoom` is a percentage, 25 to 500. OMIT it when you move a tab: the tab keeps the zoom the user has set there. A
+  new tab without it gets the viewer's own zoom. A page opened at a kept or given zoom is centred in its pane,
+  unless `left` gives its horizontal position, as `/v1/windows` reports it. To show a book's PDF as the user last had
+  it, send back the `zoom` and `left` you read there, both together. Where the inner margin is wide, left-hand and right-hand pages
+  need different positions: use a `left` read when `visiblePage` was on the same side.
   Returns `{ presented, error, bookId, source, pdf, booksInPdf, pdfPage, bookPage, note, windowId, text }`. Several books often
   share one PDF; `booksInPdf` lists them, and a `page` is read in the numbering of the book you named.
   `pdfPage` is null while the PDF is still downloading (a scan can be hundreds of MB); the pane opens at the
@@ -315,8 +321,12 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   break in the book, and a `pdfPage` past the end of the PDF. The scans have NO TEXT LAYER: nothing in them
   can be searched, selected or read by you.
 - `GET  /v1/windows` - the book and PDF tabs open in the reader, each `{ windowId, kind, title, front, floating,
-  bookId, pdf, pdfPage }` (`kind` is `book` or `pdf`; `front` = the tab showing in its pane). A PDF tab's
-  `pdfPage` is the page it was last sent to, not where the reader has scrolled since. Pass a `windowId`
+  bookId, pdf, pdfPage, zoom, left, visiblePage }` (`kind` is `book` or `pdf`; `front` = the tab showing in its pane). A PDF tab's
+  `pdfPage` is the page it was last sent to; `visiblePage` is the one showing now. `zoom` is a percentage: a PDF tab's is
+  its own, including one the user set by hand, and null when not known yet; a book's is shared by all books in the
+  same script. `left` is how far a PDF page is scrolled sideways, including by the user's hand, in pixels of the page at
+  100%, negative when there is space to its left. `left` and `visiblePage` are null for a book, and for a PDF when not known (still loading, or
+  two tabs opened at the same place). Pass a `windowId`
   to `/v1/navigate` or `/v1/source` to move that tab - for example to drive each pane of a side-by-side layout
   the user set up. Same permission and `403` as `/v1/navigate`; `409` when there is no reader window.
 - `POST /v1/ai/context-preview` - `{ task, userQuestion?, outputLanguage? }` -> the CONTEXT BUNDLE the in-app AI

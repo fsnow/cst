@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using Serilog;
 using WebViewControl;
 using Xilium.CefGlue;
@@ -111,6 +112,42 @@ public static class CefBrowserAccess
         {
             logger.Error("Failed to reach the Chromium browser | {Details}", ex.Message);
             return null;
+        }
+    }
+
+    private static readonly TimeSpan ZoomReadTimeout = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// The browser's zoom level, or null when it could not be read. CEF answers only on its own UI thread (elsewhere
+    /// it returns 0, which would pass for 100%), and that is not Avalonia's thread on every platform. (#1261)
+    /// </summary>
+    public static async Task<double?> ReadZoomLevelAsync(WebView? webView, ILogger logger)
+    {
+        var host = TryGetBrowserHost(webView, logger);
+        if (host == null) return null;
+        try
+        {
+            if (CefRuntime.CurrentlyOn(CefThreadId.UI)) return host.GetZoomLevel();
+            var task = new ZoomLevelTask(host);
+            if (!CefRuntime.PostTask(CefThreadId.UI, task)) return null;
+            return await task.Result.WaitAsync(ZoomReadTimeout);
+        }
+        catch (Exception ex)
+        {
+            logger.Warning("Could not read the browser's zoom | {Details}", ex.Message);
+            return null;
+        }
+    }
+
+    private sealed class ZoomLevelTask(CefBrowserHost host) : CefTask
+    {
+        private readonly TaskCompletionSource<double?> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<double?> Result => _result.Task;
+
+        protected override void Execute()
+        {
+            try { _result.TrySetResult(host.GetZoomLevel()); }
+            catch (Exception ex) { _result.TrySetException(ex); }
         }
     }
 

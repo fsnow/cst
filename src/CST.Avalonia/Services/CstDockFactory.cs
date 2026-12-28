@@ -771,11 +771,13 @@ namespace CST.Avalonia.Services
         /// Open a book's source PDF at a printed page, or at <paramref name="pdfPage"/> as given when it is set
         /// (the local API, #1188). <paramref name="volume"/> picks the PDF of a book whose page numbers start over in
         /// each volume (#546), and <paramref name="division"/>, the id of the book div the page is in, the mapping of a
-        /// text whose page numbers start over inside one volume (#1205). Returns the pane, or null when the document
+        /// text whose page numbers start over inside one volume (#1205). <paramref name="zoom"/> is a percentage, or
+        /// null for the viewer's own zoom, and <paramref name="left"/> the position to show it at (#1261). Returns the pane, or null when the document
         /// dock could not take it.
         /// </summary>
         public PdfDisplayViewModel? OpenPdf(string bookFilename, Sources.SourceType sourceType, int printPage, int? pdfPage,
-            string? sharePointPath = null, int? volume = null, string? division = null)
+            string? sharePointPath = null, int? volume = null, string? division = null, double? zoom = null,
+            double? left = null)
         {
             _logger.Information("Opening PDF for {BookFilename}, {SourceType}, volume {Volume}, div {Division}, print page {Page}, PDF page {PdfPage}",
                 bookFilename, sourceType, volume, division, printPage, pdfPage);
@@ -793,7 +795,9 @@ namespace CST.Avalonia.Services
                 pdfPage: pdfPage,
                 sharePointPath: sharePointPath,
                 volume: volume,
-                division: division
+                division: division,
+                zoom: zoom,
+                left: left
             );
 
             // Add to the document dock

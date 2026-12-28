@@ -19,19 +19,24 @@ public class SourceServiceTests
         public readonly List<int?> Volumes = new();
         public readonly List<string?> Divisions = new();
         public readonly List<string?> WindowIds = new();
+        public readonly List<double?> Zooms = new();
+        public readonly List<double?> Lefts = new();
         public IReadOnlyList<WindowInfo>? Windows = new List<WindowInfo>();
 
         public Task<IReadOnlyList<WindowInfo>?> ListWindowsAsync(CancellationToken ct) => Task.FromResult(Windows);
         public SourcePresentResult Result = new(true, LoadFinished: true, PdfPage: 42, PageCount: 100);
 
         public Task<SourcePresentResult> OpenAsync(string bookFileName, Sources.SourceType sourceType, int? volume,
-            string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId, CancellationToken ct)
+            string? division, int printPage, int? pdfPage, string? sharePointPath, string? windowId,
+            double? zoom, double? left, CancellationToken ct)
         {
             Opened.Add((bookFileName, sourceType, printPage, pdfPage));
             Volumes.Add(volume);
             Divisions.Add(division);
             Paths.Add(sharePointPath);
             WindowIds.Add(windowId);
+            Zooms.Add(zoom);
+            Lefts.Add(left);
             return Task.FromResult(Result);
         }
     }
@@ -332,5 +337,46 @@ public class SourceServiceTests
         var (outcome, response) = await Service().ListWindowsAsync();
         Assert.Equal(SourceOutcome.Presented, outcome);
         Assert.Equal("Pdf_1", Assert.Single(response.Windows!).WindowId);
+    }
+
+    [Fact]
+    public async Task A_zoom_goes_to_the_pane_and_none_stays_none()
+    {
+        await Open(new SourceRequest("s0101m", PdfPage: 7, Zoom: 122.4));
+        await Open(new SourceRequest("s0101m", PdfPage: 8));
+        await Open(new SourceRequest(null, Pdf: "a/b.pdf", Zoom: 80));
+        Assert.Equal(new double?[] { 122.4, null, 80 }, _presenter.Zooms);
+    }
+
+    [Fact]
+    public async Task A_position_needs_a_zoom()
+    {
+        var (outcome, response) = await Open(new SourceRequest("s0101m", PdfPage: 7, Left: 28));
+        Assert.Equal(SourceOutcome.InvalidRequest, outcome);
+        Assert.Contains("'left' needs 'zoom'", response.Error);
+        // A tab's own zoom may not be known, and then the position would be lost without a word.
+        Assert.Equal(SourceOutcome.InvalidRequest,
+            (await Open(new SourceRequest("s0101m", PdfPage: 7, WindowId: "Pdf_1", Left: 28))).Item1);
+        Assert.Equal(SourceOutcome.InvalidRequest,
+            (await Open(new SourceRequest("s0101m", PdfPage: 7, Zoom: 100, Left: double.NaN))).Item1);
+        Assert.Empty(_presenter.Opened);
+
+        await Open(new SourceRequest("s0101m", PdfPage: 7, Zoom: 150, Left: 28));
+        await Open(new SourceRequest("s0101m", PdfPage: 7, WindowId: "Pdf_1", Zoom: 150, Left: -4));
+        Assert.Equal(new double?[] { 28, -4 }, _presenter.Lefts);
+    }
+
+    [Theory]
+    [InlineData(24.9)]
+    [InlineData(500.1)]
+    [InlineData(1.5)]          // a factor, not a percentage
+    [InlineData(-100)]
+    [InlineData(double.NaN)]
+    public async Task A_zoom_the_viewer_cannot_show_is_refused(double zoom)
+    {
+        var (outcome, response) = await Open(new SourceRequest("s0101m", PdfPage: 7, Zoom: zoom));
+        Assert.Equal(SourceOutcome.InvalidRequest, outcome);
+        Assert.Contains("25 to 500", response.Error);
+        Assert.Empty(_presenter.Opened);
     }
 }
