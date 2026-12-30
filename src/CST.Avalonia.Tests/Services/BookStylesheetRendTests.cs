@@ -66,12 +66,22 @@ public class BookStylesheetRendTests
 
     // Centering put the line far to the right of its verse on a wide screen.
     [Fact]
-    public void A_centered_last_gatha_line_has_a_double_indent_whatever_the_pane_width()
+    public void A_centered_last_gatha_line_has_a_double_indent()
     {
         var html = Render("<p rend=\"gathacentrelast\" n=\"5\">TEXT</p>");
 
         Assert.Equal("p class=\"gathacentrelast\"", BlockOf(html));
         Assert.Contains("<a name=\"para5_x1\">", html);
         Assert.Contains(".gathacentrelast { font-size: 12pt; margin-bottom: 0.5cm; margin-left: 8em;}", html);
+    }
+
+    // The number's 4em gutter is the first half of the indent there.
+    [Fact]
+    public void Beside_a_hanging_number_a_centered_last_line_keeps_the_rest_of_its_indent()
+    {
+        var html = Render("<p rend=\"hangnum\" n=\"2\">2.</p><p rend=\"gathacentrelast\">TEXT</p>");
+
+        Assert.Matches("<div class=\"hanggrid\"> ?<p class=\"hangnum\">.*?</p> ?<p class=\"gathacentrelast\">TEXT</p> ?</div>", html);
+        Assert.Contains(".hanggrid > p.gathacentrelast:not(.hangnum) { margin-left: 4em; }", html.Replace("&gt;", ">"));
     }
 }

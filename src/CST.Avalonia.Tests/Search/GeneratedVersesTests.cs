@@ -50,12 +50,15 @@ namespace CST.Avalonia.Tests.Search
         [Fact]
         public void A_centered_last_line_ends_its_verse()
         {
-            var v = GeneratedVerses.Build("<body>" + P("chapter", "t") +
+            var xml = "<body>" + P("chapter", "t") +
                 P("gatha1", "c1a" + D) + P("gathacentrelast", "c1b" + DD) +
-                P("gatha1", "c2a" + D) + P("gathacentrelast", "c2b" + DD) + "</body>")!;
+                P("gatha1", "c2a" + D) + P("gathacentrelast", "c2b" + DD) + "</body>";
+            var v = GeneratedVerses.Build(xml)!;
 
             Assert.True(v.AllVerse);
             Assert.Equal(2, v.Units.Count);
+            Assert.Contains("c1b", Text(xml, v.Units[0]));
+            Assert.Contains("c2b", Text(xml, v.Units[1]));
         }
 
         [Fact]
