@@ -6,35 +6,35 @@ passage can be cited by.
 
 > **Generated, not maintained.** `python3 docs/reference/page_numbering_by_book.py` scans
 > `<pb ed="…"/>` across the corpus. Re-run it after a corpus update rather than editing below.
-> Figures here are from **2026-09-03**, over **217** XML files. (#845)
+> Figures here are from **2026-12-30**, over **220** XML files. (#845)
 
 ## The five editions
 
 | code | edition | books carrying it | share |
 |---|---|---:|---:|
-| `V` | VRI | 153 | 70% |
-| `M` | Myanmar | 197 | 90% |
-| `P` | PTS | 101 | 46% |
+| `V` | VRI | 153 | 69% |
+| `M` | Myanmar | 201 | 91% |
+| `P` | PTS | 101 | 45% |
 | `T` | Thai | 58 | 26% |
-| `O` | Other | 15 | 6% |
+| `O` | Other | 14 | 6% |
 
 ## Which combinations occur
 
 | systems present | books |
 |---|---:|
 | V · M · P | 54 |
+| M | 48 |
 | V · M · P · T | 47 |
-| M | 44 |
 | V · M | 41 |
-| O | 15 |
+| O | 14 |
 | V · M · T | 11 |
 | none at all | 5 |
 
 ### What "Other" is
 
-**`O` is one edition's pagination, not a miscellany.** All 15 books using it use
+**`O` is one edition's pagination, not a miscellany.** All 14 books using it use
 *nothing else*, and no book combines it with another system. They are a contiguous block,
-`e1201n.nrf.xml`–`e1215n.nrf.xml` — the **Sihaḷa-Gantha-Saṅgaho** collection: Sinhalese texts paginated to a Sri Lankan
+`e1202n.nrf.xml`–`e1215n.nrf.xml` — the **Sihaḷa-Gantha-Saṅgaho** collection: Sinhalese texts paginated to a Sri Lankan
 printing with no counterpart among the VRI, Myanmar, PTS or Thai editions.
 
 That is why a reader never meets `O` in ordinary use: it appears only inside that collection,
@@ -49,11 +49,11 @@ Paragraph for these, and a passage in them has no page reference to cite.**
 
 | file | nav path |
 |---|---|
-| `e0605n.nrf.xml` | Añña/Buddha-Vandanā Gantha-Saṅgaho/Jinālaṅkāra |
-| `e0606n.nrf.xml` | Añña/Buddha-Vandanā Gantha-Saṅgaho/Kamalāñjali |
-| `e0607n.nrf.xml` | Añña/Buddha-Vandanā Gantha-Saṅgaho/Pajjamadhu |
-| `e0608n.nrf.xml` | Añña/Buddha-Vandanā Gantha-Saṅgaho/Buddhaguṇagāthāvalī |
-| `e0701n.nrf.xml` | Añña/Vaṃsa-Gantha-Saṅgaho/Cūḷaganthavaṃsa |
+| `e0605n.nrf.xml` | Buddha-Vandanā/Jinālaṅkāra |
+| `e0606n.nrf.xml` | Buddha-Vandanā/Kamalāñjali |
+| `e0607n.nrf.xml` | Buddha-Vandanā/Pajjamadhu |
+| `e0608n.nrf.xml` | Buddha-Vandanā/Buddhaguṇagāthāvalī |
+| `e0701n.nrf.xml` | Vaṃsa/Cūḷaganthavaṃsa |
 
 Worth confirming this is a property of the printed sources rather than a gap in the XML.
 
@@ -68,7 +68,7 @@ reader actually opens.
 | Mūla | 61 | 61 (100%) | 61 (100%) | 50 (81%) | 58 (95%) | · |
 | Aṭṭhakathā | 47 | 47 (100%) | 47 (100%) | 46 (97%) | · | · |
 | Ṭīkā | 41 | 41 (100%) | 41 (100%) | 5 (12%) | · | · |
-| Añña (other) | 68 | 4 (5%) | 48 (70%) | · | · | 15 (22%) |
+| Añña (other) | 71 | 4 (5%) | 52 (73%) | · | · | 14 (19%) |
 
 And what a book of each level opens on by default, walking the same precedence `DefaultType`
 does:
@@ -78,7 +78,7 @@ does:
 | Mūla | 61 | · | · | · | · | · |
 | Aṭṭhakathā | 47 | · | · | · | · | · |
 | Ṭīkā | 41 | · | · | · | · | · |
-| Añña (other) | 4 | 44 | · | · | 15 | 5 |
+| Añña (other) | 4 | 48 | · | · | 14 | 5 |
 
 ## What this means for the app
 
@@ -89,11 +89,11 @@ book does not carry it. This is how often each preference falls back:
 
 | a reader who prefers | falls back in | of 217 |
 |---|---:|---:|
-| VRI (`V`) | 64 books | 29% |
-| Myanmar (`M`) | 20 books | 9% |
-| PTS (`P`) | 116 books | 53% |
-| Thai (`T`) | 159 books | 73% |
-| Other (`O`) | 202 books | 93% |
+| VRI (`V`) | 67 books | 30% |
+| Myanmar (`M`) | 19 books | 8% |
+| PTS (`P`) | 119 books | 54% |
+| Thai (`T`) | 162 books | 73% |
+| Other (`O`) | 206 books | 93% |
 
 So the fallback is not an edge case for anyone but a Myanmar reader, and it is the majority
 case for PTS and Thai. A preference that were overwritten by its own fallback would be
@@ -108,8 +108,8 @@ navigates, never when a fallback is merely displayed.
 | default for a book with no preference | books |
 |---|---:|
 | VRI (`V`) | 153 |
-| Myanmar (`M`) | 44 |
-| Other (`O`) | 15 |
+| Myanmar (`M`) | 48 |
+| Other (`O`) | 14 |
 | Paragraph — no page system at all | 5 |
 
 VRI first means most books open on VRI numbering even though Myanmar is the more widely
@@ -139,7 +139,7 @@ no page breaks for that edition; the number is how many it carries.
 | 11 | `s0401m.mul.xml` | Mūla | 62 | 48 | 46 | 60 | · | Su. Pi./A. Ni./Ekakanipātapāḷi |
 | 12 | `s0402m1.mul.xml` | Mūla | 60 | 50 | 54 | 65 | · | Su. Pi./A. Ni./Dukanipātapāḷi |
 | 13 | `s0402m2.mul.xml` | Mūla | 218 | 207 | 199 | 259 | · | Su. Pi./A. Ni./Tikanipātapāḷi |
-| 14 | `s0402m3.mul.xml` | Mūla | 295 | 275 | 257 | 347 | · | Su. Pi./A. Ni./Catukkanipātapāḷi |
+| 14 | `s0402m3.mul.xml` | Mūla | 295 | 274 | 257 | 347 | · | Su. Pi./A. Ni./Catukkanipātapāḷi |
 | 15 | `s0403m1.mul.xml` | Mūla | 263 | 246 | 278 | 289 | · | Su. Pi./A. Ni./Pañcakanipātapāḷi |
 | 16 | `s0403m2.mul.xml` | Mūla | 151 | 147 | 174 | 193 | · | Su. Pi./A. Ni./Chakkanipātapāḷi |
 | 17 | `s0403m3.mul.xml` | Mūla | 126 | 119 | 149 | 149 | · | Su. Pi./A. Ni./Sattakanipātapāḷi |
@@ -169,7 +169,7 @@ no page breaks for that edition; the number is how many it carries.
 | 41 | `s0518m.nrf.xml` | Mūla | 394 | 408 | 420 | · | · | Su. Pi./Khu. Ni./Milindapañhapāḷi |
 | 42 | `s0520m.nrf.xml` | Mūla | 171 | 175 | 258 | · | · | Su. Pi./Khu. Ni./Peṭakopadesapāḷi |
 | 43 | `vin01m.mul.xml` | Mūla | 393 | 381 | 266 | 592 | · | Vi. Pi./Pārājikapāḷi |
-| 44 | `vin02m1.mul.xml` | Mūla | 488 | 470 | 348 | 684 | · | Vi. Pi./Pācittiyapāḷi |
+| 44 | `vin02m1.mul.xml` | Mūla | 488 | 470 | 348 | 686 | · | Vi. Pi./Pācittiyapāḷi |
 | 45 | `vin02m2.mul.xml` | Mūla | 485 | 511 | 360 | 718 | · | Vi. Pi./Mahāvaggapāḷi |
 | 46 | `vin02m3.mul.xml` | Mūla | 478 | 508 | 308 | 796 | · | Vi. Pi./Cūḷavaggapāḷi |
 | 47 | `vin02m4.mul.xml` | Mūla | 414 | 390 | 226 | 549 | · | Vi. Pi./Parivārapāḷi |
@@ -178,10 +178,10 @@ no page breaks for that edition; the number is how many it carries.
 | 50 | `abh03m1.mul.xml` | Mūla | 101 | 100 | 113 | 126 | · | Abhi. Pi./Dhātukathāpāḷi |
 | 51 | `abh03m2.mul.xml` | Mūla | 85 | 85 | 74 | 107 | · | Abhi. Pi./Puggalapaññattipāḷi |
 | 52 | `abh03m3.mul.xml` | Mūla | 503 | 454 | 628 | 655 | · | Abhi. Pi./Kathāvatthupāḷi |
-| 53 | `abh03m4.mul.xml` | Mūla | 385 | 264 | · | 357 | · | Abhi. Pi./Yamakapāḷi-1 |
+| 53 | `abh03m4.mul.xml` | Mūla | 386 | 264 | · | 357 | · | Abhi. Pi./Yamakapāḷi-1 |
 | 54 | `abh03m5.mul.xml` | Mūla | 411 | 316 | · | 392 | · | Abhi. Pi./Yamakapāḷi-2 |
 | 55 | `abh03m6.mul.xml` | Mūla | 486 | 330 | · | 521 | · | Abhi. Pi./Yamakapāḷi-3 |
-| 56 | `abh03m7.mul.xml` | Mūla | 528 | 464 | · | 577 | · | Abhi. Pi./Paṭṭhānapāḷi-1 |
+| 56 | `abh03m7.mul.xml` | Mūla | 529 | 464 | · | 577 | · | Abhi. Pi./Paṭṭhānapāḷi-1 |
 | 57 | `abh03m8.mul.xml` | Mūla | 575 | 493 | · | 647 | · | Abhi. Pi./Paṭṭhānapāḷi-2 |
 | 58 | `abh03m9.mul.xml` | Mūla | 742 | 605 | · | 705 | · | Abhi. Pi./Paṭṭhānapāḷi-3 |
 | 59 | `abh03m10.mul.xml` | Mūla | 787 | 635 | · | 764 | · | Abhi. Pi./Paṭṭhānapāḷi-4 |
@@ -209,7 +209,7 @@ no page breaks for that edition; the number is how many it carries.
 | 81 | `s0506a.att.xml` | Aṭṭhakathā | 302 | 335 | 355 | · | · | Su. Pi./Khu. Ni./Vimānavatthu-Aṭṭhakathā |
 | 82 | `s0507a.att.xml` | Aṭṭhakathā | 252 | 270 | 287 | · | · | Su. Pi./Khu. Ni./Petavatthu-Aṭṭhakathā |
 | 83 | `s0508a1.att.xml` | Aṭṭhakathā | 412 | 485 | 358 | · | · | Su. Pi./Khu. Ni./Theragāthā-Aṭṭhakathā-1 |
-| 84 | `s0508a2.att.xml` | Aṭṭhakathā | 459 | 545 | 380 | · | · | Su. Pi./Khu. Ni./Theragāthā-Aṭṭhakathā-2 |
+| 84 | `s0508a2.att.xml` | Aṭṭhakathā | 459 | 546 | 380 | · | · | Su. Pi./Khu. Ni./Theragāthā-Aṭṭhakathā-2 |
 | 85 | `s0509a.att.xml` | Aṭṭhakathā | 324 | 305 | 301 | · | · | Su. Pi./Khu. Ni./Therīgāthā-Aṭṭhakathā |
 | 86 | `s0510a.att.xml` | Aṭṭhakathā | 616 | 655 | 572 | · | · | Su. Pi./Khu. Ni./Apadāna-Aṭṭhakathā |
 | 87 | `s0511a.att.xml` | Aṭṭhakathā | 346 | 354 | 300 | · | · | Su. Pi./Khu. Ni./Buddhavaṃsa-Aṭṭhakathā |
@@ -225,13 +225,13 @@ no page breaks for that edition; the number is how many it carries.
 | 97 | `s0516a.att.xml` | Aṭṭhakathā | 131 | 140 | 152 | · | · | Su. Pi./Khu. Ni./Cūḷaniddesa-Aṭṭhakathā |
 | 98 | `s0517a.att.xml` | Aṭṭhakathā | 610 | 668 | 704 | · | · | Su. Pi./Khu. Ni./Paṭisambhidāmagga-Aṭṭhakathā |
 | 99 | `s0519a.att.xml` | Aṭṭhakathā | 259 | 276 | · | · | · | Su. Pi./Khu. Ni./Nettippakaraṇa-Aṭṭhakathā |
-| 100 | `vin01a.att.xml` | Aṭṭhakathā | 598 | 655 | 734 | · | · | Vi. Pi./Pārājikakaṇḍa-Aṭṭhakathā |
+| 100 | `vin01a.att.xml` | Aṭṭhakathā | 598 | 658 | 734 | · | · | Vi. Pi./Pārājikakaṇḍa-Aṭṭhakathā |
 | 101 | `vin02a1.att.xml` | Aṭṭhakathā | 223 | 231 | 215 | · | · | Vi. Pi./Pācittiya-Aṭṭhakathā |
 | 102 | `vin02a2.att.xml` | Aṭṭhakathā | 186 | 205 | 204 | · | · | Vi. Pi./Mahāvagga-Aṭṭhakathā |
 | 103 | `vin02a3.att.xml` | Aṭṭhakathā | 136 | 136 | 146 | · | · | Vi. Pi./Cūḷavagga-Aṭṭhakathā |
 | 104 | `vin02a4.att.xml` | Aṭṭhakathā | 132 | 129 | 116 | · | · | Vi. Pi./Parivāra-Aṭṭhakathā |
 | 105 | `abh01a.att.xml` | Aṭṭhakathā | 444 | 454 | 430 | · | · | Abhi. Pi./Dhammasaṅgaṇi-Aṭṭhakathā |
-| 106 | `abh02a.att.xml` | Aṭṭhakathā | 497 | 508 | 524 | · | · | Abhi. Pi./Sammohavinodanī-Aṭṭhakathā |
+| 106 | `abh02a.att.xml` | Aṭṭhakathā | 498 | 508 | 524 | · | · | Abhi. Pi./Sammohavinodanī-Aṭṭhakathā |
 | 107 | `abh03a.att.xml` | Aṭṭhakathā | 491 | 498 | 367 | · | · | Abhi. Pi./Pañcapakaraṇa-Aṭṭhakathā |
 | 108 | `s0101t.tik.xml` | Ṭīkā | 360 | 405 | 526 | · | · | Su. Pi./Dī. Ni./Sīlakkhandhavagga-Ṭīkā |
 | 109 | `s0102t.tik.xml` | Ṭīkā | 330 | 358 | 452 | · | · | Su. Pi./Dī. Ni./Mahāvagga-Ṭīkā |
@@ -258,88 +258,91 @@ no page breaks for that edition; the number is how many it carries.
 | 130 | `vin04t.nrf.xml` | Ṭīkā | 345 | 356 | 208 | · | · | Vi. Pi./Dvemātikāpāḷi |
 | 131 | `vin05t.nrf.xml` | Ṭīkā | 436 | 468 | · | · | · | Vi. Pi./Vinayasaṅgaha-Aṭṭhakathā |
 | 132 | `vin06t.nrf.xml` | Ṭīkā | 533 | 583 | · | · | · | Vi. Pi./Vajirabuddhi-Ṭīkā |
-| 133 | `vin07t.nrf.xml` | Ṭīkā | 616 | 681 | · | · | · | Vi. Pi./Vimativinodanī-Ṭīkā |
+| 133 | `vin07t.nrf.xml` | Ṭīkā | 621 | 681 | · | · | · | Vi. Pi./Vimativinodanī-Ṭīkā |
 | 134 | `vin08t.nrf.xml` | Ṭīkā | 638 | 858 | · | · | · | Vi. Pi./Vinayālaṅkāra-Ṭīkā |
 | 135 | `vin09t.nrf.xml` | Ṭīkā | 457 | 487 | · | · | · | Vi. Pi./Kaṅkhāvitaraṇīpurāṇa-Ṭīkā |
-| 136 | `vin10t.nrf.xml` | Ṭīkā | 326 | 395 | · | · | · | Vi. Pi./Vinayavinicchaya-Uttaravinicchaya |
+| 136 | `vin10t.nrf.xml` | Ṭīkā | 348 | 395 | · | · | · | Vi. Pi./Vinayavinicchaya-Uttaravinicchaya |
 | 137 | `vin11t.nrf.xml` | Ṭīkā | 856 | 1099 | · | · | · | Vi. Pi./Vinayavinicchaya-Ṭīkā |
-| 138 | `vin12t.nrf.xml` | Ṭīkā | 546 | 653 | · | · | · | Vi. Pi./Pācityādiyojanāpāḷi |
+| 138 | `vin12t.nrf.xml` | Ṭīkā | 556 | 653 | · | · | · | Vi. Pi./Pācityādiyojanāpāḷi |
 | 139 | `vin13t.nrf.xml` | Ṭīkā | 417 | 495 | · | · | · | Vi. Pi./Khuddasikkhā-Mūlasikkhā |
 | 140 | `abh01t.tik.xml` | Ṭīkā | 195 | 203 | · | · | · | Abhi. Pi./Dhammasaṅgaṇī-Mūlaṭīkā |
-| 141 | `abh02t.tik.xml` | Ṭīkā | 465 | 464 | · | · | · | Abhi. Pi./Vibhaṅga-Mūlaṭīkā |
-| 142 | `abh03t.tik.xml` | Ṭīkā | 256 | 247 | · | · | · | Abhi. Pi./Pañcapakaraṇa-Mūlaṭīkā |
+| 141 | `abh02t.tik.xml` | Ṭīkā | 467 | 464 | · | · | · | Abhi. Pi./Vibhaṅga-Mūlaṭīkā |
+| 142 | `abh03t.tik.xml` | Ṭīkā | 258 | 247 | · | · | · | Abhi. Pi./Pañcapakaraṇa-Mūlaṭīkā |
 | 143 | `abh04t.nrf.xml` | Ṭīkā | 206 | 220 | · | · | · | Abhi. Pi./Dhammasaṅgaṇī-Anuṭīkā |
 | 144 | `abh05t.nrf.xml` | Ṭīkā | 322 | 320 | · | · | · | Abhi. Pi./Pañcapakaraṇa-Anuṭīkā |
 | 145 | `abh06t.nrf.xml` | Ṭīkā | 497 | 480 | 138 | · | · | Abhi. Pi./Abhidhammāvatāro-Nāmarūpaparicchedo |
 | 146 | `abh07t.nrf.xml` | Ṭīkā | 241 | 279 | · | · | · | Abhi. Pi./Abhidhammatthasaṅgaho |
-| 147 | `abh08t.nrf.xml` | Ṭīkā | 562 | 738 | · | · | · | Abhi. Pi./Abhidhammāvatāra-Purāṇaṭīkā |
-| 148 | `abh09t.nrf.xml` | Ṭīkā | 472 | 583 | · | · | · | Abhi. Pi./Abhidhammamātikāpāḷi |
-| 149 | `e0101n.mul.xml` | Añña (other) | 364 | 370 | · | · | · | Añña/Visuddhimagga/Visuddhimagga-1 |
-| 150 | `e0102n.mul.xml` | Añña (other) | 354 | 356 | · | · | · | Añña/Visuddhimagga/Visuddhimagga-2 |
-| 151 | `e0103n.att.xml` | Añña (other) | 429 | 461 | · | · | · | Añña/Visuddhimagga/Visuddhimagga-Mahāṭīkā-1 |
-| 152 | `e0104n.att.xml` | Añña (other) | 503 | 535 | · | · | · | Añña/Visuddhimagga/Visuddhimagga-Mahāṭīkā-2 |
-| 153 | `e0105n.nrf.xml` | Añña (other) | · | 73 | · | · | · | Añña/Visuddhimagga/Visuddhimagga-Nidānakathā |
-| 154 | `e0901n.nrf.xml` | Añña (other) | · | 148 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Dīghanikāya (Pu-Vi) |
-| 155 | `e0902n.nrf.xml` | Añña (other) | · | 278 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Majjhimanikāya (Pu-Vi) |
-| 156 | `e0903n.nrf.xml` | Añña (other) | · | 363 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Saṃyuttanikāya (Pu-Vi) |
-| 157 | `e0904n.nrf.xml` | Añña (other) | · | 317 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Aṅguttaranikāya (Pu-Vi) |
-| 158 | `e0905n.nrf.xml` | Añña (other) | · | 455 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Vinayapiṭaka (Pu-Vi) |
-| 159 | `e0906n.nrf.xml` | Añña (other) | · | 126 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Abhidhammapiṭaka (Pu-Vi) |
-| 160 | `e0907n.nrf.xml` | Añña (other) | · | 262 | · | · | · | Añña/Saṃgāyana-Pucchā Vissajjanā/Aṭṭhakathā (Pu-Vi) |
-| 161 | `e0201n.nrf.xml` | Añña (other) | · | 560 | · | · | · | Añña/Leḍī Sayāḍo Gantha-Saṅgaho/Niruttidīpanī |
-| 162 | `e0301n.nrf.xml` | Añña (other) | · | 442 | · | · | · | Añña/Leḍī Sayāḍo Gantha-Saṅgaho/Paramatthadīpanī Saṅgahamahāṭīkāpāṭha |
-| 163 | `e0401n.nrf.xml` | Añña (other) | · | 324 | · | · | · | Añña/Leḍī Sayāḍo Gantha-Saṅgaho/Anudīpanīpāṭha |
-| 164 | `e0501n.nrf.xml` | Añña (other) | · | 42 | · | · | · | Añña/Leḍī Sayāḍo Gantha-Saṅgaho/Paṭṭhānuddesadīpanīpāṭha |
-| 165 | `e0601n.nrf.xml` | Añña (other) | · | 226 | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Namakkāraṭīkā |
-| 166 | `e0602n.nrf.xml` | Añña (other) | · | 52 | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Mahāpaṇāmapāṭha |
-| 167 | `e0603n.nrf.xml` | Añña (other) | · | 45 | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Lakkhaṇāto Buddhathomanāgāthā |
-| 168 | `e0604n.nrf.xml` | Añña (other) | · | 74 | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Sutavandanā |
-| 169 | `e0605n.nrf.xml` | Añña (other) | · | · | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Jinālaṅkāra |
-| 170 | `e0606n.nrf.xml` | Añña (other) | · | · | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Kamalāñjali |
-| 171 | `e0607n.nrf.xml` | Añña (other) | · | · | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Pajjamadhu |
-| 172 | `e0608n.nrf.xml` | Añña (other) | · | · | · | · | · | Añña/Buddha-Vandanā Gantha-Saṅgaho/Buddhaguṇagāthāvalī |
-| 173 | `e0701n.nrf.xml` | Añña (other) | · | · | · | · | · | Añña/Vaṃsa-Gantha-Saṅgaho/Cūḷaganthavaṃsa |
-| 174 | `e0702n.nrf.xml` | Añña (other) | · | 182 | · | · | · | Añña/Vaṃsa-Gantha-Saṅgaho/Sāsanavaṃsa |
-| 175 | `e0703n.nrf.xml` | Añña (other) | · | 395 | · | · | · | Añña/Vaṃsa-Gantha-Saṅgaho/Mahāvaṃsa |
-| 176 | `e0801n.nrf.xml` | Añña (other) | · | 293 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Moggallānabyākaraṇaṃ |
-| 177 | `e0802n.nrf.xml` | Añña (other) | · | 314 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Kaccāyanabyākaraṇaṃ |
-| 178 | `e0803n.nrf.xml` | Añña (other) | · | 417 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Saddanītippakaraṇaṃ (Padamālā) |
-| 179 | `e0804n.nrf.xml` | Añña (other) | · | 388 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Saddanītippakaraṇaṃ (Dhātumālā) |
-| 180 | `e0805n.nrf.xml` | Añña (other) | · | 413 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Padarūpasiddhi |
-| 181 | `e0806n.nrf.xml` | Añña (other) | · | 285 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Moggallānapañcikāṭīkā |
-| 182 | `e0807n.nrf.xml` | Añña (other) | · | 304 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Payogasiddhipāṭha |
-| 183 | `e0808n.nrf.xml` | Añña (other) | · | 10 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Vuttodayapāṭha |
-| 184 | `e0809n.nrf.xml` | Añña (other) | · | 99 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Abhidhānappadīpikāpāṭha |
-| 185 | `e0810n.nrf.xml` | Añña (other) | · | 618 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Abhidhānappadīpikāṭīkā |
-| 186 | `e0811n.nrf.xml` | Añña (other) | · | 34 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Subodhālaṅkārapāṭha |
-| 187 | `e0812n.nrf.xml` | Añña (other) | · | 355 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Subodhālaṅkāraṭīkā |
-| 188 | `e0813n.nrf.xml` | Añña (other) | · | 187 | · | · | · | Añña/Byākaraṇa Gantha-Saṅgaho/Bālāvatāra Gaṇṭhipadatthavinicchayasāra |
-| 189 | `e1001n.nrf.xml` | Añña (other) | · | 208 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Kavidappaṇanīti |
-| 190 | `e1002n.nrf.xml` | Añña (other) | · | 50 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Nītimañjarī |
-| 191 | `e1003n.nrf.xml` | Añña (other) | · | 146 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Dhammanīti |
-| 192 | `e1004n.nrf.xml` | Añña (other) | · | 108 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Mahārahanīti |
-| 193 | `e1005n.nrf.xml` | Añña (other) | · | 36 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Lokanīti |
-| 194 | `e1006n.nrf.xml` | Añña (other) | · | 50 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Suttantanīti |
-| 195 | `e1007n.nrf.xml` | Añña (other) | · | 102 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Sūrassatinīti |
-| 196 | `e1008n.nrf.xml` | Añña (other) | · | 77 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Cāṇakyanīti |
-| 197 | `e1009n.nrf.xml` | Añña (other) | · | 353 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Naradakkhadīpanī |
-| 198 | `e1010n.nrf.xml` | Añña (other) | · | 331 | · | · | · | Añña/Nīti-Gantha-Saṅgaho/Caturārakkhadīpanī |
-| 199 | `e1101n.nrf.xml` | Añña (other) | · | 166 | · | · | · | Añña/Pakiṇṇaka-Gantha-Saṅgaho/Rasavāhinī |
-| 200 | `e1102n.nrf.xml` | Añña (other) | · | 110 | · | · | · | Añña/Pakiṇṇaka-Gantha-Saṅgaho/Sīmavisodhanīpāṭha |
-| 201 | `e1103n.nrf.xml` | Añña (other) | · | 216 | · | · | · | Añña/Pakiṇṇaka-Gantha-Saṅgaho/Vessantaragīti |
-| 202 | `e1201n.nrf.xml` | Añña (other) | · | · | · | · | 345 | Añña/Sihaḷa-Gantha-Saṅgaho/Moggallāna Vuttivivaraṇapañcikā |
-| 203 | `e1202n.nrf.xml` | Añña (other) | · | · | · | · | 89 | Añña/Sihaḷa-Gantha-Saṅgaho/Thūpavaṃsa |
-| 204 | `e1203n.nrf.xml` | Añña (other) | · | · | · | · | 111 | Añña/Sihaḷa-Gantha-Saṅgaho/Dāṭhavaṃsa |
-| 205 | `e1204n.nrf.xml` | Añña (other) | · | · | · | · | 15 | Añña/Sihaḷa-Gantha-Saṅgaho/Dhātupāṭhavilāsiniyā |
-| 206 | `e1205n.nrf.xml` | Añña (other) | · | · | · | · | 71 | Añña/Sihaḷa-Gantha-Saṅgaho/Dhātuvaṃsa |
-| 207 | `e1206n.nrf.xml` | Añña (other) | · | · | · | · | 27 | Añña/Sihaḷa-Gantha-Saṅgaho/Hatthavanagallavihāravaṃsa |
-| 208 | `e1207n.nrf.xml` | Añña (other) | · | · | · | · | 46 | Añña/Sihaḷa-Gantha-Saṅgaho/Jinacaritaya |
-| 209 | `e1208n.nrf.xml` | Añña (other) | · | · | · | · | 693 | Añña/Sihaḷa-Gantha-Saṅgaho/Jinavaṃsadīpaṃ |
-| 210 | `e1209n.nrf.xml` | Añña (other) | · | · | · | · | 32 | Añña/Sihaḷa-Gantha-Saṅgaho/Telakaṭāhagāthā |
-| 211 | `e1210n.nrf.xml` | Añña (other) | · | · | · | · | 75 | Añña/Sihaḷa-Gantha-Saṅgaho/Milidaṭīkā |
-| 212 | `e1211n.nrf.xml` | Añña (other) | · | · | · | · | 47 | Añña/Sihaḷa-Gantha-Saṅgaho/Padamañjarī |
-| 213 | `e1212n.nrf.xml` | Añña (other) | · | · | · | · | 56 | Añña/Sihaḷa-Gantha-Saṅgaho/Padasādhanaṃ |
-| 214 | `e1213n.nrf.xml` | Añña (other) | · | · | · | · | 12 | Añña/Sihaḷa-Gantha-Saṅgaho/Saddabindupakaraṇaṃ |
-| 215 | `e1214n.nrf.xml` | Añña (other) | · | · | · | · | 36 | Añña/Sihaḷa-Gantha-Saṅgaho/Kaccāyanadhātumañjusā |
-| 216 | `e1215n.nrf.xml` | Añña (other) | · | · | · | · | 84 | Añña/Sihaḷa-Gantha-Saṅgaho/Sāmantakūṭavaṇṇanā |
+| 147 | `abh08t.nrf.xml` | Ṭīkā | 564 | 738 | · | · | · | Abhi. Pi./Abhidhammāvatāra-Purāṇaṭīkā |
+| 148 | `abh09t.nrf.xml` | Ṭīkā | 473 | 583 | · | · | · | Abhi. Pi./Abhidhammamātikāpāḷi |
+| 149 | `e0101n.mul.xml` | Añña (other) | 364 | 370 | · | · | · | Visuddhimagga/Visuddhimagga-1 |
+| 150 | `e0102n.mul.xml` | Añña (other) | 354 | 356 | · | · | · | Visuddhimagga/Visuddhimagga-2 |
+| 151 | `e0103n.att.xml` | Añña (other) | 429 | 461 | · | · | · | Visuddhimagga/Visuddhimagga-Mahāṭīkā-1 |
+| 152 | `e0104n.att.xml` | Añña (other) | 503 | 535 | · | · | · | Visuddhimagga/Visuddhimagga-Mahāṭīkā-2 |
+| 153 | `e0105n.nrf.xml` | Añña (other) | · | 73 | · | · | · | Visuddhimagga/Visuddhimagga-Nidānakathā |
+| 154 | `e0901n.nrf.xml` | Añña (other) | · | 148 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Dīghanikāya (Pu-Vi) |
+| 155 | `e0902n.nrf.xml` | Añña (other) | · | 278 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Majjhimanikāya (Pu-Vi) |
+| 156 | `e0903n.nrf.xml` | Añña (other) | · | 363 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Saṃyuttanikāya (Pu-Vi) |
+| 157 | `e0904n.nrf.xml` | Añña (other) | · | 317 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Aṅguttaranikāya (Pu-Vi) |
+| 158 | `e0905n.nrf.xml` | Añña (other) | · | 455 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Vinayapiṭaka (Pu-Vi) |
+| 159 | `e0906n.nrf.xml` | Añña (other) | · | 126 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Abhidhammapiṭaka (Pu-Vi) |
+| 160 | `e0907n.nrf.xml` | Añña (other) | · | 262 | · | · | · | Saṃgāyana-Pucchā Vissajjanā/Aṭṭhakathā (Pu-Vi) |
+| 161 | `e0201n.nrf.xml` | Añña (other) | · | 560 | · | · | · | Leḍī Sayāḍo/Niruttidīpanī |
+| 162 | `e0301n.nrf.xml` | Añña (other) | · | 442 | · | · | · | Leḍī Sayāḍo/Paramatthadīpanī Saṅgahamahāṭīkāpāṭha |
+| 163 | `e0401n.nrf.xml` | Añña (other) | · | 324 | · | · | · | Leḍī Sayāḍo/Anudīpanīpāṭha |
+| 164 | `e0501n.nrf.xml` | Añña (other) | · | 42 | · | · | · | Leḍī Sayāḍo/Paṭṭhānuddesadīpanīpāṭha |
+| 165 | `e0601n.nrf.xml` | Añña (other) | · | 226 | · | · | · | Buddha-Vandanā/Namakkāraṭīkā |
+| 166 | `e0602n.nrf.xml` | Añña (other) | · | 52 | · | · | · | Buddha-Vandanā/Mahāpaṇāmapāṭha |
+| 167 | `e0603n.nrf.xml` | Añña (other) | · | 45 | · | · | · | Buddha-Vandanā/Lakkhaṇāto Buddhathomanāgāthā |
+| 168 | `e0604n.nrf.xml` | Añña (other) | · | 74 | · | · | · | Buddha-Vandanā/Sutavandanā |
+| 169 | `e0605n.nrf.xml` | Añña (other) | · | · | · | · | · | Buddha-Vandanā/Jinālaṅkāra |
+| 170 | `e0606n.nrf.xml` | Añña (other) | · | · | · | · | · | Buddha-Vandanā/Kamalāñjali |
+| 171 | `e0607n.nrf.xml` | Añña (other) | · | · | · | · | · | Buddha-Vandanā/Pajjamadhu |
+| 172 | `e0608n.nrf.xml` | Añña (other) | · | · | · | · | · | Buddha-Vandanā/Buddhaguṇagāthāvalī |
+| 173 | `e0701n.nrf.xml` | Añña (other) | · | · | · | · | · | Vaṃsa/Cūḷaganthavaṃsa |
+| 174 | `e0702n.nrf.xml` | Añña (other) | · | 182 | · | · | · | Vaṃsa/Sāsanavaṃsa |
+| 175 | `e0703n.nrf.xml` | Añña (other) | · | 392 | · | · | · | Vaṃsa/Mahāvaṃsa |
+| 176 | `e0801n.nrf.xml` | Añña (other) | · | 292 | · | · | · | Byākaraṇa/Moggallānabyākaraṇaṃ |
+| 177 | `e0802n.nrf.xml` | Añña (other) | · | 314 | · | · | · | Byākaraṇa/Kaccāyanabyākaraṇaṃ |
+| 178 | `e0803n.nrf.xml` | Añña (other) | · | 417 | · | · | · | Byākaraṇa/Saddanītippakaraṇaṃ (Padamālā) |
+| 179 | `e0804n.nrf.xml` | Añña (other) | · | 388 | · | · | · | Byākaraṇa/Saddanītippakaraṇaṃ (Dhātumālā) |
+| 180 | `e0805n.nrf.xml` | Añña (other) | · | 414 | · | · | · | Byākaraṇa/Padarūpasiddhi |
+| 181 | `e0806n.nrf.xml` | Añña (other) | · | 285 | · | · | · | Byākaraṇa/Moggallānapañcikāṭīkā |
+| 182 | `e0807n.nrf.xml` | Añña (other) | · | 304 | · | · | · | Byākaraṇa/Payogasiddhipāṭha |
+| 183 | `e0808n.nrf.xml` | Añña (other) | · | 10 | · | · | · | Byākaraṇa/Vuttodayapāṭha |
+| 184 | `e0809n.nrf.xml` | Añña (other) | · | 99 | · | · | · | Byākaraṇa/Abhidhānappadīpikāpāṭha |
+| 185 | `e0810n.nrf.xml` | Añña (other) | · | 621 | · | · | · | Byākaraṇa/Abhidhānappadīpikāṭīkā |
+| 186 | `e0811n.nrf.xml` | Añña (other) | · | 35 | · | · | · | Byākaraṇa/Subodhālaṅkārapāṭha |
+| 187 | `e0812n.nrf.xml` | Añña (other) | · | 355 | · | · | · | Byākaraṇa/Subodhālaṅkāraṭīkā |
+| 188 | `e0813n.nrf.xml` | Añña (other) | · | 440 | · | · | · | Byākaraṇa/Bālāvatāra Gaṇṭhipadatthavinicchayasāra |
+| 189 | `e1001n.nrf.xml` | Añña (other) | · | 209 | · | · | · | Nīti/Kavidappaṇanīti |
+| 190 | `e1002n.nrf.xml` | Añña (other) | · | 50 | · | · | · | Nīti/Nītimañjarī |
+| 191 | `e1003n.nrf.xml` | Añña (other) | · | 146 | · | · | · | Nīti/Dhammanīti |
+| 192 | `e1004n.nrf.xml` | Añña (other) | · | 108 | · | · | · | Nīti/Mahārahanīti |
+| 193 | `e1005n.nrf.xml` | Añña (other) | · | 36 | · | · | · | Nīti/Lokanīti |
+| 194 | `e1006n.nrf.xml` | Añña (other) | · | 50 | · | · | · | Nīti/Suttantanīti |
+| 195 | `e1007n.nrf.xml` | Añña (other) | · | 102 | · | · | · | Nīti/Sūrassatinīti |
+| 196 | `e1008n.nrf.xml` | Añña (other) | · | 77 | · | · | · | Nīti/Cāṇakyanīti |
+| 197 | `e1009n.nrf.xml` | Añña (other) | · | 353 | · | · | · | Nīti/Naradakkhadīpanī |
+| 198 | `e1010n.nrf.xml` | Añña (other) | · | 331 | · | · | · | Nīti/Caturārakkhadīpanī |
+| 199 | `e1101n.nrf.xml` | Añña (other) | · | 166 | · | · | · | Pakiṇṇaka/Rasavāhinī |
+| 200 | `e1102n.nrf.xml` | Añña (other) | · | 110 | · | · | · | Pakiṇṇaka/Sīmavisodhanīpāṭha |
+| 201 | `e1103n.nrf.xml` | Añña (other) | · | 216 | · | · | · | Pakiṇṇaka/Vessantaragīti |
+| 202 | `e1201n.nrf.xml` | Añña (other) | · | 384 | · | · | · | Sihaḷa/Moggallāna Vuttivivaraṇapañcikā |
+| 203 | `e1202n.nrf.xml` | Añña (other) | · | · | · | · | 89 | Sihaḷa/Thūpavaṃsa |
+| 204 | `e1203n.nrf.xml` | Añña (other) | · | · | · | · | 111 | Sihaḷa/Dāṭhavaṃsa |
+| 205 | `e1204n.nrf.xml` | Añña (other) | · | · | · | · | 15 | Sihaḷa/Dhātupāṭhavilāsiniyā |
+| 206 | `e1205n.nrf.xml` | Añña (other) | · | · | · | · | 71 | Sihaḷa/Dhātuvaṃsa |
+| 207 | `e1206n.nrf.xml` | Añña (other) | · | · | · | · | 27 | Sihaḷa/Hatthavanagallavihāravaṃsa |
+| 208 | `e1207n.nrf.xml` | Añña (other) | · | · | · | · | 46 | Sihaḷa/Jinacaritaya |
+| 209 | `e1208n.nrf.xml` | Añña (other) | · | · | · | · | 693 | Sihaḷa/Jinavaṃsadīpaṃ |
+| 210 | `e1209n.nrf.xml` | Añña (other) | · | · | · | · | 32 | Sihaḷa/Telakaṭāhagāthā |
+| 211 | `e1210n.nrf.xml` | Añña (other) | · | · | · | · | 75 | Sihaḷa/Milidaṭīkā |
+| 212 | `e1211n.nrf.xml` | Añña (other) | · | · | · | · | 47 | Sihaḷa/Padamañjarī |
+| 213 | `e1212n.nrf.xml` | Añña (other) | · | · | · | · | 56 | Sihaḷa/Padasādhanaṃ |
+| 214 | `e1213n.nrf.xml` | Añña (other) | · | · | · | · | 12 | Sihaḷa/Saddabindupakaraṇaṃ |
+| 215 | `e1214n.nrf.xml` | Añña (other) | · | · | · | · | 36 | Sihaḷa/Kaccāyanadhātumañjusā |
+| 216 | `e1215n.nrf.xml` | Añña (other) | · | · | · | · | 84 | Sihaḷa/Sāmantakūṭavaṇṇanā |
+| 217 | `e0814n.nrf.xml` | Añña (other) | · | 52 | · | · | · | Byākaraṇa/Saddanītippakaraṇaṃ (Suttamālā) |
+| 218 | `e0704n.nrf.xml` | Añña (other) | · | 19 | · | · | · | Vaṃsa/Chakesadhātuvaṃsa |
+| 219 | `e0815n.nrf.xml` | Añña (other) | · | 478 | · | · | · | Byākaraṇa/Mukhamattadīpanī (Nyāsa) |
 

@@ -17,8 +17,8 @@ XML = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("CST_XML_DIR")
 BOOKS = os.path.join(REPO, "src", "CST.Core", "Books.cs")
 OUT = os.path.join(HERE, "PAGE_NUMBERING_BY_BOOK.md")
 
-# The five ed= values PageNumbering knows, in its own precedence order — the order the status
-# bar and Go To offer them in, so the table reads in the same order the app does.
+# The five ed= values PageNumbering knows, in its own precedence order — the order Go To
+# offers them in. The status bar has another: Myanmar first, and the paragraph second (#1181).
 EDITIONS = [("V", "VRI"), ("M", "Myanmar"), ("P", "PTS"), ("T", "Thai"), ("O", "Other")]
 CODES = [c for c, _ in EDITIONS]
 
@@ -95,9 +95,8 @@ def read(path):
 def parse_books(src_path):
     """FileName -> {index, nav, pitaka, matn}, in Books.cs declaration order.
 
-    Both nav paths are captured. The Anya books assign `ShortNavPath = book.LongNavPath`
-    rather than a literal, so a short-path-only reader leaves all fifteen `O` books — the
-    ones this table exists to explain — with a blank nav column.
+    Both nav paths are captured: the short one for the tables, the long one to name the
+    collection, which the Anya books' short paths leave out.
     """
     books, cur, index = collections.OrderedDict(), None, None
     for line in open(src_path, encoding="utf-8").read().splitlines():
@@ -127,6 +126,7 @@ def parse_books(src_path):
     for meta in books.values():
         meta["nav"] = meta["short"] or meta["long"] or ""
         meta["latin"] = to_latin(meta["nav"]) or "—"
+        meta["latin_long"] = to_latin(meta["long"]) or "—"
         meta["nav"] = meta["nav"] or "—"
     return books
 
@@ -190,11 +190,11 @@ w("### What \"Other\" is")
 w("")
 if o_only and not o_with_others:
     first, last = o_only[0], o_only[-1]
-    navs = {books.get(fn, {}).get("latin", "").split("/")[0] for fn in o_only}
+    navs = {books.get(fn, {}).get("latin_long", "").split("/")[0] for fn in o_only}
     # Name the collection from the data rather than from prose: the nav paths read Sihaḷa,
     # and a tidied spelling here would not match the table below.
-    colls = {books.get(fn, {}).get("latin", "").split("/")[1]
-             for fn in o_only if books.get(fn, {}).get("latin", "").count("/") >= 1}
+    colls = {books.get(fn, {}).get("latin_long", "").split("/")[1]
+             for fn in o_only if books.get(fn, {}).get("latin_long", "").count("/") >= 1}
     coll = colls.pop() if len(colls) == 1 else "one collection"
     w(f"**`O` is one edition's pagination, not a miscellany.** All {len(o_only)} books using it use")
     w(f"*nothing else*, and no book combines it with another system. They are a contiguous block,")

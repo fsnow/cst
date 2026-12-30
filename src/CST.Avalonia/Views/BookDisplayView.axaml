@@ -314,24 +314,28 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             
-            <!-- Page References (VRI, Myanmar, PTS, Thai, Other) -->
-            <TextBlock Grid.Column="0" Text="{Binding PageReferencesText}" 
-                       VerticalAlignment="Center" Margin="8,0"
-                       ToolTip.Tip="Page numbers: VRI=Vipassana Research Institute, Myanmar=Burmese edition, PTS=Pali Text Society, Thai=Thai edition, Other=Miscellaneous editions"
-                       AutomationProperties.AutomationId="book.page-references"/>
-            
-            <!-- Book Info -->
-            <TextBlock Grid.Column="1" Text="{Binding BookInfoText}" 
-                       VerticalAlignment="Center" Margin="8,0"
-                       converters:FontHelper.DynamicFontFamily="{Binding CurrentScriptFontFamily}"
-                       converters:FontHelper.DynamicFontSize="{Binding CurrentScriptFontSize}"
-                       AutomationProperties.AutomationId="book.book-info"/>
+            <!-- Page references and the book. The panel sets both texts, shortened to fit (#1181).
+                 The tooltips open above the bar: at the bottom of the screen they would open on the pointer and
+                 close at once. -->
+            <ctl:BookStatusPanel Grid.Column="0"
+                                 Fields="{Binding StatusFields}"
+                                 BookPath="{Binding BookInfoText}"
+                                 BookTitle="{Binding StatusTitle}"
+                                 LabelsTip="Page numbers: Myanmar=Burmese edition, VRI=Vipassana Research Institute, PTS=Pali Text Society, Thai=Thai edition, Other=Miscellaneous editions">
+                <TextBlock VerticalAlignment="Center" Margin="8,0"
+                           ToolTip.Placement="TopEdgeAlignedLeft" ToolTip.VerticalOffset="-6"
+                           AutomationProperties.AutomationId="book.page-references"/>
+                <TextBlock VerticalAlignment="Center" Margin="8,0"
+                           converters:FontHelper.DynamicFontFamily="{Binding CurrentScriptFontFamily}"
+                           converters:FontHelper.DynamicFontSize="{Binding CurrentScriptFontSize}"
+                           ToolTip.Placement="TopEdgeAlignedRight" ToolTip.VerticalOffset="-6"
+                           AutomationProperties.AutomationId="book.book-info"/>
+            </ctl:BookStatusPanel>
             
             <!-- Loading Indicator -->
-            <ProgressBar Grid.Column="2" IsIndeterminate="True" 
+            <ProgressBar Grid.Column="1" IsIndeterminate="True" 
                          IsVisible="{Binding IsLoading}" 
                          Width="100" Height="16" Margin="8,0"/>
         </Grid>

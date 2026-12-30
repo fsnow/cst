@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using CST.Navigation;
 
 namespace CST.Avalonia.ViewModels
@@ -22,28 +21,35 @@ namespace CST.Avalonia.ViewModels
     public static class PageNumbering
     {
         /// <summary>
-        /// Labels for the status bar, in display order.
-        ///
-        /// <para>Kept in one place deliberately. The format string this replaced was flagged in-code as
-        /// temporary pending localization (#26); this is the seam that work replaces, so a localized build
-        /// swaps this table rather than hunting an interpolated string.</para>
+        /// The order Go To prefers the systems in. Not the status bar's: see <see cref="StatusOrder"/>.
         /// </summary>
-        private static readonly (PageEdition Edition, string Label)[] Order =
+        private static readonly PageEdition[] Order =
         {
-            (PageEdition.Vri, "VRI"),
-            (PageEdition.Myanmar, "Myanmar"),
-            (PageEdition.Pts, "PTS"),
-            (PageEdition.Thai, "Thai"),
-            (PageEdition.Other, "Other"),
+            PageEdition.Vri, PageEdition.Myanmar, PageEdition.Pts, PageEdition.Thai, PageEdition.Other,
         };
 
-        private const string ParagraphLabel = "Para";
+        /// <summary>
+        /// The status bar's items, in display order; null is the paragraph number. Also their priority: when the
+        /// bar is too narrow they go from the end (#1181). [fsnow] "Let's change the order to Myanmar, Para, VRI,
+        /// PTS, Thai, Other"
+        ///
+        /// <para>The labels are kept in one place deliberately. The format string this replaced was flagged in-code
+        /// as temporary pending localization (#26); this is the seam that work replaces, so a localized build swaps
+        /// this table rather than hunting an interpolated string.</para>
+        /// </summary>
+        private static readonly (PageEdition? Edition, string Label, string Abbreviation)[] StatusOrder =
+        {
+            (PageEdition.Myanmar, "Myanmar", "M "),
+            (null, "Para", "\u00B6"),
+            (PageEdition.Vri, "VRI", "V "),
+            (PageEdition.Pts, "PTS", "P "),
+            (PageEdition.Thai, "Thai", "T "),
+            (PageEdition.Other, "Other", "O "),
+        };
 
         // A book numbered by the app (#1193): its units are verses, or passages where some are prose.
         private const string VerseLabel = "Verse";
         private const string PassageLabel = "Passage";
-
-        private const string Separator = "   ";
 
         /// <summary>
         /// Whether <paramref name="edition"/> is one the book carries.
@@ -76,7 +82,7 @@ namespace CST.Avalonia.ViewModels
         {
             if (editions is null || editions.Count == 0) return NavigationType.Paragraph;
 
-            foreach (var (edition, _) in Order)
+            foreach (var edition in Order)
                 if (Has(editions, edition))
                     return ToNavigationType(edition);
 
@@ -98,7 +104,7 @@ namespace CST.Avalonia.ViewModels
         {
             if (type == NavigationType.Paragraph) return true;
 
-            foreach (var (edition, _) in Order)
+            foreach (var edition in Order)
                 if (ToNavigationType(edition) == type)
                     return Has(editions, edition);
 
@@ -150,8 +156,8 @@ namespace CST.Avalonia.ViewModels
         };
 
         /// <summary>
-        /// The status-bar text: only the systems this book carries, each with its page at the current
-        /// position, then the paragraph number.
+        /// The status bar's references: only the systems this book carries, each with its page at the current
+        /// position, and the paragraph number.
         ///
         /// <para>The paragraph number is always shown. #684 removed it on the strength of an old code comment
         /// calling it "for debugging"; that was not the maintainer's decision, and he had it restored: "I missed
@@ -170,25 +176,26 @@ namespace CST.Avalonia.ViewModels
         /// numbers the current position by, "312" or "2.14"; null in every other book, which shows no such
         /// field. Shown after the paragraph field, which stays. (#1193)</param>
         /// <param name="passages">The book's units include prose, so they are called passages, not verses.</param>
-        public static string ComposeStatus(
+        public static IReadOnlyList<StatusField> StatusFields(
             IReadOnlyList<PageEdition>? editions,
             Func<PageEdition, string> pageFor,
             string paragraph,
             string? verse = null,
             bool passages = false)
         {
-            var sb = new StringBuilder();
-            foreach (var (edition, label) in Order)
+            var fields = new List<StatusField>();
+            foreach (var (edition, label, abbreviation) in StatusOrder)
             {
-                if (!Has(editions, edition)) continue;
-                if (sb.Length > 0) sb.Append(Separator);
-                sb.Append(label).Append(": ").Append(pageFor(edition));
+                if (edition is { } e && !Has(editions, e)) continue;
+                var value = edition is { } shown ? pageFor(shown) : paragraph;
+                fields.Add(new StatusField(label + ": " + value, abbreviation + value));
+                if (edition is null && verse is not null)
+                {
+                    var unit = passages ? PassageLabel : VerseLabel;
+                    fields.Add(new StatusField(unit + ": " + verse, unit + " " + verse, DropsLast: true));
+                }
             }
-            if (sb.Length > 0) sb.Append(Separator);
-            sb.Append(ParagraphLabel).Append(": ").Append(paragraph);
-            if (verse is not null)
-                sb.Append(Separator).Append(passages ? PassageLabel : VerseLabel).Append(": ").Append(verse);
-            return sb.ToString();
+            return fields;
         }
     }
 }

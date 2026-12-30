@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace CST
@@ -132,6 +133,19 @@ namespace CST
         {
             var path = work?.NavPath ?? LongNavPath;
             return string.IsNullOrEmpty(path) ? "" : path.Substring(path.LastIndexOf('/') + 1);
+        }
+
+        /// <summary>Another book has the same title, as the Mahāvaggapāḷi of the Vinaya, Dīgha and Saṃyutta do.
+        /// Set by <see cref="Books"/>.</summary>
+        public bool SharesTitle { get; internal set; }
+
+        /// <summary><see cref="TitleOf"/>, with the end of the short path before it where another book has the same
+        /// title: "Dī. Ni./Mahāvaggapāḷi". Devanagari. (#1181)</summary>
+        public string DistinctTitleOf(BookWork? work)
+        {
+            if (work is not null || !SharesTitle) return TitleOf(work);
+            var parts = ShortNavPath.Split('/');
+            return string.Join("/", parts.Skip(Math.Max(0, parts.Length - 2)));
         }
 
         public BookType BookType
