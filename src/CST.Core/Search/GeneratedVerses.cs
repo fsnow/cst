@@ -36,7 +36,7 @@ namespace CST.Search
     /// number sits on a line marked as a first line. A verse that ends in a double danda without a number (an opening or
     /// closing stanza) is not numbered.</item>
     /// <item><b>Otherwise the app counts</b>, in document order: each verse (a run of <c>gatha…</c> lines
-    /// ending at <c>gathalast</c>) is one unit, and so is each prose paragraph. One counter rather than one for
+    /// ending at <c>gathalast</c> or <c>gathacentrelast</c>) is one unit, and so is each prose paragraph. One counter rather than one for
     /// verse and one for prose, so a citation range is one run of numbers. Where any unit is prose the units
     /// are called passages, since calling a prose paragraph a verse would be false; where all are verse, verses.
     /// e0701n's are passages.</item>
@@ -59,7 +59,7 @@ namespace CST.Search
         private const char DoubleDanda = '\u0965';
 
         private static readonly HashSet<string> VerseRends = new(StringComparer.Ordinal)
-            { "gatha1", "gatha2", "gatha3", "gathalast" };
+            { "gatha1", "gatha2", "gatha3", "gathalast", "gathacentrelast" };
         private static readonly HashSet<string> ProseRends = new(StringComparer.Ordinal)
             { "bodytext", "indent", "unindented", "hangnum" };
 
@@ -210,7 +210,7 @@ namespace CST.Search
                 {
                     open ??= (line.Start, line.Index, chapterOf[i]);
                     openEnd = line.End;
-                    if (line.Rend == "gathalast") Close();
+                    if (line.Rend is "gathalast" or "gathacentrelast") Close();
                     continue;
                 }
 

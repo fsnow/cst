@@ -91,6 +91,7 @@ Pali verses with specific indentation patterns:
 | `<p rend="gatha2">` | `.gatha2` | Second line | `margin-left: 4em; margin-bottom: 0em` |
 | `<p rend="gatha3">` | `.gatha3` | Third line | `margin-left: 4em; margin-bottom: 0em` |
 | `<p rend="gathalast">` | `.gathalast` | Last line | `margin-left: 4em; margin-bottom: 0.5cm` |
+| `<p rend="gathacentrelast">` | `.gathacentrelast` | Last line, centered in the print | `margin-left: 8em; margin-bottom: 0.5cm` |
 
 #### Inline Formatting
 

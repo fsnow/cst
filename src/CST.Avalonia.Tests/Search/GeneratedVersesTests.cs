@@ -48,6 +48,20 @@ namespace CST.Avalonia.Tests.Search
             System.Text.RegularExpressions.Regex.Replace(xml.Substring(u.Start, u.End - u.Start), "<[^>]*>", "|");
 
         [Fact]
+        public void A_centered_last_line_ends_its_verse()
+        {
+            var xml = "<body>" + P("chapter", "t") +
+                P("gatha1", "c1a" + D) + P("gathacentrelast", "c1b" + DD) +
+                P("gatha1", "c2a" + D) + P("gathacentrelast", "c2b" + DD) + "</body>";
+            var v = GeneratedVerses.Build(xml)!;
+
+            Assert.True(v.AllVerse);
+            Assert.Equal(2, v.Units.Count);
+            Assert.Contains("c1b", Text(xml, v.Units[0]));
+            Assert.Contains("c2b", Text(xml, v.Units[1]));
+        }
+
+        [Fact]
         public void Printed_numbers_are_used_where_the_book_prints_them()
         {
             var v = GeneratedVerses.Build(PrintedBook)!;
