@@ -71,7 +71,7 @@ _Assembled 2026-07-03 from a 3-agent CST4 source inventory._
 | First / Previous / Next / Last Result | Navigate search hits | PRESENT | Hit commands + N-of-M counter (new) |
 | Mūla / Aṭṭhakathā / Ṭīkā | Open linked text at matching paragraph | PRESENT | HasMula/HasAttha/HasTika |
 | **View** dropdown → Show Search Terms / Show Footnotes | Toggle hit highlight / footnote visibility | PRESENT | ✅ #224 (2026-07-04): toolbar toggles — Footnotes permanent; Highlight in the hit-nav cluster (contextual, CST4 parity). Highlight-off overrides the CSS to plain text (all hits, dark-mode-correct). Per-book persistence + float/unfloat carry. |
-| Page-numbers status bar | V/M/P/T/O page refs tracked to scroll | PRESENT | PageReferencesText |
+| Page-numbers status bar | M/¶/V/P/T/O refs tracked to scroll, shortened to fit (#1181) | PRESENT | StatusBarFit |
 | Print / Page Setup / Print Preview | Browser print dialogs | MISSING | No print |
 | Go To (Ctrl+G) | Para/page jump | PRESENT | Cmd+G |
 | Dictionary lookup on selection (Ctrl+D) | Look up selected word | PRESENT | Cmd+D via WebView selection |

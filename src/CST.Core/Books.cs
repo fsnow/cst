@@ -1680,7 +1680,7 @@ namespace CST
 			book.Index = 149;
 			book.FileName = "e0101n.mul.xml";
 			book.LongNavPath = "अञ्‍ञ/विसुद्धिमग्ग/विसुद्धिमग्ग-१";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "विसुद्धिमग्ग/विसुद्धिमग्ग-१";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1689,7 +1689,7 @@ namespace CST
 			book.Index = 150;
 			book.FileName = "e0102n.mul.xml";
 			book.LongNavPath = "अञ्‍ञ/विसुद्धिमग्ग/विसुद्धिमग्ग-२";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "विसुद्धिमग्ग/विसुद्धिमग्ग-२";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1698,7 +1698,7 @@ namespace CST
 			book.Index = 151;
 			book.FileName = "e0103n.att.xml";
 			book.LongNavPath = "अञ्‍ञ/विसुद्धिमग्ग/विसुद्धिमग्ग-महाटीका-१";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "विसुद्धिमग्ग/विसुद्धिमग्ग-महाटीका-१";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1707,7 +1707,7 @@ namespace CST
 			book.Index = 152;
 			book.FileName = "e0104n.att.xml";
 			book.LongNavPath = "अञ्‍ञ/विसुद्धिमग्ग/विसुद्धिमग्ग-महाटीका-२";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "विसुद्धिमग्ग/विसुद्धिमग्ग-महाटीका-२";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1716,7 +1716,7 @@ namespace CST
 			book.Index = 153;
 			book.FileName = "e0105n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/विसुद्धिमग्ग/विसुद्धिमग्ग-निदानकथा";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "विसुद्धिमग्ग/विसुद्धिमग्ग-निदानकथा";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1725,7 +1725,7 @@ namespace CST
 			book.Index = 154;
 			book.FileName = "e0901n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/दीघनिकाय (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/दीघनिकाय (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1734,7 +1734,7 @@ namespace CST
 			book.Index = 155;
 			book.FileName = "e0902n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/मज्झिमनिकाय (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/मज्झिमनिकाय (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1743,7 +1743,7 @@ namespace CST
 			book.Index = 156;
 			book.FileName = "e0903n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/संयुत्तनिकाय (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/संयुत्तनिकाय (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1752,7 +1752,7 @@ namespace CST
 			book.Index = 157;
 			book.FileName = "e0904n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/अङ्गुत्तरनिकाय (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/अङ्गुत्तरनिकाय (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1761,7 +1761,7 @@ namespace CST
 			book.Index = 158;
 			book.FileName = "e0905n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/विनयपिटक (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/विनयपिटक (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1770,7 +1770,7 @@ namespace CST
 			book.Index = 159;
 			book.FileName = "e0906n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/अभिधम्मपिटक (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/अभिधम्मपिटक (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1779,7 +1779,7 @@ namespace CST
 			book.Index = 160;
 			book.FileName = "e0907n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/संगायन-पुच्छा विस्सज्‍जना/अट्ठकथा (पु-वि)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "संगायन-पुच्छा विस्सज्‍जना/अट्ठकथा (पु-वि)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1788,7 +1788,7 @@ namespace CST
 			book.Index = 161;
 			book.FileName = "e0201n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/लेडी सयाडो गन्थ-सङ्गहो/निरुत्तिदीपनी";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "लेडी सयाडो/निरुत्तिदीपनी";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1797,7 +1797,7 @@ namespace CST
 			book.Index = 162;
 			book.FileName = "e0301n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/लेडी सयाडो गन्थ-सङ्गहो/परमत्थदीपनी सङ्गहमहाटीकापाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "लेडी सयाडो/परमत्थदीपनी सङ्गहमहाटीकापाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1806,7 +1806,7 @@ namespace CST
 			book.Index = 163;
 			book.FileName = "e0401n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/लेडी सयाडो गन्थ-सङ्गहो/अनुदीपनीपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "लेडी सयाडो/अनुदीपनीपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1815,7 +1815,7 @@ namespace CST
 			book.Index = 164;
 			book.FileName = "e0501n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/लेडी सयाडो गन्थ-सङ्गहो/पट्ठानुद्देसदीपनीपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "लेडी सयाडो/पट्ठानुद्देसदीपनीपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1824,7 +1824,7 @@ namespace CST
 			book.Index = 165;
 			book.FileName = "e0601n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/नमक्‍कारटीका";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/नमक्‍कारटीका";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1833,7 +1833,7 @@ namespace CST
 			book.Index = 166;
 			book.FileName = "e0602n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/महापणामपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/महापणामपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1842,7 +1842,7 @@ namespace CST
 			book.Index = 167;
 			book.FileName = "e0603n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/लक्खणातो बुद्धथोमनागाथा";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/लक्खणातो बुद्धथोमनागाथा";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1851,7 +1851,7 @@ namespace CST
 			book.Index = 168;
 			book.FileName = "e0604n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/सुतवन्दना";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/सुतवन्दना";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1860,7 +1860,7 @@ namespace CST
 			book.Index = 169;
 			book.FileName = "e0605n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/जिनालङ्कार";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/जिनालङ्कार";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1869,7 +1869,7 @@ namespace CST
 			book.Index = 170;
 			book.FileName = "e0606n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/कमलाञ्‍जलि";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/कमलाञ्‍जलि";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1878,7 +1878,7 @@ namespace CST
 			book.Index = 171;
 			book.FileName = "e0607n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/पज्‍जमधु";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/पज्‍जमधु";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1887,7 +1887,7 @@ namespace CST
 			book.Index = 172;
 			book.FileName = "e0608n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/बुद्ध-वन्दना गन्थ-सङ्गहो/बुद्धगुणगाथावली";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "बुद्ध-वन्दना/बुद्धगुणगाथावली";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1896,7 +1896,7 @@ namespace CST
 			book.Index = 173;
 			book.FileName = "e0701n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/वंस-गन्थ-सङ्गहो/चूळगन्थवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "वंस/चूळगन्थवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1905,7 +1905,7 @@ namespace CST
 			book.Index = 174;
 			book.FileName = "e0702n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/वंस-गन्थ-सङ्गहो/सासनवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "वंस/सासनवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1914,7 +1914,7 @@ namespace CST
 			book.Index = 175;
 			book.FileName = "e0703n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/वंस-गन्थ-सङ्गहो/महावंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "वंस/महावंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1923,7 +1923,7 @@ namespace CST
 			book.Index = 176;
 			book.FileName = "e0801n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/मोग्गल्‍लानब्याकरणं";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/मोग्गल्‍लानब्याकरणं";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1932,7 +1932,7 @@ namespace CST
 			book.Index = 177;
 			book.FileName = "e0802n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/कच्‍चायनब्याकरणं";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/कच्‍चायनब्याकरणं";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1941,7 +1941,7 @@ namespace CST
 			book.Index = 178;
 			book.FileName = "e0803n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/सद्दनीतिप्पकरणं (पदमाला)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/सद्दनीतिप्पकरणं (पदमाला)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1950,7 +1950,7 @@ namespace CST
 			book.Index = 179;
 			book.FileName = "e0804n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/सद्दनीतिप्पकरणं (धातुमाला)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/सद्दनीतिप्पकरणं (धातुमाला)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1959,7 +1959,7 @@ namespace CST
 			book.Index = 180;
 			book.FileName = "e0805n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/पदरूपसिद्धि";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/पदरूपसिद्धि";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1968,7 +1968,7 @@ namespace CST
 			book.Index = 181;
 			book.FileName = "e0806n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/मोग्गल्‍लानपञ्‍चिकाटीका";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/मोग्गल्‍लानपञ्‍चिकाटीका";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1977,7 +1977,7 @@ namespace CST
 			book.Index = 182;
 			book.FileName = "e0807n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/पयोगसिद्धिपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/पयोगसिद्धिपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1986,7 +1986,7 @@ namespace CST
 			book.Index = 183;
 			book.FileName = "e0808n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/वुत्तोदयपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/वुत्तोदयपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -1995,7 +1995,7 @@ namespace CST
 			book.Index = 184;
 			book.FileName = "e0809n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/अभिधानप्पदीपिकापाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/अभिधानप्पदीपिकापाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2004,7 +2004,7 @@ namespace CST
 			book.Index = 185;
 			book.FileName = "e0810n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/अभिधानप्पदीपिकाटीका";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/अभिधानप्पदीपिकाटीका";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2013,7 +2013,7 @@ namespace CST
 			book.Index = 186;
 			book.FileName = "e0811n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/सुबोधालङ्कारपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/सुबोधालङ्कारपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2022,7 +2022,7 @@ namespace CST
 			book.Index = 187;
 			book.FileName = "e0812n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/सुबोधालङ्कारटीका";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/सुबोधालङ्कारटीका";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2031,7 +2031,7 @@ namespace CST
 			book.Index = 188;
 			book.FileName = "e0813n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/बालावतार गण्ठिपदत्थविनिच्छयसार";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/बालावतार गण्ठिपदत्थविनिच्छयसार";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			// Both volumes, with a chapter div per kaṇḍa (VipassanaTech/tipitaka-xml#3413).
@@ -2042,7 +2042,7 @@ namespace CST
 			book.Index = 189;
 			book.FileName = "e1001n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/कविदप्पणनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/कविदप्पणनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2051,7 +2051,7 @@ namespace CST
 			book.Index = 190;
 			book.FileName = "e1002n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/नीतिमञ्‍जरी";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/नीतिमञ्‍जरी";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2060,7 +2060,7 @@ namespace CST
 			book.Index = 191;
 			book.FileName = "e1003n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/धम्मनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/धम्मनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2069,7 +2069,7 @@ namespace CST
 			book.Index = 192;
 			book.FileName = "e1004n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/महारहनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/महारहनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2078,7 +2078,7 @@ namespace CST
 			book.Index = 193;
 			book.FileName = "e1005n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/लोकनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/लोकनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2087,7 +2087,7 @@ namespace CST
 			book.Index = 194;
 			book.FileName = "e1006n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/सुत्तन्तनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/सुत्तन्तनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2096,7 +2096,7 @@ namespace CST
 			book.Index = 195;
 			book.FileName = "e1007n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/सूरस्सतिनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/सूरस्सतिनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2105,7 +2105,7 @@ namespace CST
 			book.Index = 196;
 			book.FileName = "e1008n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/चाणक्यनीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/चाणक्यनीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2114,7 +2114,7 @@ namespace CST
 			book.Index = 197;
 			book.FileName = "e1009n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/नरदक्खदीपनी";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/नरदक्खदीपनी";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2123,7 +2123,7 @@ namespace CST
 			book.Index = 198;
 			book.FileName = "e1010n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/नीति-गन्थ-सङ्गहो/चतुरारक्खदीपनी";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "नीति/चतुरारक्खदीपनी";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2132,7 +2132,7 @@ namespace CST
 			book.Index = 199;
 			book.FileName = "e1101n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/पकिण्णक-गन्थ-सङ्गहो/रसवाहिनी";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "पकिण्णक/रसवाहिनी";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2141,7 +2141,7 @@ namespace CST
 			book.Index = 200;
 			book.FileName = "e1102n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/पकिण्णक-गन्थ-सङ्गहो/सीमविसोधनीपाठ";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "पकिण्णक/सीमविसोधनीपाठ";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2150,7 +2150,7 @@ namespace CST
 			book.Index = 201;
 			book.FileName = "e1103n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/पकिण्णक-गन्थ-सङ्गहो/वेस्सन्तरगीति";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "पकिण्णक/वेस्सन्तरगीति";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2159,7 +2159,7 @@ namespace CST
 			book.Index = 202;
 			book.FileName = "e1201n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/मोग्गल्‍लान वुत्तिविवरणपञ्‍चिका";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/मोग्गल्‍लान वुत्तिविवरणपञ्‍चिका";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2168,7 +2168,7 @@ namespace CST
 			book.Index = 203;
 			book.FileName = "e1202n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/थूपवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/थूपवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2177,7 +2177,7 @@ namespace CST
 			book.Index = 204;
 			book.FileName = "e1203n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/दाठवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/दाठवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2186,7 +2186,7 @@ namespace CST
 			book.Index = 205;
 			book.FileName = "e1204n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/धातुपाठविलासिनिया";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/धातुपाठविलासिनिया";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2195,7 +2195,7 @@ namespace CST
 			book.Index = 206;
 			book.FileName = "e1205n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/धातुवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/धातुवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2204,7 +2204,7 @@ namespace CST
 			book.Index = 207;
 			book.FileName = "e1206n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/हत्थवनगल्‍लविहारवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/हत्थवनगल्‍लविहारवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2213,7 +2213,7 @@ namespace CST
 			book.Index = 208;
 			book.FileName = "e1207n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/जिनचरितय";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/जिनचरितय";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2222,7 +2222,7 @@ namespace CST
 			book.Index = 209;
 			book.FileName = "e1208n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/जिनवंसदीपं";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/जिनवंसदीपं";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2231,7 +2231,7 @@ namespace CST
 			book.Index = 210;
 			book.FileName = "e1209n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/तेलकटाहगाथा";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/तेलकटाहगाथा";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2240,7 +2240,7 @@ namespace CST
 			book.Index = 211;
 			book.FileName = "e1210n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/मिलिदटीका";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/मिलिदटीका";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2249,7 +2249,7 @@ namespace CST
 			book.Index = 212;
 			book.FileName = "e1211n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/पदमञ्‍जरी";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/पदमञ्‍जरी";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2258,7 +2258,7 @@ namespace CST
 			book.Index = 213;
 			book.FileName = "e1212n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/पदसाधनं";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/पदसाधनं";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2267,7 +2267,7 @@ namespace CST
 			book.Index = 214;
 			book.FileName = "e1213n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/सद्दबिन्दुपकरणं";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/सद्दबिन्दुपकरणं";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2276,7 +2276,7 @@ namespace CST
 			book.Index = 215;
 			book.FileName = "e1214n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/कच्‍चायनधातुमञ्‍जुसा";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/कच्‍चायनधातुमञ्‍जुसा";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2285,7 +2285,7 @@ namespace CST
 			book.Index = 216;
 			book.FileName = "e1215n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/सिहळ-गन्थ-सङ्गहो/सामन्तकूटवण्णना";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "सिहळ/सामन्तकूटवण्णना";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2298,7 +2298,7 @@ namespace CST
 			book.Index = 217;
 			book.FileName = "e0814n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/सद्दनीतिप्पकरणं (सुत्तमाला)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/सद्दनीतिप्पकरणं (सुत्तमाला)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2311,7 +2311,7 @@ namespace CST
 			book.Index = 218;
 			book.FileName = "e0704n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/वंस-गन्थ-सङ्गहो/छकेसधातुवंस";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "वंस/छकेसधातुवंस";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2322,7 +2322,7 @@ namespace CST
 			book.Index = 219;
 			book.FileName = "e0815n.nrf.xml";
 			book.LongNavPath = "अञ्‍ञ/ब्याकरण गन्थ-सङ्गहो/मुखमत्तदीपनी (न्यास)";
-			book.ShortNavPath = book.LongNavPath;
+			book.ShortNavPath = "ब्याकरण/मुखमत्तदीपनी (न्यास)";
 			book.Matn = CommentaryLevel.Other;
 			book.Pitaka = Pitaka.Other;
 			bookList.Add(book);
@@ -2611,6 +2611,10 @@ namespace CST
 			displayList = placed.Select(e => e.Book).Distinct().ToList();
 			for (int i = 0; i < displayList.Count; i++)
 				displayList[i].DisplayOrder = i;
+
+			foreach (var same in displayList.GroupBy(b => b.TitleOf(null)).Where(g => g.Count() > 1))
+				foreach (var b in same)
+					b.SharesTitle = true;
 		}
 
 		private List<BookEntry> treeEntries = null!;

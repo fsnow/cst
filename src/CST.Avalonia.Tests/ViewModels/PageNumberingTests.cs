@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using CST.Avalonia.ViewModels;
 using CST.Navigation;
@@ -124,45 +125,63 @@ public class PageNumberingTests
         Assert.Equal(expected, PageNumbering.ToNavigationType(edition));
     }
 
-    // ---- ComposeStatus --------------------------------------------------------------------------------
+    // ---- StatusFields ---------------------------------------------------------------------------------
+
+    private static string Status(IReadOnlyList<PageEdition>? editions, Func<PageEdition, string> pageFor,
+        string paragraph, string? verse = null, bool passages = false) =>
+        StatusBarFit.FullText(PageNumbering.StatusFields(editions, pageFor, paragraph, verse, passages));
+
+    [Fact]
+    public void StatusFields_AbbreviatesEveryLabel()
+    {
+        Assert.Equal(new[] { "M 2.0117", "\u00B642", "V 1.0023", "P 1.0045", "T 3.0210", "O 1.0002" },
+            PageNumbering.StatusFields(null, Page, "42").Select(f => f.Abbreviated));
+    }
+
+    /// <summary>The status bar's order is its own: Go To still opens on VRI where the book has it.</summary>
+    [Fact]
+    public void TheStatusBarsOrder_DoesNotChangeWhatGoToOpensOn()
+    {
+        Assert.Equal(NavigationType.VriPage, PageNumbering.DefaultType(Eds(PageEdition.Myanmar, PageEdition.Vri)));
+    }
 
     /// <summary>The #541 defect: a book with no PTS pagination showed a permanently blank "PTS:" field,
     /// which reads as missing data rather than as not applicable.</summary>
     [Fact]
-    public void ComposeStatus_OmitsSystemsTheBookDoesNotCarry()
+    public void StatusFields_OmitsSystemsTheBookDoesNotCarry()
     {
-        var text = PageNumbering.ComposeStatus(Eds(PageEdition.Vri, PageEdition.Myanmar), Page, "42");
+        var text = Status(Eds(PageEdition.Vri, PageEdition.Myanmar), Page, "42");
 
-        Assert.Equal("VRI: 1.0023   Myanmar: 2.0117   Para: 42", text);
+        Assert.Equal("Myanmar: 2.0117   Para: 42   VRI: 1.0023", text);
         Assert.DoesNotContain("PTS", text);
         Assert.DoesNotContain("Thai", text);
         Assert.DoesNotContain("Other", text);
     }
 
     /// <summary>#684 removed the paragraph number as a "debugging" field; the maintainer had it restored
-    /// (2026-10-11). It comes last, after the page systems.</summary>
+    /// (2026-10-11). [fsnow, 2026-12-29] "Let's change the order to Myanmar, Para, VRI, PTS, Thai, Other" (#1181).</summary>
     [Fact]
-    public void ComposeStatus_EndsWithTheParagraphNumber()
+    public void StatusFields_ShowsTheParagraphNumberAfterMyanmar()
     {
-        var text = PageNumbering.ComposeStatus(Eds(PageEdition.Vri), Page, "42");
-        Assert.Equal("VRI: 1.0023   Para: 42", text);
+        var text = Status(Eds(PageEdition.Vri), Page, "42");
+        Assert.Equal("Para: 42   VRI: 1.0023", text);
     }
 
     /// <summary>A book with no page numbering still shows its paragraph number, with no leading separator.</summary>
     [Fact]
-    public void ComposeStatus_ShowsOnlyTheParagraph_WhenTheBookCarriesNoPageNumbering()
+    public void StatusFields_ShowsOnlyTheParagraph_WhenTheBookCarriesNoPageNumbering()
     {
-        Assert.Equal("Para: 42", PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "42"));
+        Assert.Equal("Para: 42", Status(Array.Empty<PageEdition>(), Page, "42"));
     }
 
     /// <summary>Before markers are built we show everything, so the bar does not visibly fill in on load —
     /// a bar that flickers from empty to populated reads as a fault.</summary>
     [Fact]
-    public void ComposeStatus_ShowsEverySystem_WhenEditionsAreNotYetKnown()
+    public void StatusFields_ShowsEverySystem_WhenEditionsAreNotYetKnown()
     {
-        var text = PageNumbering.ComposeStatus(null, Page, "42");
+        var text = Status(null, Page, "42");
 
-        Assert.Equal("VRI: 1.0023   Myanmar: 2.0117   PTS: 1.0045   Thai: 3.0210   Other: 1.0002   Para: 42", text);
+        Assert.Equal("Myanmar: 2.0117   Para: 42   VRI: 1.0023   PTS: 1.0045   Thai: 3.0210   Other: 1.0002", text);
     }
 
     /// <summary>
@@ -171,45 +190,45 @@ public class PageNumberingTests
     /// which is the position-dependence #457 exists to remove.
     /// </summary>
     [Fact]
-    public void ComposeStatus_KeepsAFieldWhoseCurrentPageIsUnset()
+    public void StatusFields_KeepsAFieldWhoseCurrentPageIsUnset()
     {
-        var text = PageNumbering.ComposeStatus(
+        var text = Status(
             Eds(PageEdition.Vri, PageEdition.Myanmar),
             e => e == PageEdition.Myanmar ? "*" : "1.0023",
             "*");
 
-        Assert.Equal("VRI: 1.0023   Myanmar: *   Para: *", text);
+        Assert.Equal("Myanmar: *   Para: *   VRI: 1.0023", text);
     }
 
     /// <summary>A book the app numbers (#1193) shows its verse, or passage, after the paragraph field, which
     /// stays; every other book shows no such field.</summary>
     [Fact]
-    public void ComposeStatus_ShowsTheVerseOnlyForABookTheAppNumbers()
+    public void StatusFields_ShowsTheVerseOnlyForABookTheAppNumbers()
     {
         Assert.Equal("Para: *   Verse: 312",
-            PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "*", verse: "312"));
+            Status(Array.Empty<PageEdition>(), Page, "*", verse: "312"));
         Assert.Equal("Para: *   Passage: 2.14",
-            PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "*", verse: "2.14", passages: true));
-        Assert.Equal("Para: 42", PageNumbering.ComposeStatus(Array.Empty<PageEdition>(), Page, "42"));
+            Status(Array.Empty<PageEdition>(), Page, "*", verse: "2.14", passages: true));
+        Assert.Equal("Para: 42", Status(Array.Empty<PageEdition>(), Page, "42"));
     }
 
     /// <summary>Fields appear in a fixed order regardless of how the book lists its editions, so the bar
     /// does not reorder itself between books.</summary>
     [Fact]
-    public void ComposeStatus_UsesAFixedFieldOrder()
+    public void StatusFields_UsesAFixedFieldOrder()
     {
-        var forward = PageNumbering.ComposeStatus(Eds(PageEdition.Vri, PageEdition.Thai), Page, "42");
-        var reversed = PageNumbering.ComposeStatus(Eds(PageEdition.Thai, PageEdition.Vri), Page, "42");
+        var forward = Status(Eds(PageEdition.Vri, PageEdition.Thai), Page, "42");
+        var reversed = Status(Eds(PageEdition.Thai, PageEdition.Vri), Page, "42");
 
         Assert.Equal(forward, reversed);
-        Assert.Equal("VRI: 1.0023   Thai: 3.0210   Para: 42", forward);
+        Assert.Equal("Para: 42   VRI: 1.0023   Thai: 3.0210", forward);
     }
 
     /// <summary>A single system and the paragraph: one separator between them, none at either end.</summary>
     [Fact]
-    public void ComposeStatus_DoesNotPadASingleField()
+    public void StatusFields_DoesNotPadASingleField()
     {
-        Assert.Equal("Thai: 3.0210   Para: 42", PageNumbering.ComposeStatus(Eds(PageEdition.Thai), Page, "42"));
+        Assert.Equal("Para: 42   Thai: 3.0210", Status(Eds(PageEdition.Thai), Page, "42"));
     }
 
     // ---- Offers / Resolve (#844) ----------------------------------------------------------------------

@@ -96,7 +96,7 @@ namespace CST.Avalonia.ViewModels
         private string _pageStatusText = "";
         private string _bookInfoText = "";
         private string _hitStatusText = "";
-        private string _pageReferencesText = "";
+        private IReadOnlyList<StatusField> _statusFields = Array.Empty<StatusField>();
         
         // Page reference properties (from CST4 FormBookDisplay.cs)
         private string _vriPage = "*";
@@ -321,6 +321,7 @@ namespace CST.Avalonia.ViewModels
                         {
                             // Update book info text with new script
                             BookInfoText = GetBookInfoDisplayName(_book);
+                            this.RaisePropertyChanged(nameof(StatusTitle));
                             // Notify that DisplayTitle has changed (for tab updates)
                             this.RaisePropertyChanged(nameof(DisplayTitle));
 
@@ -668,10 +669,11 @@ namespace CST.Avalonia.ViewModels
             set => this.RaiseAndSetIfChanged(ref _hitStatusText, value);
         }
 
-        public string PageReferencesText
+        /// <summary>The status bar's page and paragraph references. The bar shortens them to fit. (#1181)</summary>
+        public IReadOnlyList<StatusField> StatusFields
         {
-            get => _pageReferencesText;
-            set => this.RaiseAndSetIfChanged(ref _pageReferencesText, value);
+            get => _statusFields;
+            private set => this.RaiseAndSetIfChanged(ref _statusFields, value);
         }
 
         public string VriPage
@@ -1018,6 +1020,11 @@ namespace CST.Avalonia.ViewModels
         public Book Book => _book;
         public string DisplayTitle => GetBookDisplayName(_book);
 
+        /// <summary>The book in the status bar where its path doesn't fit. (#1181)</summary>
+        public string StatusTitle => _bookScript == Script.Devanagari
+            ? _book.DistinctTitleOf(_currentWork)
+            : ScriptConverter.Convert(_book.DistinctTitleOf(_currentWork), Script.Devanagari, _bookScript, true);
+
         /// <summary>The work the reader is in, for a file that holds several (#1065); null otherwise.</summary>
         public BookWork? CurrentWork => _currentWork;
 
@@ -1032,6 +1039,7 @@ namespace CST.Avalonia.ViewModels
                 return;
             _currentWork = work;
             this.RaisePropertyChanged(nameof(DisplayTitle));
+            this.RaisePropertyChanged(nameof(StatusTitle));
         }
 
         // Search data properties (for state restoration)
@@ -2411,7 +2419,7 @@ namespace CST.Avalonia.ViewModels
             
             // Only the systems this book actually carries (#541). The labels live in PageNumbering, which is
             // the seam localization (#26) replaces - not an interpolated string to go hunting for.
-            var newText = PageNumbering.ComposeStatus(_editions, edition => edition switch
+            var fields = PageNumbering.StatusFields(_editions, edition => edition switch
             {
                 PageEdition.Vri => VriPage,
                 PageEdition.Myanmar => MyanmarPage,
@@ -2427,10 +2435,11 @@ namespace CST.Avalonia.ViewModels
                     ? _verses.Label(_verses.Units[0])
                     : CurrentVerse,
             passages: _verses is { AllVerse: false });
-            var oldText = PageReferencesText;
-            PageReferencesText = newText;
+            if (fields.SequenceEqual(StatusFields)) return;
+            var oldText = StatusBarFit.FullText(StatusFields);
+            StatusFields = fields;
             
-            _logger.Debug("PageReferencesText updated - {DisplayTitle}: '{OldText}' -> '{NewText}'", DisplayTitle, oldText, newText);
+            _logger.Debug("StatusFields updated - {DisplayTitle}: '{OldText}' -> '{NewText}'", DisplayTitle, oldText, StatusBarFit.FullText(fields));
         }
         
         // Method to update page references from JavaScript bridge
