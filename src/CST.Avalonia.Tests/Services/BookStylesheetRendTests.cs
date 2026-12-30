@@ -56,10 +56,22 @@ public class BookStylesheetRendTests
     [InlineData("gatha2")]
     [InlineData("gatha3")]
     [InlineData("gathalast")]
+    [InlineData("gathacentrelast")]
     public void P_head_and_trailer_with_the_same_rend_render_alike(string rend)
     {
         var p = BlockOf(Render($"<p rend=\"{rend}\">TEXT</p>"));
         Assert.Equal(p, BlockOf(Render($"<head rend=\"{rend}\">TEXT</head>")));
         Assert.Equal(p, BlockOf(Render($"<trailer rend=\"{rend}\">TEXT</trailer>")));
+    }
+
+    // Centering put the line far to the right of its verse on a wide screen.
+    [Fact]
+    public void A_centered_last_gatha_line_has_a_double_indent_whatever_the_pane_width()
+    {
+        var html = Render("<p rend=\"gathacentrelast\" n=\"5\">TEXT</p>");
+
+        Assert.Equal("p class=\"gathacentrelast\"", BlockOf(html));
+        Assert.Contains("<a name=\"para5_x1\">", html);
+        Assert.Contains(".gathacentrelast { font-size: 12pt; margin-bottom: 0.5cm; margin-left: 8em;}", html);
     }
 }

@@ -2190,7 +2190,8 @@ public partial class BookDisplayView : UserControl
 
                         buildHeadingPages: function() {{
                             var BODY = {{ bodytext:1, indent:1, unindented:1, hangnum:1,
-                                         gatha1:1, gatha2:1, gatha3:1, gathalast:1 }};
+                                         gatha1:1, gatha2:1, gatha3:1, gathalast:1,
+                                         gathacentrelast:1 }};
                             var TOL = 12;   // same-line tolerance: the marker follows the first word of the paragraph
 
                             function markerFor(list, regionStart, paraStart) {{

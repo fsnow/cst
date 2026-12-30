@@ -133,6 +133,12 @@ p {
 /* Gatha last line */
 .gathalast { font-size: 12pt; margin-bottom: 0.5cm; margin-left: 4em;}
 
+/* Gatha last line that the print centers. A double indent, not text-align: center, which centers on the pane and
+   on a wide screen puts the line far to the right of its verse. (#1274) */
+.gathacentrelast { font-size: 12pt; margin-bottom: 0.5cm; margin-left: 8em;}
+/* Beside a hanging number, whose 4em gutter is the first half of the indent. */
+.hanggrid > p.gathacentrelast:not(.hangnum) { margin-left: 4em; }
+
 /* Dark Mode Support */
 @media (prefers-color-scheme: dark) {
   body {
@@ -384,6 +390,14 @@ p {
 
 <xsl:template match='p[@rend="gathalast"]|head[@rend="gathalast"]|trailer[@rend="gathalast"]'>
 <p class="gathalast">
+<xsl:apply-templates/>
+</p>
+</xsl:template>
+
+<!-- Anchors here too: a one-line verse is this style alone. -->
+<xsl:template match='p[@rend="gathacentrelast"]|head[@rend="gathacentrelast"]|trailer[@rend="gathacentrelast"]'>
+<p class="gathacentrelast">
+  <xsl:call-template name="para-anchors"/>
 <xsl:apply-templates/>
 </p>
 </xsl:template>

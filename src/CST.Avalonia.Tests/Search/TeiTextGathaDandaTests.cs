@@ -36,7 +36,7 @@ namespace CST.Avalonia.Tests.Search
         public void Every_gatha_rend_variant_counts_as_verse()
         {
             // The reader matches rend="gatha[a-z0-9]*", so gathalast and gatha2 are verse as much as gatha1.
-            foreach (var rend in new[] { "gatha1", "gatha2", "gatha3", "gathalast" })
+            foreach (var rend in new[] { "gatha1", "gatha2", "gatha3", "gathalast", "gathacentrelast" })
             {
                 string xml = $"<p rend=\"{rend}\">pada{Danda}</p>";
                 Assert.Equal("pada;", Render(xml));
