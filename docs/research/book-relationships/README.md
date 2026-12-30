@@ -324,7 +324,7 @@ file that holds the paragraph.
 mūla/aṭṭhakathā/ṭīkā sequence (the "islands") are linked at `LinkLevel.Other` and shown by name alone: the Visuddhimagga and its mahāṭīkā, the Subodhālaṅkāra and its ṭīkā, the Kaccāyana and the Mukhamattadīpanī
 (Nyāsa), the two pātimokkhas, the Kaṅkhāvitaraṇī and its two ṭīkās, the Vinayasaṅgaha and the Vinayālaṅkāra-ṭīkā, the
 Vinayavinicchaya and the Uttaravinicchaya with their ṭīkās, the Khuddasikkhā with its two ṭīkās, the Mūlasikkhā with its
-ṭīkā, the Abhidhammāvatāra and abh08t, and the Abhidhammamātikā and the Mohavicchedanī, the Abhidhānappadīpikā and its ṭīkā, and, without ¶ landings, the Milindapañha and the Milindaṭīkā and abh07t and the Paramatthadīpanī. Not linked, pending the maintainer: e0806n, the ṭīkā on the Moggallāna-pañcikā, whose subheads follow e0801n's sutta numbers kaṇḍa by kaṇḍa though its `n` attributes do not; and e1201n, which is not a commentary but another edition of the Moggallāna suttas with their vutti (its kaṇḍa colophons call it the vutti). [observed] Measured by lemma hit rate
+ṭīkā, the Abhidhammāvatāra and abh08t, and the Abhidhammamātikā and the Mohavicchedanī, the Abhidhānappadīpikā and its ṭīkā, and, without ¶ landings, the Milindapañha and the Milindaṭīkā and abh07t and the Paramatthadīpanī. The three Moggallāna books are linked too (#1269): the grammar (e0801n), the pañcikā on it (e1201n) and the ṭīkā on the pañcikā (e0806n), by the kaṇḍa divs and rule numbers they share. [observed] Measured by lemma hit rate
 against a control (`scripts/content.py --stem`): e0815n→e0802n 82/0, e0810n→e0809n 93/2, e0301n→abh07t 9/11 (no correlation), vin08t→vin05t 97/21, abh08t→abh06t 93/15, and the
 earlier figures above for the rest. What the markup still limits:
 
@@ -365,6 +365,10 @@ Kaccāyana count, so these do not affect them; links from the Kaccāyana into th
 of these they open the rule the number names. The Nyāsa repeats a number on lettered sub-rules: 30 paragraphs on pages
 245–251 are "(३१५-क)" to "(३१५-स)", all `n="315"`, and 243 (×3), 283, 285, 300 and 318 (×2) repeat the same way.
 (315-क) is rule 315; the others are suttas the Kaccāyana does not have, and a link from them opens rule 315's page.
+
+**The end of a section.** The Moggallāna books number their rules from 1 in each kaṇḍa. Neither commentary covers
+e0801n's seventh, and the numbered closing verses are outside every kaṇḍa, so by number those places would open
+unrelated rules. `Books.LinkToEndOfSection` sends them to the last rule of the sixth. [fsnow, 2026-12-28] "yes", asked about both (#1269).
 
 **¶N inside the chapter.** [suggestion; fsnow, 2026-12-21, approved building it: "yes"] Two texts where a number
 alone finds the wrong copy, because one repeats its numbers without divs, but whose `rend="chapter"` headings are

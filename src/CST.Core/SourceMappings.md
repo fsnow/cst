@@ -388,7 +388,7 @@ Path: `01 - Burmese-CST/Anya/1. Visuddhimagga/`
 
 ## Anya Groups 2–9
 
-Mapped in #418. Twenty-five Anya books have no source PDF and are not listed. Sīhaḷa books carry no Myanmar page markers and are mapped by their O pages (#1100).
+Mapped in #418. Twenty-five Anya books have no source PDF and are not listed. Of the four mapped Sīhaḷa books, e1201n has Myanmar page markers (#1269); the other three have none and are mapped by their O pages (#1100).
 
 ### 2. Saṅgāyana-puccha vissajjanā
 
@@ -482,7 +482,7 @@ Path: `01 - Burmese-CST/Anya/9. Sihaḷa-gantha-saṅgaho/`
 
 | XML File | PDF File | startPage | Description |
 |----------|----------|-----------|-------------|
-| e1201n.nrf.xml | — | — | No source. 1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf is the pañcikā commentary, which is not in the corpus; e1201n is the sutta with vutti |
+| e1201n.nrf.xml | 1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf | 16 | Text runs from print 33 (PDF 48) to print 416 (PDF 431) |
 | e1203n.nrf.xml | 3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf | 15 | Shared PDF with e1205n; O pages (#1100) |
 | e1205n.nrf.xml | 3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf | 145 | Shared PDF with e1203n; O pages (#1100) |
 | e1209n.nrf.xml | 9. Telakaṭāhagāthā Pali Burmese English.pdf | 20 | O pages (#1100) |

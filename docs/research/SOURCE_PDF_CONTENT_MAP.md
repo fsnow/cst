@@ -225,7 +225,7 @@ A section applies to the hash it names. When SharePoint's copy changes (#1136), 
 | e1010n | Anya/7. Nīti-gantha-saṅgaho/9. Caturārakkhadīpanī and Kāyapaccavekkhana.pdf | 381 | 353 | 28 |  |
 | e1101n | Anya/8. Pakiṇṇaka-gantha-saṅgaho/1. Rasavāhinī.pdf | 190 | 173 | 17 |  |
 | e1103n | Anya/8. Pakiṇṇaka-gantha-saṅgaho/3. Vessantaragīti.pdf | 226 | 216 | 10 |  |
-| e1201n | Anya/9. Sihaḷa-gantha-saṅgaho/1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf | 531 | 380 | 151 |  |
+| e1201n | Anya/9. Sihaḷa-gantha-saṅgaho/1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf | 531 | 384 | 147 | print 33–416 |
 | e1203n, e1205n | Anya/9. Sihaḷa-gantha-saṅgaho/3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf | 286 | 183 | 103 |  |
 | e1209n | Anya/9. Sihaḷa-gantha-saṅgaho/9. Telakaṭāhagāthā Pali Burmese English.pdf | 149 | 32 | 117 |  |
 | e0814n | Anya/6. Byākaraṇa gantha-saṅgaho/5. Saddanītippakaraṇaṃ (suttamālā).pdf | 492 | 0 | 492 | see notes |
@@ -2615,21 +2615,13 @@ hash `rK2criZgOVrqHKFKu9vgKyCYt8Y=` (uploaded 2026-12-16, duplicate scans alread
 
 ### Anya/9. Sihaḷa-gantha-saṅgaho/1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf
 
-531 PDF pages · hash `cguoynork6BW7nL19KG4ReTc47M=` · books: e1201n · status: checked 2026-12-07: **the scan's text does not match the XML**
+531 PDF pages · hash `cguoynork6BW7nL19KG4ReTc47M=` · books: e1201n · status: the XML was transcribed from this scan (VipassanaTech/tipitaka-xml#3583, 2026-12-28) and has its Myanmar pages
 
 | PDF pages | content |
 |---|---|
 | 1–47 | front matter; PDF 5–16 are Pāli [fsnow] |
-| 48– | the scan's text, starting at its print 33: "Vuttivivaraṇa-pañcikā sametaṃ Moggallāna byākaraṇaṃ, Paṭhamo saññādi kaṇḍo" [fsnow] |
-| 428–531 | non-book: back matter |
-
-- **The scan is the pañcikā (commentary); the XML is not.** [fsnow, 2026-12-07: "The content does not match the book shown at left."]
-  - [fsnow, read by other agents] The scan's print 33 (PDF 48) opens with the verse the XML also opens with, in a variant reading ("Siddhamiddhaguṇaṃ" against the XML's "Saddhammiddhaguṇaṃ"). It goes on to introductory stanzas: "Mahādayo yo janatāhitāya …" to "… Saṃvaṇṇanaṃ dāni samārabheyya", and on PDF 49 "Taṃ sārabhūtaṃ vipulaggahīti …".
-  - [fsnow, read by other agents] Then a commentary on that verse: "… ratanattayappaṇāmābhidheyyassa … vākya māha siddhamiddhādi …", with an explanation of "tathāgata" quoting "Yatheva lokamhi vipassidādayo …".
-  - [observed] The XML (e1201n, 180k characters, "Other" page markers 1–380) goes straight from the opening verse to the grammar's rules with a short explanation: "akārādayo nigghītantā tecattālīsakkharā vaṇṇā nāma honti …", "dasādo sarā. Tatthādimhi dasa vaṇṇā sarā nāma honti …". That is sutta with vutti.
-  - [observed, 2026-12-07] Searching the installed corpus finds none of the scan's commentary: "mahādayo", "siddhamiddhādi", "ratanattayappaṇāma" and "vipassidādayo sabbañña" do not occur in e1201n, in e0801n (Moggallānabyākaraṇaṃ), or in any other book. A verse from print 33 transcribed by another agent also had no hits. [fsnow]
-  - So the XML's "Other" page numbers (1–380) cannot refer to this scan. Its print pages start at 33 with a different, longer text. Today's mapping (start 48, Other pages) opens the commentary for every page.
-- **Decision** [fsnow, 2026-12-07]: "Remove it". [observed] e1201n's source entry is removed from `Sources.cs` (#1198); the PDF stays unmapped.
+| 48–431 | e1201n print 33–416. PDF 48 is headed "Vuttivivaraṇa-pañcikā sametaṃ Moggallāna byākaraṇaṃ, Paṭhamo saññādi kaṇḍo" [fsnow, for the heading]. The grammar with its vutti (`e0801n`) is printed on the upper part of the page and the pañcikā (`e1201n`) on the lower part; on print 416 the upper part has the six closing verses. Checked at print 33 and 416 [fsnow, 2026-12-29] |
+| 432–531 | after the book's last page; not looked at |
 
 ### Anya/9. Sihaḷa-gantha-saṅgaho/3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf
 

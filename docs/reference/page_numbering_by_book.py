@@ -290,7 +290,7 @@ w("")
 w("Go To remembers the system the reader last navigated with and falls back per book when that")
 w("book does not carry it. This is how often each preference falls back:")
 w("")
-w("| a reader who prefers | falls back in | of 217 |")
+w(f"| a reader who prefers | falls back in | of {scanned} |")
 w("|---|---:|---:|")
 for code, name in EDITIONS:
     miss = scanned - per_edition[code]

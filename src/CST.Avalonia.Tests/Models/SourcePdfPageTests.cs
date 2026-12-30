@@ -340,6 +340,16 @@ namespace CST.Avalonia.Tests.Models
         }
 
         [Fact]
+        public void TheMoggallanaPancikaOpensThePrintItWasTranscribedFrom()
+        {
+            // Its text runs from print 33 to print 416. (#1269)
+            var s = Sources.Inst.GetSource("e1201n.nrf.xml", Sources.SourceType.BurmeseAnya)!;
+            Assert.Equal(PageEdition.Myanmar, s.PageEdition);
+            Assert.Equal(48, s.PdfPageFor(33));
+            Assert.Equal(431, s.PdfPageFor(416));
+        }
+
+        [Fact]
         public void EveryMappedBookCarriesThePageMarkersItsSourceCountsIn()
         {
             // A source counting in a numbering the book lacks, while the book has other page markers, is almost

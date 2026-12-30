@@ -50,6 +50,9 @@ namespace CST.Avalonia.Tests.Navigation
             ["abh06t.nrf.xml"] = new[] { "abh06t_1", "abh06t_2", "abh06t_3", "abh06t_4" },
             ["abh09t.nrf.xml"] = new[] { "abh09t_1", "abh09t_2" },
             ["s0518m.nrf.xml"] = new[] { "kn18" },
+            ["e0801n.nrf.xml"] = new[] { "mogs", "mog" },
+            ["e1201n.nrf.xml"] = new[] { "mog" },
+            ["e0806n.nrf.xml"] = new[] { "mog" },
         };
 
         private static readonly BookLinks Links = new(Books.Inst, Books.Commentaries,
@@ -160,7 +163,6 @@ namespace CST.Avalonia.Tests.Navigation
         public void A_book_with_no_relationships_has_no_links()
         {
             Assert.Empty(Labels("e0105n.nrf.xml"));
-            Assert.Empty(Labels("e0801n.nrf.xml"));
         }
 
         [Fact]
@@ -274,6 +276,21 @@ namespace CST.Avalonia.Tests.Navigation
             Assert.False(Links.ByNumber("e0301n.nrf.xml", null, e));
             var d = Links.For("e0810n.nrf.xml", null).Single(x => x.Label == "Abhidh\u0101nappad\u012Bpik\u0101");
             Assert.True(Links.ByNumber("e0810n.nrf.xml", null, d));
+        }
+
+        [Fact]
+        public void The_three_Moggallana_books_are_offered_to_each_other()
+        {
+            const string rules = "Moggall\u0101naby\u0101kara\u1E47a", pancika = "Moggall\u0101na Vuttivivara\u1E47apa\u00F1cik\u0101",
+                tika = "Moggall\u0101napa\u00F1cik\u0101-\u1E6D\u012Bk\u0101";
+            foreach (var div in new[] { null, "mog" })
+            {
+                Assert.Equal(new[] { pancika, tika }, Labels("e0801n.nrf.xml", div));
+                Assert.Equal(new[] { rules, tika }, Labels("e1201n.nrf.xml", div));
+                Assert.Equal(new[] { rules, pancika }, Labels("e0806n.nrf.xml", div));
+            }
+            // The list of rules that opens e0801n is not in the other two.
+            Assert.Empty(Labels("e0801n.nrf.xml", "mogs"));
         }
 
         [Fact]

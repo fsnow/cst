@@ -22,7 +22,8 @@ namespace CST.Navigation
     ///
     /// <para><b>A section the target skips.</b> Where the target has no section for the one being read (a commentary
     /// that skips kn10_44-48, or markup that stops higher up), the link opens the target's last section before it:
-    /// ¶<c>number</c> there, else its last ¶ before it. [fsnow, 2026-12-19] "End of previous section".</para>
+    /// ¶<c>number</c> there, else its last ¶ before it. [fsnow, 2026-12-19] "End of previous section".
+    /// Places where that number would be an unrelated one open the section's end (<see cref="Books.LinkToEndOfSection"/>).</para>
     ///
     /// <para><b>Which target.</b> Among a text's files (the Paṭṭhāna in five mūla files), the one holding the
     /// reader's narrowest section wins; among those, one holding ¶<c>number</c> there, then the nearest before it.</para>
@@ -96,6 +97,14 @@ namespace CST.Navigation
                 return ByOrder(targets[0].Text, targets[0].Markers, number, run);
             return Choose(targets, number, readerSections);
         }
+
+        /// <summary>
+        /// The highest-numbered paragraph of <paramref name="section"/>, for a reader in a place listed in
+        /// <see cref="Books.LinkToEndOfSection"/>; the section's start where it has no numbered paragraph. (#1269)
+        /// </summary>
+        public static (LinkText Target, string? Anchor) EndOf(
+            IReadOnlyList<(LinkText Text, BookMarkers Markers)> targets, string section) =>
+            Within(targets.ToList(), int.MaxValue, section, endOfSection: true);
 
         /// <summary>Whether the two texts ("file" or "file#div") land on each other by chapter. (#174)</summary>
         public static bool GoesByChapter(string a, string b, IEnumerable<(string, string)> pairs) =>
