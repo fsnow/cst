@@ -87,7 +87,7 @@ does:
 Go To remembers the system the reader last navigated with and falls back per book when that
 book does not carry it. This is how often each preference falls back:
 
-| a reader who prefers | falls back in | of 217 |
+| a reader who prefers | falls back in | of 220 |
 |---|---:|---:|
 | VRI (`V`) | 67 books | 30% |
 | Myanmar (`M`) | 19 books | 8% |

@@ -1463,37 +1463,7 @@ namespace CST.Avalonia.ViewModels
                 var myanmarPage = MyanmarPage;
                 var myanmarDiv = DivisionFor(PageEdition.Myanmar);
                 var (target, anchor) = await Task.Run(() =>
-                {
-                    // The menu was built for another book div (the reader crossed into one and the refresh has not
-                    // finished): the same item, worked out for where the reader is now.
-                    var links = LinkedTexts.Links(booksDir);
-                    if (stale && links.For(_book.FileName, bookDiv)
-                            .FirstOrDefault(e => e.Level == entry.Level && e.Name == entry.Name) is { } current)
-                        entry = current;
-                    if (!links.ByNumber(_book.FileName, bookDiv, entry)) number = null;
-                    var sections = section is null || own is null
-                        ? new List<string>()
-                        : own.EnclosingDivs(section).Reverse().ToList();
-                    if (section != null && sections.Count == 0) sections.Add(section);
-                    var targets = new List<(LinkText, BookMarkers)>();
-                    foreach (var t in entry.Targets)
-                        if (LinkedTexts.MarkersOf(booksDir, t.File) is { } m) targets.Add((t, m));
-                    if (targets.Count == 0) return (entry.Targets[0], entry.Targets[0].Div);
-                    // A pair that goes by chapter (Books.LinkByChapter): the reader's text is the work they are in
-                    // (abh06t#abh06t_1; above the first paragraph, the work the current page is in) or the whole file
-                    // (vin08t).
-                    int? chapter = null;
-                    if (targets.Count == 1 && own is not null)
-                        foreach (var div in (bookDiv ?? myanmarDiv) is { } work ? new string?[] { work, null } : new string?[] { null })
-                        {
-                            var mine = new LinkText(_book.FileName, div).ToString();
-                            if (!LinkLanding.GoesByChapter(mine, targets[0].Item1.ToString(), Books.LinkByChapter)) continue;
-                            if (ReaderPosition(own, myanmarPage, myanmarDiv, number, bookDiv) is int pos)
-                                chapter = LinkLanding.ChapterAt(own, pos, div);
-                            break;
-                        }
-                    return LinkLanding.Land(targets, number, sections, Books.LinkByOrder, chapter);
-                });
+                    LandingOf(booksDir, _book.FileName, entry, number, section, bookDiv, stale, own, myanmarPage, myanmarDiv));
 
                 var book = Books.Inst.FirstOrDefault(b => b.FileName == target.File);
                 if (book is null)
@@ -1509,6 +1479,47 @@ namespace CST.Avalonia.ViewModels
             {
                 _logger.Error(ex, "Error opening linked text {Label}", entry.Label);
             }
+        }
+
+        /// <summary>
+        /// Which text of <paramref name="entry"/> a link opens and where, for a reader of <paramref name="file"/> at ¶
+        /// <paramref name="number"/> in <paramref name="section"/>. (#174, #1269)
+        /// </summary>
+        internal static (LinkText Target, string? Anchor) LandingOf(string? booksDir, string file, LinkEntry entry, int? number,
+            string? section, string? bookDiv, bool stale, BookMarkers? own, string myanmarPage, string? myanmarDiv)
+        {
+            // The menu was built for another book div (the reader crossed into one and the refresh has not
+            // finished): the same item, worked out for where the reader is now.
+            var links = LinkedTexts.Links(booksDir);
+            if (stale && links.For(file, bookDiv)
+                    .FirstOrDefault(e => e.Level == entry.Level && e.Name == entry.Name) is { } current)
+                entry = current;
+            if (!links.ByNumber(file, bookDiv, entry)) number = null;
+            var sections = section is null || own is null
+                ? new List<string>()
+                : own.EnclosingDivs(section).Reverse().ToList();
+            if (section != null && sections.Count == 0) sections.Add(section);
+            var targets = new List<(LinkText, BookMarkers)>();
+            foreach (var t in entry.Targets)
+                if (LinkedTexts.MarkersOf(booksDir, t.File) is { } m) targets.Add((t, m));
+            if (targets.Count == 0) return (entry.Targets[0], entry.Targets[0].Div);
+            if (sections.Count > 0
+                && Books.LinkToEndOfSection.TryGetValue(new LinkText(file, sections[0]).ToString(), out var end))
+                return LinkLanding.EndOf(targets, end);
+            // A pair that goes by chapter (Books.LinkByChapter): the reader's text is the work they are in
+            // (abh06t#abh06t_1; above the first paragraph, the work the current page is in) or the whole file
+            // (vin08t).
+            int? chapter = null;
+            if (targets.Count == 1 && own is not null)
+                foreach (var div in (bookDiv ?? myanmarDiv) is { } work ? new string?[] { work, null } : new string?[] { null })
+                {
+                    var mine = new LinkText(file, div).ToString();
+                    if (!LinkLanding.GoesByChapter(mine, targets[0].Item1.ToString(), Books.LinkByChapter)) continue;
+                    if (ReaderPosition(own, myanmarPage, myanmarDiv, number, bookDiv) is int pos)
+                        chapter = LinkLanding.ChapterAt(own, pos, div);
+                    break;
+                }
+            return LinkLanding.Land(targets, number, sections, Books.LinkByOrder, chapter);
         }
 
         /// <summary>

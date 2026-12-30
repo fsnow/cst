@@ -939,9 +939,9 @@ public class Sources
 		addSource("e1103n.nrf.xml", SourceType.BurmeseAnya, 10, $"{BurmeseAnyaPakinnaka}/3. Vessantaragīti.pdf");
 
 		// Sīhaḷa. e1203 (Dāṭhāvaṃsa) + e1205 (Dhātuvaṃsa) share one combined PDF. The other 11 texts have no PDF.
-		// e1201's "1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf" is the pañcikā commentary,
-		// which is not in the corpus; e1201 is the sutta with vutti, so it is unmapped.
-		// These three carry no Myanmar page markers, only ed="O", so they are mapped by their O pages. (#1100)
+		// e1201 (the Moggallāna pañcikā) was transcribed from this print (tipitaka-xml#3583) and has its Myanmar pages, 33-416.
+		addSource("e1201n.nrf.xml", SourceType.BurmeseAnya, 16, $"{BurmeseAnyaSihala}/1. Moggallāna vuttivivaraṇapañcikā (with Moggallānabyākaraṇaṃ).pdf");
+		// The other three carry no Myanmar page markers, only ed="O", so they are mapped by their O pages. (#1100)
 		// e1209's PDF is a Burmese edition with Burmese and English translations: it omits the XML's verse 1
 		// (laṅkissaro jayatu…), so its verse N is the XML's N+1, and its pages run far longer than the O pages.
 		addSource("e1203n.nrf.xml", SourceType.BurmeseAnya, 15, $"{BurmeseAnyaSihala}/3. and 5. Dāṭhāvaṃsa_Dhātuvaṃsa.pdf", pageEdition: PageEdition.Other);
@@ -1559,7 +1559,7 @@ public class Sources
 		/// <summary>
 		/// The page numbering whose page numbers are this PDF's printed pages: what <see cref="PageStart"/>,
 		/// <see cref="MissingPages"/> and <see cref="PdfPageFor"/> count in. Myanmar for every book except
-		/// the three mapped Sīhaḷa books (e1203, e1205, e1209), which have no Myanmar page markers and are
+		/// three Sīhaḷa books (e1203, e1205, e1209), which have no Myanmar page markers and are
 		/// mapped by their ed="O" pages. (#1100)
 		/// </summary>
 		public PageEdition PageEdition { get; }

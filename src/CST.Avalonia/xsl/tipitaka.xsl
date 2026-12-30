@@ -353,6 +353,7 @@ p {
 
 <xsl:template match='p[@rend="subhead"]|head[@rend="subhead"]|trailer[@rend="subhead"]'>
 <p class="subhead">
+  <xsl:call-template name="para-anchors"/>
 <xsl:apply-templates/>
 </p>
 </xsl:template>

@@ -195,9 +195,9 @@ rather than storing both, should this ever be built.
 
 ## Related
 
-- [SOURCE_PDF_CONTENT_MAP.md](SOURCE_PDF_CONTENT_MAP.md) — every PDF page of every mapped source PDF, book or non-book, checked against the scans (December 2026). Records, per PDF hash, the blank pages still lacking placeholders, text pages awaiting a rescan, duplicate scans, two wrongly linked PDFs (`e0813n`, which now holds both volumes, each with its own PDF; `e1201n`), and books whose page markers follow another edition (`e0501n`, `e0809n`, `e1203n`, `e1205n`, `e1209n`)
+- [SOURCE_PDF_CONTENT_MAP.md](SOURCE_PDF_CONTENT_MAP.md) — every PDF page of every mapped source PDF, book or non-book, checked against the scans (December 2026). Records, per PDF hash, the blank pages still lacking placeholders, text pages awaiting a rescan, duplicate scans, two PDFs that were wrongly linked (`e0813n`, which now holds both volumes, each with its own PDF; `e1201n`, which now holds the text of its PDF), and books whose page markers follow another edition (`e0501n`, `e0809n`, `e1203n`, `e1205n`, `e1209n`)
 - #1099 — the 1957 Sagāthāvagga-Nidānavagga scan holds only 6 pages of the Nidānavagga
-- #1100 — the Sīhaḷa books are mapped by O page; e1209 drifts, pending Myanmar markers. e1201 is unmapped: its PDF is the pañcikā commentary
+- #1100 — the Sīhaḷa books are mapped by O page; e1209 drifts, pending Myanmar markers. e1201 has Myanmar pages, from the PDF it was transcribed from (#1269)
 
 - #540 — missing pages (this fix)
 - #546 — books whose Myanmar numbering restarts per volume: each later volume has its own PDF and mapping (`addVolume`), and in a volume with no scan View Source opens a placeholder page (`addVolumeWithoutScan`).

@@ -40,12 +40,12 @@ public class BookStylesheetParagraphAnchorTests
         "</div>" +
         "</div></body></text></TEI.2>";
 
-    private static string Render()
+    private static string Render(string book = Book)
     {
         var xsl = new XslCompiledTransform();
         xsl.Load(StylesheetPath());
         var doc = new XmlDocument();
-        doc.LoadXml(Book);
+        doc.LoadXml(book);
         var args = new XsltArgumentList();
         args.AddParam("bookFontFamily", "", "serif");
         using var writer = new StringWriter();
@@ -65,6 +65,18 @@ public class BookStylesheetParagraphAnchorTests
         Assert.Contains("para1_kn1", names);
         Assert.Contains("para1_kn1_1", names);
         Assert.Contains("para1_kn1_2", names);
+    }
+
+    [Fact]
+    public void A_numbered_subhead_is_anchored_like_any_numbered_paragraph()
+    {
+        // e0806n numbers its rule headings, and links land on them. (#1269)
+        var names = Names(Render(
+            "<TEI.2><text><body><div id=\"mog\" type=\"book\"><div id=\"mog_2\" type=\"chapter\">" +
+            "<p rend=\"subhead\" n=\"5\">RULE</p><p rend=\"subhead\">NO-NUMBER</p>" +
+            "</div></div></body></text></TEI.2>"));
+
+        Assert.Equal(new[] { "para5", "para5_mog", "para5_mog_2" }, names);
     }
 
     [Fact]

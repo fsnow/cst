@@ -2384,6 +2384,23 @@ namespace CST
 		};
 
 		/// <summary>
+		/// Places whose counterpart in the linked texts is the end of a section: key = "file#section", the innermost
+		/// section being read; value = the section whose last numbered paragraph a link opens
+		/// (<see cref="CST.Navigation.LinkLanding.EndOf"/>, #1269).
+		///
+		/// <para>The Moggallāna books number their rules from 1 in each kaṇḍa. Neither commentary covers e0801n's seventh, so
+		/// its rule 5 would open the unrelated rule 5 of the sixth; and the numbered closing verses, directly in mog, would
+		/// open the first rules of the first kaṇḍa. [fsnow, 2026-12-28] "yes", asked whether both should open the end of
+		/// kaṇḍa 6.</para>
+		/// </summary>
+		public static readonly IReadOnlyDictionary<string, string> LinkToEndOfSection = new Dictionary<string, string>
+		{
+			["e0801n.nrf.xml#mog_7"] = "mog_6",
+			["e0801n.nrf.xml#mog"] = "mog_6",
+			["e0806n.nrf.xml#mog"] = "mog_6",
+		};
+
+		/// <summary>
 		/// Pairs of texts ("file" or "file#div") whose links, in either direction, look for the reader's paragraph number
 		/// inside the chapter being read (<see cref="CST.Navigation.LinkLanding.ByChapter"/>, #174): pairs where a number
 		/// alone finds the wrong copy, because one text repeats its numbers without divs to tell the copies apart, but whose
@@ -2507,11 +2524,14 @@ namespace CST
 			// with T before the commentaries on it, which also sets the menu's order. Each pair was measured by
 			// matching ṭīkā lemmas against the base paragraph of the same number (docs/research/book-relationships).
 			// Not linked: the Abhidhammatthasaṅgaha and its Vibhāvinī share abh07t without book divs, so they cannot be
-			// linked to each other; the Visuddhimagga-nidānakathā (e0105n) is a separate work. Not yet decided: e0806n,
-			// the ṭīkā on the Moggallāna-pañcikā, whose subheads follow e0801n's sutta numbers kaṇḍa by kaṇḍa; and
-			// e1201n, which is not a commentary but another edition of the Moggallāna suttas with their vutti.
+			// linked to each other; the Visuddhimagga-nidānakathā (e0105n) is a separate work.
 			T("e0101n.mul.xml e0102n.mul.xml", "Visuddhimagga"),
 			Other("e0103n.att.xml e0104n.att.xml", on: "e0101n.mul.xml e0102n.mul.xml", "Visuddhimagga-mah\u0101\u1E6D\u012Bk\u0101"),
+			// Moggallāna: the rules with their vutti, the pañcikā on them, and the ṭīkā on the pañcikā (#1269). All three have
+			// the divs mog and mog_1 to mog_6 (the kaṇḍas), and a paragraph's number is its rule's, from 1 in each kaṇḍa.
+			T("e0801n.nrf.xml", "Moggall\u0101naby\u0101kara\u1E47a"),
+			Other("e1201n.nrf.xml", on: "e0801n.nrf.xml", "Moggall\u0101na Vuttivivara\u1E47apa\u00F1cik\u0101"),
+			Other("e0806n.nrf.xml", on: "e1201n.nrf.xml", "Moggall\u0101napa\u00F1cik\u0101-\u1E6D\u012Bk\u0101"),
 			T("e0811n.nrf.xml", "Subodh\u0101la\u1E45k\u0101ra"),
 			Other("e0812n.nrf.xml", on: "e0811n.nrf.xml", "Subodh\u0101la\u1E45k\u0101ra-\u1E6D\u012Bk\u0101"),
 			T("e0802n.nrf.xml", "Kacc\u0101yana"),
