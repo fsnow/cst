@@ -213,11 +213,15 @@ Path: `01 - Burmese-CST/2010 edition/Mula/`
 Path: `01 - Burmese-CST/2014-2016 edition/`, with the 1957 edition's folder and file names. 40 PDFs, added to SharePoint
 on 2026-12-22. All are mapped (#1255), each book to the PDF with its 1957 file name; the start pages are in `Sources.cs`.
 
+The Sources menu shows the year each PDF was printed, from `printYears` in `Sources.cs` (#1279): 26 are 2015, 13 are 2016,
+and the Vinaya Mahāvagga is 2022. The Majjhimapaṇṇāsa PDF has two title pages, 2014 (PDF 6) and 2016 (PDF 481), and is
+listed as 2016.
+
 ## 2024-2025 Edition Atthakatha (Commentary)
 
 Path: `01 - Burmese-CST/2024-2025 edition/Atthakatha/`, with the 1957 edition's file names. 51 PDFs, added to SharePoint
 on 2026-12-22. All are mapped (#1255); the start pages, from the page numbers in each PDF's text layer, are in
-`Sources.cs`.
+`Sources.cs`. The Sources menu shows the year each was printed, also there (#1279): 32 are 2024 and 19 are 2025.
 
 ## 1957 Edition Atthakatha (Commentary)
 
@@ -375,6 +379,8 @@ Path: `01 - Burmese-CST/1957 edition/5 - Tika_/`
 ### Visuddhimagga
 
 Path: `01 - Burmese-CST/Anya/1. Visuddhimagga/`
+
+Each is listed under the year it was printed (#1279): 1957 for the Mula, 1960 for the Mahatika and the Nidanakatha.
 
 | XML File | PDF File | startPage | Description |
 |----------|----------|-----------|-------------|

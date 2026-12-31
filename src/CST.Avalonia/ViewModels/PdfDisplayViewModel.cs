@@ -127,7 +127,7 @@ namespace CST.Avalonia.ViewModels
                 Id = $"Pdf_{bookFilename}_{sourceType}_{Guid.NewGuid():N}";
             }
             // The PDF page is known only once the PDF is fetched (LoadPdfAsync sets the title then).
-            Title = Sources.GetSourcePaneTitle(sourceType);
+            Title = SourceTypeName;
             CanClose = true;
             // A PDF tab floats into its own window like a book (#419). Everything the float depends on
             // already handles this type: SplitToWindow disposes the live browser before the move,
@@ -205,16 +205,16 @@ namespace CST.Avalonia.ViewModels
         }
 
         /// <summary>
-        /// The tab's title once its PDF has loaded. A book with several editions gets the edition's short name too:
+        /// The tab's title once its PDF has loaded. A book with several editions gets the PDF's year too:
         /// the 2014-2016 and 2024-2025 PDFs have the 1957 file names, so the file name alone doesn't tell the
         /// tabs apart (#1255). <paramref name="bookFilename"/> is null for a PDF opened by its own path.
         /// </summary>
         internal static string LoadedTitle(string pdfName, int pdfPage, string? bookFilename, Sources.SourceType sourceType) =>
             bookFilename != null && Sources.Inst.GetAvailableSources(bookFilename).Count > 1
-                ? $"{pdfName} ({Sources.GetSourceLabel(sourceType)}) - Page {pdfPage}"
+                ? $"{pdfName} ({Sources.GetSourceTabLabel(bookFilename, sourceType)}) - Page {pdfPage}"
                 : $"{pdfName} - Page {pdfPage}";
 
-        public string SourceTypeName => Sources.GetSourcePaneTitle(_sourceType);
+        public string SourceTypeName => Sources.GetSourcePaneTitle(_bookFilename, _sourceType);
 
         /// <summary>The SharePoint path of the PDF this tab shows. Before any load has finished, the one asked
         /// for: by path, or by its book's mapping. Null if neither is known. (#1190)</summary>

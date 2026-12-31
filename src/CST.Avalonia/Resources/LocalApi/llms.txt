@@ -287,9 +287,11 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   `/` or `_Source/` is dropped; a path with a `.` or `..` folder, a `\`, a `:`, a character OneDrive does not
   allow (`" * < > ? |`), or a name ending in a dot or space is refused. Case does not matter for a mapped PDF:
   `pdf` comes back in the mapping's spelling.
-  `source` is `1957`, `2010`, `2014` (the 2014-2016 edition), `2024` (2024-2025), `vri` or `pdf` (the single PDF
-  of a non-canonical text); a book has only some of them. Omit it for the book's
-  first. Give `page` OR `pdfPage`, or neither to open the book's first page. `page` is a book page in the
+  `source` is `1957`, `1960`, `2010`, `2014` (the 2014-2016 edition), `2024` (2024-2025), `vri` or `pdf` (the single PDF
+  of a non-canonical text; the Visuddhimagga books have `1957` or `1960` instead); a book has only some of them.
+  Omit it for the book's first. The Sources menu and the PDF tab show the year a book's own PDF was printed, so a
+  `2014` PDF says 2015, 2016 or 2022, and a `2024` one 2024 or 2025; `source` still takes the names above.
+  Give `page` OR `pdfPage`, or neither to open the book's first page. `page` is a book page in the
   numbering the PDF counts in - Myanmar for almost every book: `120`, `2.0120` (volume 2) or `M2.0120`. Where
   a book numbers each volume from 1, each volume has its own PDF, and the volume picks it: `pdf` names the one
   opened. A bare page number that more than one volume has opens the first, and `note` names the others. A
