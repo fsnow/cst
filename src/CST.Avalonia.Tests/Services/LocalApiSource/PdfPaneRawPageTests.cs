@@ -52,6 +52,19 @@ public class PdfPaneRawPageTests : IDisposable
     }
 
     [Fact]
+    public async Task The_status_text_has_the_year_of_the_book_shown()
+    {
+        // Both books are in the 2024-2025 edition (#1279).
+        var pane = new PdfDisplayViewModel("vin05t.nrf.xml", Sources.SourceType.Burmese2024, printPage: 1,
+            new LocalPdf(_pdf), pdfPage: 2);
+        await pane.Loaded.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal("Burmese 2025 - Page 2", pane.StatusText);
+
+        await pane.Retarget("vin04t.nrf.xml", Sources.SourceType.Burmese2024, 1, 3, null).WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal("Burmese 2024 - Page 3", pane.StatusText);
+    }
+
+    [Fact]
     public async Task A_print_page_goes_through_the_mapping_as_View_Source_does()
     {
         var expected = Sources.Inst.GetSource("s0101m.mul.xml", Sources.SourceType.Burmese1957)!.PdfPageFor(1);

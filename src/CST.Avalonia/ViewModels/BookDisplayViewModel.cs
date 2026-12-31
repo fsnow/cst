@@ -274,7 +274,7 @@ namespace CST.Avalonia.ViewModels
 
             // The Sources menu lists what this book actually has (empty → no Sources button). (#1214)
             foreach (var st in Sources.Inst.GetAvailableSources(_book.FileName))
-                AvailableSources.Add(new SourceButton(st, ShowSourceCommand));
+                AvailableSources.Add(new SourceButton(_book.FileName, st, ShowSourceCommand));
 
             // Subscribe to script changes - reload from source like CST4 does
             this.WhenAnyValue(x => x.BookScript)
@@ -447,8 +447,7 @@ namespace CST.Avalonia.ViewModels
         public ReactiveCommand<Unit, Unit> CopyCommand { get; }
         public ReactiveCommand<Unit, Unit> SelectAllCommand { get; }
         // View Source PDF: one command parameterised by source type. The toolbar's Sources button lists the
-        // sources the book actually has (#1214): canonical Mūla → 1957 and 2010; Aṭṭhakathā/Ṭīkā → 1957 only
-        // (2010 is Mūla-only); Anya (extra-canonical) → its one Myanmar print. (#418)
+        // sources the book actually has (#1214): its rows in Sources.cs. (#418)
         public ReactiveCommand<Sources.SourceType, Unit> ShowSourceCommand { get; }
 
         /// <summary>The items of the toolbar's Sources menu, in display order (may be empty). (#1214)</summary>
@@ -484,10 +483,10 @@ namespace CST.Avalonia.ViewModels
             public Sources.SourceType SourceType { get; }
             public string Label { get; }
             public System.Windows.Input.ICommand? Command { get; }
-            public SourceButton(Sources.SourceType sourceType, System.Windows.Input.ICommand? command = null)
+            public SourceButton(string bookFilename, Sources.SourceType sourceType, System.Windows.Input.ICommand? command = null)
             {
                 SourceType = sourceType;
-                Label = Sources.GetSourceMenuLabel(sourceType);
+                Label = Sources.GetSourceMenuLabel(bookFilename, sourceType);
                 Command = command;
             }
         }

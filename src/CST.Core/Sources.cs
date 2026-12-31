@@ -322,6 +322,68 @@ public class Sources
 	private const string Abh_Patthana4_2010 = "039-Paṭṭhānapāḷi-4.pdf";
 	private const string Abh_Patthana5_2010 = "040-Paṭṭhānapāḷi-5.pdf";
 
+	// ===========================================
+	// Print years
+	// ===========================================
+
+	/// <summary>
+	/// The year each PDF of the 2014-2016 and 2024-2025 editions was printed, by its path: the year the Sources menu
+	/// and the PDF tab show. [fsnow, 2026-12-30] "all the ones that say 2024-2025 or other ranges, I'd like to check
+	/// those dates too and put the exact one". Read from the title pages and the printer's lines (#1279). A PDF added
+	/// to either edition needs its year here.
+	/// </summary>
+	private static readonly Dictionary<string, int> printYears = BuildPrintYears();
+
+	private static Dictionary<string, int> BuildPrintYears()
+	{
+		var years = new Dictionary<string, int>();
+		void Add(int year, string folder, params string[] files)
+		{
+			foreach (var file in files)
+				years.Add($"{folder}/{file}", year);
+		}
+
+		// 2014-2016 edition
+		Add(2015, Burmese2014Vinaya, Vin_Parajika_1957, Vin_Pacittiya_1957, Vin_Culavagga_1957, Vin_Parivara_1957);
+		Add(2022, Burmese2014Vinaya, Vin_Mahavagga_1957);   // a later printing than the rest of its folder
+		Add(2015, Burmese2014Sutta,
+			DN_Silakkhandhavagga_1957, DN_Mahavagga_1957, DN_Pathikavagga_1957,
+			SN_SagathaNidana_1957, SN_KhandhaSalayatana_1957,
+			AN_EkakaCatukka_1957, AN_PancakaSattaka_1957, AN_AtthakaEkadasaka_1957,
+			KN_VimanavattuTherigatha_1957, KN_Patisambhidamagga_1957);
+		// Majjhimapannasa has two title pages, 2014 (PDF 6) and 2016 (PDF 481), and a printer's line of 18-2-2016
+		// (PDF 480). [fsnow, 2026-12-30] "Let's say 2016"
+		Add(2016, Burmese2014Sutta,
+			MN_Mulapannasa_1957, MN_Majjhimapannasa_1957, MN_Uparipannasa_1957, SN_Mahavagga_1957,
+			KN_KhuddakaSuttanipata_1957, KN_Apadana1_1957, KN_Apadana2Buddhavamsa_1957, KN_Jataka1_1957, KN_Jataka2_1957,
+			KN_Mahaniddesa_1957, KN_Culaniddesa_1957, KN_NettiPetakopadesa_1957, KN_Milindapanha_1957);
+		Add(2015, Burmese2014Abhidhamma,
+			Abh_Dhammasangani_1957, Abh_Vibhanga_1957, Abh_DhatukathaPuggalapannatti_1957, Abh_Kathavatthu_1957,
+			Abh_Yamaka1_1957, Abh_Yamaka2_1957, Abh_Yamaka3_1957,
+			Abh_Patthana1_1957, Abh_Patthana2_1957, Abh_Patthana3_1957, Abh_Patthana4_1957, Abh_Patthana5_1957);
+
+		// 2024-2025 edition
+		Add(2024, Burmese2024Atthakatha,
+			Att_Vin_Parajika1_1957, Att_Vin_Parajika2_1957, Att_Vin_Pacittiyadi_1957, Att_Vin_Culavagga_1957, Tik_Vin_Kankhavitarani_1957,
+			Att_DN_Silakkhandhavagga_1957, Att_DN_Mahavagga_1957, Att_DN_Pathikavagga_1957,
+			Att_MN_Mulapannasa1_1957, Att_MN_Mulapannasa2_1957, Att_MN_Majjhimapannasa_1957, Att_MN_Uparipannasa_1957,
+			Att_SN_Sagathavagga_1957, Att_SN_NidanaKhandha_1957, Att_SN_SalayatanaMaha_1957,
+			Att_AN_Ekakanipata_1957, Att_AN_DukaTikaCatukka_1957, Att_AN_Pancakanipata_1957,
+			Att_KN_Khuddakapatha_1957, Att_KN_Dhammapada1_1957, Att_KN_Dhammapada2_1957, Att_KN_Udana_1957, Att_KN_Itivuttaka_1957,
+			Att_KN_Jataka1_1957, Att_KN_Jataka2_1957, Att_KN_Jataka3_1957, Att_KN_Jataka7_1957,
+			Att_KN_Patisambhida1_1957, Att_KN_Patisambhida2_1957,
+			Att_Abh_Dhammasangani_1957, Att_Abh_Vibhanga_1957, Att_Abh_Pancappakarana_1957);
+		Add(2025, Burmese2024Atthakatha,
+			Tik_Vin_Vinayasangaha_1957,
+			Att_KN_Suttanipata1_1957, Att_KN_Suttanipata2_1957, Att_KN_Vimanavatthu_1957, Att_KN_Petavatthu_1957,
+			Att_KN_Theragatha1_1957, Att_KN_Theragatha2_1957, Att_KN_Therigatha_1957,
+			Att_KN_Apadana1_1957, Att_KN_Apadana2_1957, Att_KN_Buddhavamsa_1957, Att_KN_Cariyapitaka_1957,
+			Att_KN_Jataka4_1957, Att_KN_Jataka5_1957, Att_KN_Jataka6_1957,
+			Att_KN_Mahaniddesa_1957, Att_KN_CulaniddesaNetti_1957,
+			Att_Visuddhimagga1_2024, Att_Visuddhimagga2_2024);
+		return years;
+	}
+
 	private Sources()
 	{
 		sourcesMap = new Dictionary<string, Dictionary<SourceType, Source>>();
@@ -738,7 +800,7 @@ public class Sources
 		addSource("vin04t.nrf.xml", SourceType.Burmese2024, 19, $"{Burmese2024Atthakatha}/{Tik_Vin_Kankhavitarani_1957}");
 		addSource("vin05t.nrf.xml", SourceType.Burmese2024, 5, $"{Burmese2024Atthakatha}/{Tik_Vin_Vinayasangaha_1957}");
 
-		// --- Visuddhimagga (an Anya PDF otherwise) ---
+		// --- Visuddhimagga (its 1957 PDF is in the Anya folder) ---
 		addSource("e0101n.mul.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_Visuddhimagga1_2024}");
 		addSource("e0102n.mul.xml", SourceType.Burmese2024, 7, $"{Burmese2024Atthakatha}/{Att_Visuddhimagga2_2024}");
 
@@ -842,11 +904,12 @@ public class Sources
 		// --- Visuddhimagga ---
 		// e0101n and e0102n are Mula (root text), e0103n and e0104n are Mahatika (sub-commentary)
 		// e0105n is the Nidanakatha (introduction/origin story)
-		addSource("e0101n.mul.xml", SourceType.BurmeseAnya, 7, $"{BurmeseAnyaVisuddhimagga}/{Anya_Visuddhimagga1}");
-		addSource("e0102n.mul.xml", SourceType.BurmeseAnya, 6, $"{BurmeseAnyaVisuddhimagga}/{Anya_Visuddhimagga2}");
-		addSource("e0103n.att.xml", SourceType.BurmeseAnya, 8, $"{BurmeseAnyaVisuddhimagga}/{Anya_VisuddhimaggaMahatika1}");
-		addSource("e0104n.att.xml", SourceType.BurmeseAnya, 8, $"{BurmeseAnyaVisuddhimagga}/{Anya_VisuddhimaggaMahatika2}");
-		addSource("e0105n.nrf.xml", SourceType.BurmeseAnya, 2, $"{BurmeseAnyaVisuddhimagga}/{Anya_VisuddhimaggaNidanakatha}");
+		// Each scan is listed under the year it was printed, read from its printer's line or title page (#1279).
+		addSource("e0101n.mul.xml", SourceType.Burmese1957, 7, $"{BurmeseAnyaVisuddhimagga}/{Anya_Visuddhimagga1}");
+		addSource("e0102n.mul.xml", SourceType.Burmese1957, 6, $"{BurmeseAnyaVisuddhimagga}/{Anya_Visuddhimagga2}");
+		addSource("e0103n.att.xml", SourceType.Burmese1960, 8, $"{BurmeseAnyaVisuddhimagga}/{Anya_VisuddhimaggaMahatika1}");
+		addSource("e0104n.att.xml", SourceType.Burmese1960, 8, $"{BurmeseAnyaVisuddhimagga}/{Anya_VisuddhimaggaMahatika2}");
+		addSource("e0105n.nrf.xml", SourceType.Burmese1960, 2, $"{BurmeseAnyaVisuddhimagga}/{Anya_VisuddhimaggaNidanakatha}");
 
 		// --- Anya groups 2–9 (#418) ---
 		// PATHS are mapped here. START PAGES come from inspecting each scan — a person opening the PDF and
@@ -1465,10 +1528,12 @@ public class Sources
 	public enum SourceType
 	{
 		Burmese1957,
+		// The Visuddhimagga ṭīkā and nidānakathā, printed in 1960 and kept in the Anya folder (#1279)
+		Burmese1960,
 		Burmese2010,
 		VriPrint,
-		// Anya (extra-canonical) texts have a single Burmese source set that is NOT split into dated
-		// editions (see _Source/01 - Burmese-CST/Anya, a sibling of the dated editions' folders). (#418)
+		// The one PDF of an Anya (extra-canonical) text, in _Source/01 - Burmese-CST/Anya, a sibling of the dated
+		// editions' folders (#418). The Visuddhimagga PDFs there are listed by year instead (#1279).
 		BurmeseAnya,
 		Burmese2014,
 		Burmese2024
@@ -1477,7 +1542,8 @@ public class Sources
 	/// <summary>
 	/// An edition's names. <paramref name="Label"/> is the short name, which the Local API takes in lower case;
 	/// <paramref name="MenuLabel"/> is its item in the book toolbar's Sources menu; <paramref name="PaneTitle"/> is
-	/// the PDF pane's title before its PDF loads.
+	/// the PDF pane's title before its PDF loads. In an edition printed over several years, a book shows its own PDF's
+	/// year instead (<see cref="printYears"/>).
 	/// </summary>
 	private sealed record Edition(SourceType Type, string Label, string MenuLabel, string PaneTitle);
 
@@ -1491,6 +1557,7 @@ public class Sources
 	private static readonly Edition[] editions =
 	{
 		new(SourceType.Burmese1957, "1957", "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 1957"),
+		new(SourceType.Burmese1960, "1960", "1960 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 1960"),
 		new(SourceType.Burmese2010, "2010", "2010 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 2010"),
 		new(SourceType.Burmese2014, "2014", "2014-2016 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 2014-2016"),
 		new(SourceType.Burmese2024, "2024", "2024-2025 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "Burmese 2024-2025"),
@@ -1520,14 +1587,31 @@ public class Sources
 		return result;
 	}
 
-	/// <summary>The source's name in the book toolbar's Sources menu (#1214).</summary>
-	public static string GetSourceMenuLabel(SourceType sourceType) => EditionOf(sourceType).MenuLabel;
+	/// <summary>
+	/// The source's name in the book toolbar's Sources menu (#1214): the edition's, or for a PDF with a year of its
+	/// own (<see cref="Source.PrintYear"/>), that year's. (#1279)
+	/// </summary>
+	public static string GetSourceMenuLabel(string filename, SourceType sourceType) =>
+		PrintYearOf(filename, sourceType) is int year
+			? $"{year} Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)"
+			: EditionOf(sourceType).MenuLabel;
+
+	/// <summary>
+	/// The source's short name in a PDF tab's title: its print year, or the edition's short name. The local API's
+	/// name for the source is <see cref="GetSourceLabel"/>. (#1279)
+	/// </summary>
+	public static string GetSourceTabLabel(string filename, SourceType sourceType) =>
+		PrintYearOf(filename, sourceType)?.ToString() ?? GetSourceLabel(sourceType);
+
+	// A book's volumes are all of one year, so the first PDF's year is the book's.
+	private static int? PrintYearOf(string filename, SourceType sourceType) => Inst.GetSource(filename, sourceType)?.PrintYear;
 
 	/// <summary>Short name for a source type ("1957", "PDF"): the Local API's source names, there in lower case.</summary>
 	public static string GetSourceLabel(SourceType sourceType) => EditionOf(sourceType).Label;
 
-	/// <summary>The PDF pane's title for a source type, until the PDF's own name is known.</summary>
-	public static string GetSourcePaneTitle(SourceType sourceType) => EditionOf(sourceType).PaneTitle;
+	/// <summary>The PDF pane's title for a book's source, until the PDF's own name is known.</summary>
+	public static string GetSourcePaneTitle(string filename, SourceType sourceType) =>
+		PrintYearOf(filename, sourceType) is int year ? $"Burmese {year}" : EditionOf(sourceType).PaneTitle;
 
 	/// <summary>The source type with this short name, in any case, or null.</summary>
 	public static SourceType? FindSourceType(string label) =>
@@ -1555,6 +1639,12 @@ public class Sources
 		public string Path { get; set; }
 
 		public SourceType SourceType { get; set; }
+
+		/// <summary>
+		/// The year this PDF was printed, for an edition printed over several years; null for the others, whose name
+		/// has the year. (#1279)
+		/// </summary>
+		public int? PrintYear => printYears.TryGetValue(Path, out var year) ? year : null;
 
 		/// <summary>
 		/// The page numbering whose page numbers are this PDF's printed pages: what <see cref="PageStart"/>,

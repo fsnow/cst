@@ -29,7 +29,7 @@ public class SourcesMenuTests
             new[] { Sources.SourceType.Burmese1957, Sources.SourceType.Burmese2010, Sources.SourceType.Burmese2014 },
             vm.AvailableSources.Select(s => s.SourceType));
         Assert.Equal(
-            new[] { "1957 Chaṭṭha Saṅgāyana (Myanmar)", "2010 Chaṭṭha Saṅgāyana (Myanmar)", "2014-2016 Chaṭṭha Saṅgāyana (Myanmar)" },
+            new[] { "1957 Chaṭṭha Saṅgāyana (Myanmar)", "2010 Chaṭṭha Saṅgāyana (Myanmar)", "2015 Chaṭṭha Saṅgāyana (Myanmar)" },
             vm.AvailableSources.Select(s => s.Label));
         Assert.All(vm.AvailableSources, s => Assert.Same(vm.ShowSourceCommand, s.Command));
     }
@@ -43,6 +43,22 @@ public class SourcesMenuTests
         var item = Assert.Single(vm.AvailableSources);
         Assert.Equal(Sources.SourceType.BurmeseAnya, item.SourceType);
         Assert.Equal("Myanmar print", item.Label);
+    }
+
+    [Theory]
+    [InlineData("e0101n.mul.xml", 7, "1. Visuddhimagga-1.pdf", "1957", "2025")]
+    [InlineData("e0102n.mul.xml", 6, "2. Visuddhimagga-2.pdf", "1957", "2025")]
+    [InlineData("e0103n.att.xml", 8, "3. Visuddhimagga-Mahāṭīkā-1.pdf", "1960")]
+    [InlineData("e0104n.att.xml", 8, "4. Visuddhimagga-Mahāṭīkā-2.pdf", "1960")]
+    [InlineData("e0105n.nrf.xml", 2, "5. Visuddhimagga-Nidānakathā.pdf", "1960")]
+    public void A_Visuddhimagga_book_lists_its_older_print_first_by_year(string file, int startPage, string pdf, params string[] years)
+    {
+        var vm = Open(file);
+
+        Assert.Equal(years.Select(y => y + " Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)"), vm.AvailableSources.Select(s => s.Label));
+        var older = Sources.Inst.GetSource(file, vm.AvailableSources[0].SourceType)!;
+        Assert.Equal("01 - Burmese-CST/Anya/1. Visuddhimagga/" + pdf, older.Path);
+        Assert.Equal(startPage, older.PageStart);
     }
 
     [Fact]
@@ -60,7 +76,7 @@ public class SourcesMenuTests
         var vm = Open("s0103a.att.xml");
 
         Assert.Equal(
-            new[] { "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "2024-2025 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)" },
+            new[] { "1957 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", "2024 Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)" },
             vm.AvailableSources.Select(s => s.Label));
 
         // Read from the PDF's text layer (2026-12-22): print 1 is PDF 10, print 251, the book's last page, PDF 260.
@@ -75,12 +91,15 @@ public class SourcesMenuTests
         // The 1957 and 2024 PDFs have the same file name (#1255).
         Assert.Equal("x (1957) - Page 9", PdfDisplayViewModel.LoadedTitle("x", 9, "s0103a.att.xml", Sources.SourceType.Burmese1957));
         Assert.Equal("x (2024) - Page 10", PdfDisplayViewModel.LoadedTitle("x", 10, "s0103a.att.xml", Sources.SourceType.Burmese2024));
+        // The PDF's own year, not the edition's short name (#1279).
+        Assert.Equal("x (2025) - Page 5", PdfDisplayViewModel.LoadedTitle("x", 5, "vin05t.nrf.xml", Sources.SourceType.Burmese2024));
         Assert.Equal("x - Page 2", PdfDisplayViewModel.LoadedTitle("x", 2, "e0704n.nrf.xml", Sources.SourceType.BurmeseAnya));
         Assert.Equal("x - Page 2", PdfDisplayViewModel.LoadedTitle("x", 2, null, Sources.SourceType.Burmese1957));
     }
 
     [Theory]
     [InlineData(Sources.SourceType.Burmese1957, "01 - Burmese-CST/1957 edition/")]
+    [InlineData(Sources.SourceType.Burmese1960, "01 - Burmese-CST/Anya/1. Visuddhimagga/")]
     [InlineData(Sources.SourceType.Burmese2010, "01 - Burmese-CST/2010 edition/")]
     [InlineData(Sources.SourceType.Burmese2014, "01 - Burmese-CST/2014-2016 edition/")]
     [InlineData(Sources.SourceType.Burmese2024, "01 - Burmese-CST/2024-2025 edition/")]
@@ -92,7 +111,10 @@ public class SourcesMenuTests
             .Select(b => (b.FileName, Source: Sources.Inst.GetSource(b.FileName, edition)))
             .Where(x => x.Source != null)
             .SelectMany(x => x.Source!.AllPdfs.Select(p => (x.FileName, p.Path)))
-            .Where(x => !x.Path.StartsWith(folder, System.StringComparison.Ordinal));
+            .Where(x => !x.Path.StartsWith(folder, System.StringComparison.Ordinal))
+            // The 1957 Visuddhimagga is in the Anya folder (#1279).
+            .Where(x => !(edition == Sources.SourceType.Burmese1957 && x.FileName is "e0101n.mul.xml" or "e0102n.mul.xml"
+                && x.Path.StartsWith("01 - Burmese-CST/Anya/1. Visuddhimagga/", System.StringComparison.Ordinal)));
 
         Assert.Empty(wrong);
     }
@@ -124,6 +146,71 @@ public class SourcesMenuTests
             .Select(p => p.Path).Distinct().Count());
     }
 
+    [Theory]
+    [InlineData("vin02m2.mul.xml", Sources.SourceType.Burmese2014, 2022)]
+    [InlineData("s0103m.mul.xml", Sources.SourceType.Burmese2014, 2015)]
+    [InlineData("s0202m.mul.xml", Sources.SourceType.Burmese2014, 2016)]   // two title pages, 2014 and 2016
+    [InlineData("abh03m11.mul.xml", Sources.SourceType.Burmese2014, 2015)]
+    [InlineData("vin01a.att.xml", Sources.SourceType.Burmese2024, 2024)]
+    [InlineData("s0513a3.att.xml", Sources.SourceType.Burmese2024, 2024)]
+    [InlineData("s0513a4.att.xml", Sources.SourceType.Burmese2024, 2025)]
+    [InlineData("s0514a3.att.xml", Sources.SourceType.Burmese2024, 2024)]
+    public void A_PDF_of_an_edition_printed_over_several_years_shows_its_own_year(string file, Sources.SourceType edition, int year)
+    {
+        // Read from the title pages and printer's lines (#1279).
+        Assert.Equal($"{year} Cha\u1E6D\u1E6Dha Sa\u1E45g\u0101yana (Myanmar)", Sources.GetSourceMenuLabel(file, edition));
+        Assert.Equal(year.ToString(), Sources.GetSourceTabLabel(file, edition));
+        Assert.Equal($"Burmese {year}", Sources.GetSourcePaneTitle(file, edition));
+    }
+
+    [Fact]
+    public void Every_PDF_of_an_edition_printed_over_several_years_has_a_year()
+    {
+        static string Years(Sources.SourceType edition) => string.Join(", ", Books.Inst
+            .Select(b => Sources.Inst.GetSource(b.FileName, edition)).Where(s => s != null)
+            .SelectMany(s => s!.AllPdfs).DistinctBy(p => p.Path)
+            .GroupBy(p => p.PrintYear).OrderBy(g => g.Key).Select(g => $"{g.Key?.ToString() ?? "none"}: {g.Count()}"));
+
+        Assert.Equal("2015: 26, 2016: 13, 2022: 1", Years(Sources.SourceType.Burmese2014));
+        Assert.Equal("2024: 32, 2025: 19", Years(Sources.SourceType.Burmese2024));
+    }
+
+    [Theory]
+    // With the totals above, naming the smaller groups pins every PDF's year.
+    [InlineData(Sources.SourceType.Burmese2014, 2022, "Mahāvaggapāḷi")]
+    [InlineData(Sources.SourceType.Burmese2014, 2016,
+        "Mūlapaṇṇāsapāḷi", "Majjhimapaṇṇāsapāḷi", "Uparipaṇṇāsapāḷi", "Mahāvaggasaṃyuttapāḷi",
+        "Khuddakapāṭha-Dhammapada-Udāna-Itivuttaka-Suttanipātapāḷi", "Apadānapāḷi–1",
+        "Apadānapāḷi–2- Buddhavaṃsa- Cariyāpiṭakapāḷi", "Jātakapāḷi-1", "Jātakapāḷi-2", "Mahāniddesapāḷi",
+        "Cūḷaniddesapāḷi", "Netti-Peṭakopadesapāḷi", "Milindapañhapāḷi")]
+    [InlineData(Sources.SourceType.Burmese2024, 2025,
+        "Vinayasaṅgahaṭṭhakathā", "Suttanipāta-aṭṭhakathā - 1", "Suttanipāta-aṭṭhakathā - 2", "Vimānavatthu-aṭṭhakathā",
+        "Petavatthu-aṭṭhakathā", "Theragāthā-aṭṭhakathā-1", "Theragāthā-aṭṭhakathā-2", "Therīgāthā-aṭṭhakathā",
+        "Apadāna-aṭṭhakathā-1", "Apadāna-aṭṭhakathā-2", "Buddhavaṃsa-aṭṭhakathā", "Cariyāpiṭaka-aṭṭhakathā",
+        "Jātaka-aṭṭhakathā-4", "Jātaka-aṭṭhakathā-5", "Jātaka-aṭṭhakathā-6", "Mahāniddesa-aṭṭhakathā",
+        "Cūḷaniddesa-aṭṭhakathā Netti-aṭṭhakathā", "Visuddhimagga-1", "Visuddhimagga-2")]
+    public void The_PDFs_of_a_year_are_the_ones_whose_title_page_or_printers_line_has_it(
+        Sources.SourceType edition, int year, params string[] pdfs)
+    {
+        var found = Books.Inst
+            .Select(b => Sources.Inst.GetSource(b.FileName, edition)).Where(s => s != null)
+            .SelectMany(s => s!.AllPdfs).Where(p => p.PrintYear == year)
+            .Select(p => p.Path).Distinct().Select(p => System.IO.Path.GetFileNameWithoutExtension(p));
+
+        Assert.Equal(pdfs.OrderBy(p => p, System.StringComparer.Ordinal), found.OrderBy(p => p, System.StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void The_volumes_of_a_book_are_of_one_year()
+    {
+        // The menu has one item for all of them, so it can show only one year (#1279).
+        Assert.All(Books.Inst, b => Assert.All(Sources.AllSourceTypes, t =>
+        {
+            if (Sources.Inst.GetSource(b.FileName, t) is { } source)
+                Assert.Single(source.AllPdfs.Select(p => p.PrintYear).Distinct());
+        }));
+    }
+
     [Fact]
     public void Every_edition_has_one_row_in_the_table()
     {
@@ -131,15 +218,15 @@ public class SourcesMenuTests
         Assert.Equal(
             new[]
             {
-                Sources.SourceType.Burmese1957, Sources.SourceType.Burmese2010, Sources.SourceType.Burmese2014,
-                Sources.SourceType.Burmese2024, Sources.SourceType.VriPrint, Sources.SourceType.BurmeseAnya,
+                Sources.SourceType.Burmese1957, Sources.SourceType.Burmese1960, Sources.SourceType.Burmese2010,
+                Sources.SourceType.Burmese2014, Sources.SourceType.Burmese2024, Sources.SourceType.VriPrint, Sources.SourceType.BurmeseAnya,
             },
             Sources.AllSourceTypes);
         Assert.Equal(System.Enum.GetValues<Sources.SourceType>().OrderBy(t => t), Sources.AllSourceTypes.OrderBy(t => t));
         Assert.All(Sources.AllSourceTypes, t =>
         {
-            Assert.False(string.IsNullOrWhiteSpace(Sources.GetSourceMenuLabel(t)));
-            Assert.False(string.IsNullOrWhiteSpace(Sources.GetSourcePaneTitle(t)));
+            Assert.False(string.IsNullOrWhiteSpace(Sources.GetSourceMenuLabel(string.Empty, t)));
+            Assert.False(string.IsNullOrWhiteSpace(Sources.GetSourcePaneTitle(string.Empty, t)));
             // A short name finds its own edition, so no two editions share one.
             Assert.Equal(t, Sources.FindSourceType(Sources.GetSourceLabel(t).ToLowerInvariant()));
         });
@@ -175,5 +262,7 @@ public class SourcesMenuTests
         Assert.Equal("1957", Sources.GetSourceLabel(Sources.SourceType.Burmese1957));
         Assert.Equal("2010", Sources.GetSourceLabel(Sources.SourceType.Burmese2010));
         Assert.Equal("PDF", Sources.GetSourceLabel(Sources.SourceType.BurmeseAnya));
+        Assert.Equal("2014", Sources.GetSourceLabel(Sources.SourceType.Burmese2014));
+        Assert.Equal("2024", Sources.GetSourceLabel(Sources.SourceType.Burmese2024));
     }
 }
