@@ -892,20 +892,35 @@ public class SearchService : ISearchService
         return results;
     }
 
-    // The literal prefix of a start-anchored regex: the run of non-metacharacter chars immediately after a
-    // leading '^'. Returns "" if the pattern isn't start-anchored or has no literal prefix (=> full scan).
+    // The literal prefix of a start-anchored regex: the letters after the leading '^' that every match must start
+    // with. Returns "" (=> full scan) if there are none, or if an alternative outside a group need not start there.
     private static string StartAnchoredLiteralPrefix(string pattern)
     {
-        if (pattern.Length < 2 || pattern[0] != '^')
+        // A comment can stand between a letter and its quantifier, and can hold a parenthesis.
+        if (pattern.Length < 2 || pattern[0] != '^' || pattern.Contains("(?#") || HasTopLevelAlternative(pattern))
             return string.Empty;
         const string meta = "\\.*+?()[]{}|^$";
-        var sb = new StringBuilder();
-        for (int i = 1; i < pattern.Length; i++)
+        int end = 1;
+        while (end < pattern.Length && meta.IndexOf(pattern[end]) < 0) end++;
+        // The letter before one of these may be absent: ^ab?c also matches "ac". (#1281)
+        if (end > 1 && end < pattern.Length && pattern[end] is '?' or '*' or '{') end--;
+        return pattern.Substring(1, Math.Max(0, end - 1));
+    }
+
+    // Whether the pattern may have a '|' outside a group, as in ^a|b. Escapes and character classes can hold a
+    // parenthesis that is not a group's, so with either of them any '|' counts.
+    private static bool HasTopLevelAlternative(string pattern)
+    {
+        if (pattern.IndexOf('|') < 0) return false;
+        if (pattern.IndexOfAny(new[] { '\\', '[' }) >= 0) return true;
+        int depth = 0;
+        foreach (char c in pattern)
         {
-            if (meta.IndexOf(pattern[i]) >= 0) break;
-            sb.Append(pattern[i]);
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == '|' && depth == 0) return true;
         }
-        return sb.ToString();
+        return false;
     }
 
     public async Task<List<string>> GetAllTermsAsync(string prefix = "", int limit = 100, CancellationToken cancellationToken = default)
