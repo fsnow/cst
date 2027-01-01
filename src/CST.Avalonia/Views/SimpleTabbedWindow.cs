@@ -15,6 +15,7 @@ using CST.Avalonia.Models;
 using CST.Avalonia.Input;
 using CST;
 using CST.Conversion;
+using CST.Lexicon;
 using Serilog;
 using Microsoft.Extensions.DependencyInjection;
 using WebViewControl;
@@ -1323,18 +1324,19 @@ public partial class SimpleTabbedWindow : Window
     }
 
     // Reduce a selection to a single lookup word: first whitespace-delimited token, minus surrounding
-    // punctuation (incl. Devanagari dandas) the dictionary wouldn't match.
-    private static string ExtractLookupWord(string? selection)
+    // punctuation (incl. Devanagari dandas) the dictionary wouldn't match, and minus every quote mark: the
+    // corpus writes closing ones inside words too (#1183).
+    internal static string ExtractLookupWord(string? selection)
     {
         if (string.IsNullOrWhiteSpace(selection))
             return "";
-        var s = selection.Trim();
+        var s = LexiconKey.StripQuotes(selection).Trim();
         int i = 0;
         while (i < s.Length && !char.IsWhiteSpace(s[i]))
             i++;
         s = s.Substring(0, i);
         // \u0964 / \u0965 are the Devanagari danda / double danda (escaped per the no-literal-glyphs rule).
-        return s.Trim().Trim('.', ',', ';', ':', '!', '?', '"', '\'', '(', ')', '\u0964', '\u0965');
+        return s.Trim().Trim('.', ',', ';', ':', '!', '?', '(', ')', '\u0964', '\u0965');
     }
 
     // View Source (Cmd+E = the book's first source, Cmd+Shift+E = its second) as app-level native-menu shortcuts, so they work

@@ -312,6 +312,12 @@ namespace CST.Avalonia.Tests.Services
             await _service.BuildIndexAsync(new SynchronousProgress<IndexingProgress>(_ => { }));
 
             Assert.True(IndexIpeStamp.IsCurrent(_testIndexDir));
+
+            // A second build with nothing to do, as at a startup that updated the texts, doesn't hide the first.
+            Assert.True(_service.HasIndexedBooks);
+            _mockXmlFileDatesService.Setup(x => x.GetChangedBooksAsync()).ReturnsAsync(new List<int>());
+            await _service.BuildIndexAsync(new SynchronousProgress<IndexingProgress>(_ => { }));
+            Assert.True(_service.HasIndexedBooks);
         }
 
         [Fact]

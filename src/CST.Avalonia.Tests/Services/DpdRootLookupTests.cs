@@ -97,6 +97,14 @@ public sealed class DpdRootLookupTests : IDisposable
         DpdDictionarySource s, string q, Script script = Script.Latin, int max = 25) =>
         s.LookupAsync(new DictionaryRequest("dpd", q, script, max));
 
+    [Fact]
+    public async Task A_word_copied_with_its_quotes_finds_its_entry()
+    {
+        // (#1183)
+        Assert.Equal("maññati", Assert.Single(await Look(Dpd(), "\u2018maññati\u2019")).Headword);
+        Assert.Equal("maññati", Assert.Single(await Look(Dpd(), "mañña\u201Dti")).Headword);
+    }
+
     // ---- provider ----
 
     [Fact]

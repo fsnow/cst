@@ -7,8 +7,8 @@ using Xunit;
 namespace CST.Avalonia.Tests.Services;
 
 /// <summary>
-/// The search index records which IPE version built it, so an index from an older IPE is rebuilt instead of
-/// silently missing (#1049).
+/// The search index records which IPE and tokenizer versions built it, so an older index is rebuilt instead of
+/// silently missing (#1049, #1172).
 /// </summary>
 public class IndexIpeStampTests : IDisposable
 {
@@ -27,11 +27,19 @@ public class IndexIpeStampTests : IDisposable
         Assert.False(IndexIpeStamp.IsCurrent(_dir));
     }
 
-    [Fact]
-    public void AnOlderVersion_IsNotCurrent()
+    public static object[][] OlderStamps => new[]
+    {
+        new object[] { IpeVersion.Current.ToString() },   // Beta 9 to 11: the IPE version alone (#1172)
+        new object[] { $"{IpeVersion.Current}.{DevaXmlTokenizer.Version - 1}" },
+        new object[] { $"{IpeVersion.Current - 1}.{DevaXmlTokenizer.Version}" },
+    };
+
+    [Theory]
+    [MemberData(nameof(OlderStamps))]
+    public void AnOlderVersion_IsNotCurrent(string stamp)
     {
         Directory.CreateDirectory(_dir);
-        File.WriteAllText(Path.Combine(_dir, IndexIpeStamp.FileName), (IpeVersion.Current - 1).ToString());
+        File.WriteAllText(Path.Combine(_dir, IndexIpeStamp.FileName), stamp);
         Assert.False(IndexIpeStamp.IsCurrent(_dir));
     }
 

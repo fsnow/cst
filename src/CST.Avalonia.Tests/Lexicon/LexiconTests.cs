@@ -136,6 +136,7 @@ namespace CST.Avalonia.Tests.Lexicon
         {
             var lex = Build(new RawEntry("Sāvatthī", "<p>A city.</p>"));
             Assert.Single(lex.Lookup("sāvatthī"));
+            Assert.Single(lex.Lookup("\u2018\u2018sāvatthī\u2019\u2019"));   // copied with its quotes (#1183)
             Assert.Single(lex.Lookup("SĀVATTHĪ"));
             Assert.Single(lex.Lookup("Sāvatthī"));
             // Devanagari of the same word resolves to the same IPE key.

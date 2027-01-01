@@ -224,6 +224,19 @@ public class DictionaryServiceTests : IDisposable
         Assert.Contains("the teaching", r[0].Meaning);
     }
 
+    [Theory]
+    [InlineData("\u201Cdhamma")]
+    [InlineData("dha\u2019\u2019mma")]
+    [InlineData("\u2018dhamma\u201D")]
+    [InlineData("'dhamma\"")]
+    public async Task Lookup_QuotesCopiedWithTheWord_StillMatches(string query)
+    {
+        // A word copied from a book can hold the quotes around it, and a closing one inside it. (#1183)
+        WriteLang("en", "d.txt", "dhamma", "<p>x</p>");
+
+        Assert.Single(await Service().LookupAsync("en", query));
+    }
+
     [Fact]
     public async Task Lookup_RepeatedHeadword_MergesDefinitions()
     {

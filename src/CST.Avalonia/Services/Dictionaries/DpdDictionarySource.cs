@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using CST.Avalonia.Search;
 using CST.Conversion;
 using CST.Lemma;
+using CST.Lexicon;
 using CST.Tools;
 
 namespace CST.Avalonia.Services.Dictionaries
@@ -62,9 +63,9 @@ namespace CST.Avalonia.Services.Dictionaries
             if (!_lemma.IsAvailable || string.IsNullOrWhiteSpace(request.Query))
                 return Array.Empty<DictionaryEntry>();
 
-            // Query normalization mirrors DictionaryService: strip zero-width joiners, lower-case, NFC; any script
+            // Query normalization mirrors DictionaryService: strip quotes and zero-width joiners, lower-case, NFC; any script
             // → IPE → IAST (DPD's storage script).
-            var normalized = MultiWordSearch.StripJoiners(request.Query).ToLowerInvariant().Normalize(NormalizationForm.FormC);
+            var normalized = MultiWordSearch.StripJoiners(LexiconKey.StripQuotes(request.Query)).ToLowerInvariant().Normalize(NormalizationForm.FormC);
             string ipe = Any2Ipe.Convert(normalized);
             string iast = ScriptConverter.Convert(ipe, Script.Ipe, Script.Latin);
 
