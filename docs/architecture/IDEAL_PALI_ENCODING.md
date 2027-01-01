@@ -63,7 +63,7 @@ IPE packs the alphabet into consecutive code points, skipping only `U+00D7` (the
 - **Version 1** (2007): the Pāli alphabet, `U+00C0`–`U+00E9`.
 - **Version 2** (#1049, 2026-10): adds visarga, vocalic r, ai, au and the palatal and retroflex sibilants, which the corpus's Sanskrit needs (#1046). [fsnow, 2026-10-13] "IPE needs to be modified to support them (in correct alphabetical order)". The order was proposed by the agent and agreed by fsnow: visarga after niggahīta; vocalic r after ū; ai after e; au after o; the two sibilants between v and s.
 
-The version is `IpeVersion.Current` in `src/CST.Core/Conversion/IpeVersion.cs`. The search index is the only place that stores IPE. It records the version that built it in an `ipe-version` file in the index directory, and the app deletes and rebuilds an index whose stamp is missing or different (`IndexIpeStamp`, `IndexingService.BuildIndexAsync`). The dictionaries and DPD data store Latin or IAST and convert to IPE at lookup time, so they need no rebuild.
+The version is `IpeVersion.Current` in `src/CST.Core/Conversion/IpeVersion.cs`. The search index is the only place that stores IPE. It records the version that built it, with the tokenizer's own version (`DevaXmlTokenizer.Version`, #1172), in an `ipe-version` file in the index directory, and the app deletes and rebuilds an index whose stamp is missing or different (`IndexIpeStamp`, `IndexingService.BuildIndexAsync`). The dictionaries and DPD data store Latin or IAST and convert to IPE at lookup time, so they need no rebuild.
 
 Two display decisions came with version 2 (fsnow, 2026-10-13):
 - **Latin ai/au.** "Keep Pāli as is": Latin writes the diphthongs as `ai`/`au`, and typed Latin `ai`/`au` keeps meaning the Pāli vowel hiatus *a + i* / *a + u*.

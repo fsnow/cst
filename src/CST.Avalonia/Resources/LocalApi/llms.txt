@@ -106,6 +106,10 @@ This document is served WITHOUT authentication. Every other endpoint requires a 
   length-bounded anchored regex like `^dhamm.{1,6}$` catches a stem's inflectional endings while
   EXCLUDING longer sandhi compounds - `.{1,6}` allows 1-6 trailing chars, `$` stops it running into the
   next word.
+  HYPHENS AND CURLY QUOTES: the text has both inside words (a hyphenated compound, a closing quote before `ti`).
+  Search ignores them, and ignores a straight apostrophe in a query. Such a word is ONE token without them, and a
+  query matches with or without them. But leave them out of a regex, and mark a phrase with straight quotes:
+  curly ones are dropped.
   MODE MATTERS: `*`/`?` expand ONLY with `mode:"Wildcard"`, and regex patterns ONLY with `mode:"Regex"`; in
   the default `Exact` mode those characters are LITERAL and match nothing (the response `note` flags this).
   PROXIMITY: a multi-word `query` (space-separated) plus `proximityDistance` finds those words co-occurring

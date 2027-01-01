@@ -9,7 +9,7 @@ namespace CST.Lexicon
     /// Turns a published headword into its canonical IPE lookup key, and splits off a homonym marker — the
     /// SINGLE place that logic lives, so a lexicon built by the converter and a query typed at runtime can
     /// never disagree on how text becomes a key. The runtime query path (DictionaryService) does
-    /// <c>StripJoiners → ToLowerInvariant → NFC → Any2Ipe</c>; a headword does the same, after first removing
+    /// <c>StripQuotes → StripJoiners → ToLowerInvariant → NFC → Any2Ipe</c>; a headword does the same, after first removing
     /// the things a query never carries (HTML tags, a trailing homonym number).
     /// </summary>
     public static class LexiconKey
@@ -17,6 +17,18 @@ namespace CST.Lexicon
         // Zero-width joiner / non-joiner: Any2Ipe classifies them Unknown and passes them through, so a key or
         // query that kept them would match nothing. Same set DictionaryService/MultiWordSearch strip. (SRCH-3)
         private static string StripJoiners(string s) => s.Replace("\u200C", string.Empty).Replace("\u200D", string.Empty);
+
+        /// <summary>
+        /// Remove the four curly quotes, U+2018, U+2019, U+201C and U+201D. The corpus writes a closing one inside a
+        /// word (<c>bhavissat\u012b\u2019ti</c>); neither the search index nor any dictionary headword has one. (#1183)
+        /// </summary>
+        public static string StripCurlyQuotes(string s) =>
+            s.Replace("\u2018", string.Empty).Replace("\u2019", string.Empty)
+             .Replace("\u201C", string.Empty).Replace("\u201D", string.Empty);
+
+        /// <summary>Remove every quote mark, curly or straight, from a dictionary query. (#1183)</summary>
+        public static string StripQuotes(string s) =>
+            StripCurlyQuotes(s).Replace("'", string.Empty).Replace("\"", string.Empty);
 
         private static readonly Regex TagRx = new("<[^>]+>", RegexOptions.Compiled);
 
@@ -66,13 +78,13 @@ namespace CST.Lexicon
             Any2Ipe.Convert(StripJoiners(headwordBase).ToLowerInvariant().Normalize(NormalizationForm.FormC));
 
         /// <summary>
-        /// Normalize a runtime query the same way DictionaryService does, to compare against stored keys. No
-        /// HTML/homonym stripping — a query never carries those.
+        /// Normalize a runtime query the same way DictionaryService does, to compare against stored keys: quote
+        /// marks go (#1183), as no headword has one. No HTML/homonym stripping — a query never carries those.
         /// </summary>
         public static string DeriveQueryKey(string query) =>
             string.IsNullOrEmpty(query)
                 ? string.Empty
-                : Any2Ipe.Convert(StripJoiners(query).ToLowerInvariant().Normalize(NormalizationForm.FormC));
+                : Any2Ipe.Convert(StripJoiners(StripQuotes(query)).ToLowerInvariant().Normalize(NormalizationForm.FormC));
 
         /// <summary>
         /// IPE <c>ḷ</c> (U+00EF) read as <c>l</c> (U+00E9), for MATCHING ONLY. (#933)

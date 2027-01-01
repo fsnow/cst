@@ -132,11 +132,10 @@ namespace CST.Avalonia.Services
             }
         }
 
-        public bool LastBuildIndexedBooks { get; private set; }
+        public bool HasIndexedBooks { get; private set; }
 
         public async Task BuildIndexAsync(IProgress<IndexingProgress> progress)
         {
-            LastBuildIndexedBooks = false;
             try
             {
                 _logger.LogInformation("BuildIndexAsync() started");
@@ -160,11 +159,12 @@ namespace CST.Avalonia.Services
                     _xmlFileDatesService.ResetFileDates();
                 }
 
-                // An index built with another IPE version opens fine but its terms no longer match queries, so
-                // searches would miss silently. Rebuild it from scratch, the same way as a corrupt one. (#1049)
+                // An index built with another IPE or tokenizer version opens fine but its terms no longer match
+                // queries, so searches would miss silently. Rebuild it from scratch, the same way as a corrupt
+                // one. (#1049, #1172)
                 if (indexValid && !IndexIpeStamp.IsCurrent(_indexDirectory))
                 {
-                    _logger.LogWarning("Search index was built with another IPE version - deleting and rebuilding from scratch");
+                    _logger.LogWarning("Search index was built with another IPE or tokenizer version - deleting and rebuilding from scratch");
                     DeleteCorruptIndex();
                     _xmlFileDatesService.ResetFileDates();
                     indexValid = false;
@@ -189,7 +189,7 @@ namespace CST.Avalonia.Services
                 _logger.LogInformation("Starting indexing process for {Count} books", changedBooks.Count);
                 await PerformIndexingAsync(changedBooks, progress);
                 IndexIpeStamp.Write(_indexDirectory); // (#1049)
-                LastBuildIndexedBooks = changedBooks.Count > 0;
+                HasIndexedBooks |= changedBooks.Count > 0;
 
                 // Save file dates after successful indexing
                 _logger.LogInformation("Saving file dates after successful indexing...");

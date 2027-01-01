@@ -13,6 +13,15 @@ namespace CST
 {
     public class DevaXmlTokenizer : Tokenizer
     {
+        /// <summary>
+        /// The version of the terms this tokenizer writes for a given text. Raise it with any change that gives
+        /// existing books different terms or offsets: the index records it, and the app rebuilds an index that
+        /// has another one (IndexIpeStamp).
+        /// <para>History. 1: indexes that record no tokenizer version. 2: hyphens are dropped from inside a word
+        /// (#1172, 2027-01).</para>
+        /// </summary>
+        public const int Version = 2;
+
         private StringBuilder text = null!;
 
         // this is the index into the book string
@@ -140,7 +149,7 @@ namespace CST
                 '\x200C', // ZWNJ (ignore)
                 '\x200D', // ZWJ (ignore)
 
-                '-', // hyphen
+                '-', // hyphen, which only makes a compound clearer (#1172); dropped below
                 '\x2019', // right single quote (in words ending in (quote)ti or (quote)nti
                 '\x201D', // right double quote, the same use: the Suttamālā (e0814n) closes quotations with it ("...(quote)ti")
                 '_' // placeholder for <hi rend="bold"> and </hi>, which can occur inside words
@@ -233,10 +242,10 @@ namespace CST
 
                 string foo = token;
 
-                // chop off leading underscores and change the start offset
+                // chop off leading underscores and hyphens and change the start offset
                 // (StringComparison.Ordinal so ZWJ/ZWNJ in the token can't be treated as
                 // ignorable by the current culture/ICU — indexing must be locale-independent)
-                while (token.StartsWith("_", StringComparison.Ordinal))
+                while (token.StartsWith("_", StringComparison.Ordinal) || token.StartsWith("-", StringComparison.Ordinal))
                 {
                     token = token.Substring(1);
                     startPos++;
@@ -259,8 +268,9 @@ namespace CST
                     endPos--;
                 }
 
-                // remove quotes from within the token, but don't change the end offset
-                token = token.Replace("\x2019", "").Replace("\x201D", "");
+                // remove quotes and hyphens from within the token, but don't change the end offset.
+                // [fsnow, 2026-12-02] "hyphen should be treated like intra-word quotes" (#1172)
+                token = token.Replace("\x2019", "").Replace("\x201D", "").Replace("-", "");
 
                 // remove underscores from within the token, but don't change the offsets
                 token = token.Replace("_", "");

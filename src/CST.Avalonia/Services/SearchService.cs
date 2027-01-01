@@ -142,12 +142,9 @@ public class SearchService : ISearchService
             // Convert search text to IPE (strip pasted zero-width joiners first, or they'd survive into
             // the IPE term and match no index term — SRCH-3).
             var ipeTerm = Any2Ipe.Convert(MultiWordSearch.StripJoiners(query.QueryText));
-            ipeTerm = ipeTerm.Replace("  ", " ").Trim();
+            ipeTerm = MultiWordSearch.StripIgnored(ipeTerm, query.Mode).Replace("  ", " ").Trim();
 
-            // Normalize smart double-quotes to ASCII so pasted text still triggers phrase parsing.
-            ipeTerm = ipeTerm.Replace("\u201C", "\"").Replace("\u201D", "\"");
-
-            // Parse into units, honoring quoted phrases (do NOT pre-strip quotes). A unit is a
+            // Parse into units, honoring quoted phrases (do NOT pre-strip the straight quotes). A unit is a
             // single word or a quoted phrase; within a phrase => adjacency, between units => the
             // proximity window. Richer than CST4's single whole-query phrase flag.
             var units = MultiWordSearch.ParseUnits(ipeTerm);
@@ -924,7 +921,7 @@ public class SearchService : ISearchService
             if (terms == null) return allTerms;
             
             var termsEnum = terms.GetEnumerator();
-            var ipePrefix = string.IsNullOrEmpty(prefix) ? "" : Any2Ipe.Convert(prefix);
+            var ipePrefix = string.IsNullOrEmpty(prefix) ? "" : MultiWordSearch.StripIgnored(Any2Ipe.Convert(prefix), SearchMode.Exact);
 
             while (termsEnum.MoveNext() && allTerms.Count < limit)
             {
@@ -976,7 +973,7 @@ public class SearchService : ISearchService
             // to IPE for the index lookup. Any2Ipe auto-detects the input script. Strip a pasted zero-width
             // joiner FIRST (Any2Ipe doesn't) — same normalization the expanding/multi-word paths apply — else an
             // exact term that `search` reported hits for can look up 0 occurrences here. (#308 A3-8)
-            var ipeTerm = Any2Ipe.Convert(MultiWordSearch.StripJoiners(term));
+            var ipeTerm = MultiWordSearch.StripIgnored(Any2Ipe.Convert(MultiWordSearch.StripJoiners(term)), SearchMode.Exact);
             var termBytes = new BytesRef(Encoding.UTF8.GetBytes(ipeTerm));
             var liveDocs = MultiFields.GetLiveDocs(reader);
             var dape = MultiFields.GetTermPositionsEnum(reader, liveDocs, "text", termBytes);
@@ -1040,9 +1037,9 @@ public class SearchService : ISearchService
             if (docId < 0) return Task.FromResult(empty);
             var liveDocs = MultiFields.GetLiveDocs(reader);
 
-            // Same query normalization as SearchAsync: strip pasted joiners, collapse spaces, normalize quotes.
-            var ipe = Any2Ipe.Convert(MultiWordSearch.StripJoiners(query ?? string.Empty));
-            ipe = ipe.Replace("  ", " ").Trim().Replace("\u201C", "\"").Replace("\u201D", "\"");
+            // Same query normalization as SearchAsync: strip pasted joiners, curly quotes and hyphens, collapse spaces.
+            var ipe = MultiWordSearch.StripIgnored(Any2Ipe.Convert(MultiWordSearch.StripJoiners(query ?? string.Empty)), mode);
+            ipe = ipe.Replace("  ", " ").Trim();
             var units = MultiWordSearch.ParseUnits(ipe);
             if (units.Count == 0) return Task.FromResult(empty);
 

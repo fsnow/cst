@@ -16,10 +16,11 @@ namespace CST.Avalonia.Services
         Task InitializeAsync();
 
         /// <summary>
-        /// Whether the most recent <see cref="BuildIndexAsync"/> indexed any books. Searches run before it
-        /// finished saw the index as it was, so a caller can re-run what it restored. (#1049)
+        /// Whether any <see cref="BuildIndexAsync"/> since the app started has indexed books. Searches run before it
+        /// finished saw the index as it was, so a caller can re-run what it restored. (#1049) Any, not the last: at
+        /// startup an update of the texts builds the index, then the index check runs a build that finds nothing.
         /// </summary>
-        bool LastBuildIndexedBooks { get; }
+        bool HasIndexedBooks { get; }
 
         /// <summary>
         /// Returns a reference-counted, up-to-date <see cref="DirectoryReader"/> for highlighting, or null

@@ -239,10 +239,13 @@ public class SearchViewModel : ReactiveTool, IActivatableViewModel, IDisposable
 
             // The term list is empty until the search re-runs, so defer re-selecting the saved terms;
             // ExecuteSearchAsync applies them once the results come back.
-            _pendingSelectedTerms = state.SelectedTerms is { Count: > 0 } ? new List<string>(state.SelectedTerms) : null;
+            // A term saved from an index that kept hyphens (#1172) is in this one without them.
+            _pendingSelectedTerms = state.SelectedTerms is { Count: > 0 }
+                ? state.SelectedTerms.Select(t => MultiWordSearch.StripIgnored(t, SearchMode.Exact)).Distinct().ToList()
+                : null;
 
             // Kept for one re-run after the startup index build: this restore's search runs before that
-            // build finishes, and when the build rebuilds the index (an IPE version change, #1049) the saved
+            // build finishes, and when the build rebuilds the index (an IPE or tokenizer version change, #1049) the saved
             // terms are not in the old index's results, so the view drops them.
             _restoredQuery = state.SearchText;
             _restoredSelectedTerms = _pendingSelectedTerms;
@@ -436,7 +439,8 @@ public class SearchViewModel : ReactiveTool, IActivatableViewModel, IDisposable
     // units => the proximity window. So with multi-phrase support these are no longer mutually
     // exclusive: e.g. `"evam me" sutam` is BOTH a phrase and a proximity search.
     private List<SearchUnit> ParsedUnits =>
-        MultiWordSearch.ParseUnits(MultiWordSearch.StripJoiners(SearchText ?? string.Empty).Replace("\u201C", "\"").Replace("\u201D", "\""));
+        MultiWordSearch.ParseUnits(MultiWordSearch.StripIgnored(MultiWordSearch.StripJoiners(SearchText ?? string.Empty),
+            SelectedSearchMode?.Value ?? SearchMode.Wildcard));
 
     // True when any quoted multi-word group is present (=> "exact word order" applies to it).
     public bool IsPhraseSearch => ParsedUnits.Any(u => u.IsPhrase);

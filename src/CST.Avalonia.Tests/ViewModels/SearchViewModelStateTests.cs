@@ -91,6 +91,35 @@ public class SearchViewModelStateTests
     }
 
     [Fact]
+    public void A_saved_term_with_hyphens_is_selected_by_its_new_spelling()
+    {
+        // The index kept hyphens before #1172, so a state from then can hold them.
+        var (vm, _) = CreateVm();
+
+        vm.ApplyState(new SearchDialogState { SearchText = "x", SelectedTerms = new() { "a-b", "ab", "c" } });
+        Assert.Equal(new[] { "ab", "c" }, vm.PendingSelectedTerms);
+
+        vm.ClearPendingSelectedTerms();
+        Assert.True(vm.PrepareRerunAfterIndexBuild(indexChanged: true));
+        Assert.Equal(new[] { "ab", "c" }, vm.PendingSelectedTerms);
+    }
+
+    [Theory]
+    [InlineData("\"eva\u1E43 me\"", true, true)]
+    [InlineData("\u201Ceva\u1E43 me\u201D", false, true)]   // only straight quotes mark a phrase (#1183)
+    [InlineData("eva\u1E43-me", false, false)]
+    [InlineData("eva\u1E43 - me", false, true)]
+    [InlineData("eva\u1E43 -", false, false)]                 // a hyphen alone is not a word (#1172)
+    public void The_query_is_read_as_the_search_reads_it(string text, bool phrase, bool multiWord)
+    {
+        var (vm, _) = CreateVm();
+        vm.SearchText = text;
+
+        Assert.Equal(phrase, vm.IsPhraseSearch);
+        Assert.Equal(multiWord, vm.IsMultiWord);
+    }
+
+    [Fact]
     public void ApplyState_ThenCaptureState_RoundTrips()
     {
         var (vm, _) = CreateVm();

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CST.Avalonia.Models;
+using CST.Lexicon;
 
 namespace CST.Avalonia.Search;
 
@@ -61,6 +62,80 @@ public static class MultiWordSearch
         if (string.IsNullOrEmpty(query))
             return query ?? string.Empty;
         return query.Replace("\u200C", "").Replace("\u200D", "");
+    }
+
+    /// <summary>
+    /// Remove from a query what the index drops from inside words, so that a word copied from a book is found as it
+    /// stands: the curly quotes, as in <c>bhavissat\u012b\u2019ti</c> (#1183), and hyphens (#1172). [fsnow, 2026-12-25]
+    /// "double curly quotes should be removed too. Only straight quotes are for phrase search". A straight apostrophe
+    /// goes too: asked "Should search also drop a straight apostrophe?", [fsnow, 2027-01-01] "yes".
+    ///
+    /// <para>In a regex the hyphens stay, since one can be a range (<c>[a-k]</c>); a literal one matches nothing.
+    /// See <see cref="StripQuotesFromRegex"/> for its quotes.</para>
+    ///
+    /// <para>Call after the IPE conversion, as the index converts letters that a hyphen keeps apart: removed first,
+    /// the hyphen of Latin <c>vak-hito</c> would leave <c>kh</c>, one letter.</para>
+    /// </summary>
+    public static string StripIgnored(string query, SearchMode mode) =>
+        mode == SearchMode.Regex
+            ? StripQuotesFromRegex(query)
+            : LexiconKey.StripCurlyQuotes(query).Replace("'", "").Replace("-", "");
+
+    /// <summary>
+    /// Remove a regex's curly quotes and straight apostrophes, so a word copied or typed with them is found.
+    /// Those with a quantifier after them become the empty group <c>(?:)</c> instead, so that the quantifier does not
+    /// move to the letter before (<c>\u012b\u2019?ti</c>). Only those do: a quote standing alone would become a word that matches every term.
+    /// One inside a character class stays: the class may hold nothing else, and the index has no quote for it to
+    /// match. So do the apostrophes of a group name, <c>(?'name'...)</c>. (#1183)
+    /// </summary>
+    private static string StripQuotesFromRegex(string pattern)
+    {
+        // The length of the quote mark at i, escaped or not; 0 if there is none.
+        int QuoteAt(int i)
+        {
+            int at = i + 1 < pattern.Length && pattern[i] == '\\' ? i + 1 : i;
+            return at < pattern.Length && pattern[at] is '\u2018' or '\u2019' or '\u201C' or '\u201D' or '\'' ? at - i + 1 : 0;
+        }
+
+        var result = new System.Text.StringBuilder(pattern.Length);
+        bool inClass = false;
+        for (int i = 0; i < pattern.Length; i++)
+        {
+            if (!inClass && string.CompareOrdinal(pattern, i, "(?'", 0, 3) == 0 && pattern.IndexOf('\'', i + 3) is > 0 and var close)
+            {
+                result.Append(pattern, i, close - i + 1);
+                i = close;
+                continue;
+            }
+
+            if (!inClass && QuoteAt(i) > 0)
+            {
+                int end = i;
+                while (QuoteAt(end) is > 0 and var length) end += length;
+                if (end < pattern.Length && pattern[end] is '?' or '*' or '+' or '{') result.Append("(?:)");
+                i = end - 1;
+                continue;
+            }
+
+            char c = pattern[i];
+            result.Append(c);
+            if (c == '\\' && i + 1 < pattern.Length)
+            {
+                result.Append(pattern[++i]);
+            }
+            else if (!inClass && c == '[')
+            {
+                inClass = true;
+                // A "]" right after "[" or "[^" is a member of the class, not its end.
+                if (i + 1 < pattern.Length && pattern[i + 1] == '^') result.Append(pattern[++i]);
+                if (i + 1 < pattern.Length && pattern[i + 1] == ']') result.Append(pattern[++i]);
+            }
+            else if (inClass && c == ']')
+            {
+                inClass = false;
+            }
+        }
+        return result.ToString();
     }
 
     /// <summary>

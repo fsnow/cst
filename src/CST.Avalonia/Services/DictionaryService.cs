@@ -9,6 +9,7 @@ using CST.Avalonia.Constants;
 using CST.Avalonia.Models;
 using CST.Avalonia.Search;
 using CST.Conversion;
+using CST.Lexicon;
 using CST.Tools;
 using Microsoft.Extensions.Logging;
 
@@ -229,11 +230,12 @@ public sealed class DictionaryService : IDictionaryService
         if (index == null)
             return Array.Empty<DictionaryWord>();
 
-        // Normalize the pasted query so it matches the (NFC-clean) headwords: drop zero-width joiners
+        // Normalize the pasted query so it matches the (NFC-clean) headwords: drop quote marks, which a word
+        // copied from a book can hold and no headword does (#1183), and zero-width joiners
         // (same class as SRCH-3 — reuse its stripper so the joiner set stays single-sourced), lower-case
         // (CST4 lower-cased the input box), and compose to NFC so decomposed diacritics (e.g. a + U+0304
         // instead of ā) don't produce a different IPE key. Then convert any script to IPE. (DICT-4)
-        var normalized = MultiWordSearch.StripJoiners(query).ToLowerInvariant().Normalize(NormalizationForm.FormC);
+        var normalized = MultiWordSearch.StripJoiners(LexiconKey.StripQuotes(query)).ToLowerInvariant().Normalize(NormalizationForm.FormC);
         var ipeQuery = Any2Ipe.Convert(normalized);
         return index.Lookup(ipeQuery);
     }
