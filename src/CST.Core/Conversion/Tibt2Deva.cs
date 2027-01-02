@@ -135,6 +135,23 @@ namespace CST.Conversion
                 if (kvp.Key < MapLen) charMap[kvp.Key] = kvp.Value;
         }
 
+        // gh, jh, .dh, dh and bh, full or subjoined, written as two characters: the unaspirated letter + subjoined ha
+        // (U+0FB7). Unicode's NFC turns the single character into this pair, and a keyboard may type it. The single
+        // character is the code point after the unaspirated letter's. Deva2Tibt writes the conjuncts g + h, d + h and
+        // so on with the same pair; Pali has none, and they look like the aspirates. (#1284)
+        private static readonly Regex AspiratePair =
+            new Regex("[\u0F42\u0F4C\u0F51\u0F56\u0F5B\u0F92\u0F9C\u0FA1\u0FA6\u0FAB]\u0FB7", RegexOptions.Compiled);
+
+        // l underdot is la + U+0F39, which NFC moves behind a vowel sign or halant. (#1284)
+        private static readonly Regex SplitRetroflexLa =
+            new Regex("\u0F63([\u0F71-\u0F7D\u0F80\u0F84]+)\u0F39", RegexOptions.Compiled);
+
+        // Put the letters that NFC writes differently back as Deva2Tibt writes them.
+        private static string UndoNfc(string tibtStr) =>
+            SplitRetroflexLa.Replace(
+                AspiratePair.Replace(tibtStr, m => ((char)(m.Value[0] + 1)).ToString()),
+                "\u0F63\u0F39$1");
+
         // Optimized (#86): byte-identical to ConvertReference (verified by tests). Keeps the reference's six
         // preprocessing Replaces, then replaces the two stateful Substring/dictionary loops with char-table
         // lookups (multi-char probes only when the char can begin a key).
@@ -144,6 +161,7 @@ namespace CST.Conversion
                 return tibtStr;
 
             // Pre-processing (identical to the reference).
+            tibtStr = UndoNfc(tibtStr);
             tibtStr = tibtStr.Replace("\u0F5B\u0F84\u0F5C", "\u0F5B\u0FAC"); // jjha
             tibtStr = tibtStr.Replace("\u0F61\u0F84\u0F67", "\u0F61\u0FB7"); // yha
             tibtStr = tibtStr.Replace("\u0F5D\u0F84\u0F67", "\u0F5D\u0FB7"); // vha
@@ -210,6 +228,8 @@ namespace CST.Conversion
         /// </summary>
         public static string ConvertReference(string tibtStr)
         {
+            tibtStr = UndoNfc(tibtStr); // (#1284)
+
             // Pre-processing: Handle special exceptions that use explicit halant
             // jjha: \u0F5B\u0F84\u0F5C \u2192 \u0F5B\u0FAC
             tibtStr = tibtStr.Replace("\u0F5B\u0F84\u0F5C", "\u0F5B\u0FAC");
